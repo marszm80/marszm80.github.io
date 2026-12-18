@@ -120,7 +120,7 @@ scripts/check.mjs     静态数据与引用自检
 
 ## 📦 部署到 GitHub Pages
 
-仓库为 `marszm80/zm.github.io`，已包含 `.nojekyll`，直接推送到 `main` 分支即可由 GitHub Pages 根路径托管：
+仓库为 `marszm80/marszm80.github.io`（公开仓库，GitHub Pages 用户站点），已包含 `.nojekyll`，直接推送到 `main` 分支即可由 GitHub Pages 根路径托管：
 
 ```bash
 git add .

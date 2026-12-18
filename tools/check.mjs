@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// 星糖飞车 · 门户与游戏自检脚本  (npm run check)
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const yaml = require('js-yaml');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let failures = 0;
+const ok = (cond, msg) => { if (cond) console.log('  ✓ ' + msg); else { console.error('  ✗ ' + msg); failures++; } };
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const exists = (p) => fs.existsSync(path.join(root, p));
+const size = (p) => exists(p) ? fs.statSync(path.join(root, p)).size : 0;
+const hash = (p) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, p))).digest('hex');
+
+console.log('\n[1/7] Hexo 工程结构');
+for (const f of ['_config.yml', 'package.json', 'themes/portal/layout/layout.ejs', 'themes/portal/layout/index.ejs', 'themes/portal/layout/game.ejs', 'themes/portal/layout/404.ejs', 'themes/portal/source/css/portal.css', 'themes/portal/source/js/portal.js', 'scripts/games-generator.js', 'tools/build-site.mjs']) ok(exists(f), `存在：${f}`);
+const configYml = read('_config.yml');
+ok(/theme:\s*portal/.test(configYml), 'Hexo 主题设为 portal');
+ok(/skip_render:[\s\S]*play\//.test(configYml), 'play/** 跳过渲染（原样复制可玩构建）');
+ok(exists('node_modules/hexo/package.json'), 'Hexo 依赖已安装');
+const hexoPkg = JSON.parse(read('node_modules/hexo/package.json'));
+const pkg = JSON.parse(read('package.json'));
+ok(hexoPkg.version.startsWith('8.'), `Hexo 版本 ${hexoPkg.version}`);
+ok(pkg.scripts && pkg.scripts.build && pkg.scripts.check, 'package.json 含 build / check 脚本');
+
+console.log('\n[2/7] 游戏数据（source/_data/games.yml）');
+const gamesDoc = yaml.load(read('source/_data/games.yml'));
+const homeDoc = yaml.load(read('source/_data/home.yml'));
+const games = Array.isArray(gamesDoc) ? gamesDoc : [];
+ok(games.length >= 1, `已登记 ${games.length} 部游戏（可继续追加）`);
+for (const g of games) {
+  for (const k of ['slug', 'title', 'en', 'tagline', 'summary', 'description', 'cover', 'backdrop', 'playUrl', 'status', 'genre']) ok(!!g[k], `${g.slug || '?'}：字段 ${k}`);
+  ok(exists('source' + g.playUrl), `${g.slug}：可玩构建存在 source${g.playUrl}`);
+  ok(exists('source' + g.cover) || exists('themes/portal/source' + g.cover), `${g.slug}：封面图存在 ${g.cover}`);
+  ok(size('source' + g.playUrl) > 1000, `${g.slug}：入口 HTML 非空`);
+  ok((g.features || []).length >= 3, `${g.slug}：${(g.features || []).length} 个玩法特性`);
+  ok((g.tracks || []).length >= 3, `${g.slug}：${(g.tracks || []).length} 条赛道数据`);
+  ok((g.modes || []).length >= 3, `${g.slug}：${(g.modes || []).length} 种模式`);
+  ok((g.controls || []).length >= 3, `${g.slug}：${(g.controls || []).length} 种操控方式`);
+}
+ok(homeDoc.hero && homeDoc.hero.title && homeDoc.hero.titleEn, '首页 Hero 数据完整');
+ok((homeDoc.marquee || []).length >= 4, '首页跑马灯文案');
+ok(homeDoc.sections && homeDoc.sections.games && homeDoc.sections.worlds && homeDoc.sections.arcade && homeDoc.sections.control, '首页模块配置（games / worlds / arcade / control）');
+ok(!!homeDoc.upcoming, '已预留“下一部作品”模块');
+
+console.log('\n[3/7] Hexo 生成产物与根目录同步');
+for (const f of ['index.html', '404.html', 'css/portal.css', 'js/portal.js', 'games/star-sugar-rush/index.html']) ok(exists(f), `根目录产物：${f}`);
+ok(exists('public/index.html') && hash('index.html') === hash('public/index.html'), '根 index.html 与 public 同步');
+ok(hash('css/portal.css') === hash('themes/portal/source/css/portal.css'), '根 CSS 与主题源同步');
+ok(hash('play/star-sugar-rush/js/main.js') === hash('source/play/star-sugar-rush/js/main.js'), '可玩构建与 source 同步');
+const homeHtml = read('index.html');
+const gameHtml = read('games/star-sugar-rush/index.html');
+ok(/film-card/.test(homeHtml), '首页含大片式作品模块 film-card');
+ok(/worlds-section/.test(homeHtml) && /worlds-grid/.test(homeHtml), '首页含四重世界模块');
+ok(/arcade-section/.test(homeHtml) && /feature-tab/.test(homeHtml), '首页含互动玩法模块');
+ok(/gyro-card/.test(homeHtml) && /phone-mock/.test(homeHtml), '首页含体感转向模块与手机演示');
+ok(/film-upcoming/.test(homeHtml), '首页含“下一部作品”预留银幕');
+ok(/<title>[^<]*<\/title>/.test(homeHtml) && /<title>[^<]*<\/title>/.test(gameHtml), '首页与游戏页均生成 <title>');
+ok(/<iframe[\s\S]*play\/star-sugar-rush/.test(gameHtml), '游戏页嵌入可玩构建 iframe');
+ok(/allow="[^"]*gyroscope[^"]*accelerometer/.test(gameHtml) || /allow="[^"]*gyroscope/.test(gameHtml), 'iframe 授权 gyroscope / accelerometer');
+ok(/gallery|drift/.test(gameHtml), '游戏页含图集与玩法说明');
+ok(!/cdn\.|unpkg\.com|googleapis|jsdelivr|cdnjs/i.test(homeHtml.replace(/<!--[\s\S]*?-->/g, '')), '首页无外部 CDN 依赖');
+
+// 检查生成页面引用的本地资源是否存在
+const assetRefs = new Set();
+for (const html of [homeHtml, gameHtml]) {
+  for (const m of html.matchAll(/(?:src|href|poster)="(\/[^"#?]+)"/g)) {
+    const u = m[1];
+    if (/^\/(games|play)\//.test(u) && !/\.(png|jpe?g|mp4|css|js|webp|svg)$/.test(u)) continue;
+    assetRefs.add(u);
+  }
+}
+for (const m of homeHtml.matchAll(/url\('(\/[^']+)'\)/g)) assetRefs.add(m[1]);
+const missingAssets = [...assetRefs].filter((u) => !exists(u.slice(1)));
+ok(missingAssets.length === 0, `引用本地资源 ${assetRefs.size} 个，缺失 ${missingAssets.length} 个 ${missingAssets.slice(0, 4).join(', ')}`);
+
+console.log('\n[4/7] 可玩构建（Web 预览版）— 体感转向');
+ok(exists('source/play/star-sugar-rush/js/gyro.js'), 'gyro.js 存在');
+const gyroSrc = read('source/play/star-sugar-rush/js/gyro.js');
+ok(/DeviceOrientationEvent/.test(gyroSrc) && /requestPermission/.test(gyroSrc), '处理 DeviceOrientationEvent 与 iOS 权限');
+ok(/isSmallScreen/.test(gyroSrc), '仅小屏 / 触屏设备启用');
+const playMain = read('source/play/star-sugar-rush/js/main.js');
+ok(/new GyroSteer/.test(playMain) && /gyroEligible\(\)/.test(playMain) && /setSteerAnalog/.test(playMain), '主流程接入陀螺仪并输出模拟转向量');
+ok(/gyro\.requestEnable\(\)/.test(playMain), '在用户手势中申请体感权限');
+ok(/gyro-active/.test(playMain) || /gyro-active/.test(read('source/play/star-sugar-rush/css/style.css')), '体感激活状态类 gyro-active');
+const playCss = read('source/play/star-sugar-rush/css/style.css');
+ok(/body\.gyro-active\s+\.touch-left\s*\{\s*display:\s*none\s*!important/.test(playCss), '体感激活时隐藏左右方向键');
+const playHtml = read('source/play/star-sugar-rush/index.html');
+ok(/id="gyro-indicator"/.test(playHtml) && /id="gyro-bar-fill"/.test(playHtml), 'HUD 含体感状态条');
+const engineSrc = read('source/play/star-sugar-rush/js/engine.js');
+ok(/setSteerAnalog/.test(engineSrc) && /steerAnalog != null/.test(engineSrc), '引擎支持模拟转向量');
+ok(exists('source/play/star-sugar-rush/js/kenney.js'), 'Kenney 粒子加载器存在');
+const kFiles = fs.readdirSync(path.join(root, 'source/play/star-sugar-rush/assets/kenney/particles')).filter((f) => f.endsWith('.png'));
+ok(kFiles.length >= 20, `Kenney Particle Pack 贴图 ${kFiles.length} 张`);
+ok(exists('source/play/star-sugar-rush/assets/kenney/LICENSE-Kenney-Particle-Pack.txt'), '附带 Kenney CC0 许可文件');
+
+console.log('\n[5/7] 媒体资源（截图 / 演示短片）');
+for (const f of ['themes/portal/source/videos/sugar-rush-reel.mp4', 'themes/portal/source/images/games/star-sugar-rush/hero-poster.jpg', 'themes/portal/source/images/games/star-sugar-rush/neon.jpg', 'themes/portal/source/images/games/star-sugar-rush/candy.jpg', 'themes/portal/source/images/games/star-sugar-rush/lantern.jpg', 'themes/portal/source/images/games/star-sugar-rush/aurora.jpg', 'themes/portal/source/images/games/star-sugar-rush/drift.jpg', 'themes/portal/source/images/games/star-sugar-rush/nitro.jpg', 'themes/portal/source/images/games/star-sugar-rush/gyro.jpg']) ok(size(f) > 10000, `${f.split('/').pop()} (${(size(f) / 1024).toFixed(0)} KB)`);
+ok(/videos\/sugar-rush-reel\.mp4/.test(homeHtml), '首页引用演示短片');
+const kLicense = fs.readdirSync(path.join(root, 'source/play/star-sugar-rush/assets/kenney'));
+ok(kLicense.some((f) => f.startsWith('LICENSE-Kenney')), 'Kenney CC0 许可文件随资源一并存放');
+
+console.log('\n[6/7] Unity 工程（GameData / 3D 赛道 / 体感桥接 / 一键构建）');
+for (const f of ['unity/README.md', 'unity/ProjectSettings/ProjectVersion.txt', 'unity/Packages/manifest.json', 'unity/Assets/Scripts/GameBootstrap.cs', 'unity/Assets/Scripts/GameData.cs', 'unity/Assets/Scripts/TrackBuilder.cs', 'unity/Assets/Scripts/Kart.cs', 'unity/Assets/Scripts/GameManager.cs', 'unity/Assets/Scripts/HudUI.cs', 'unity/Assets/Scripts/InputManager.cs', 'unity/Assets/Scripts/AudioHooks.cs', 'unity/Assets/Plugins/WebGL/M80Gyro.jslib', 'unity/Assets/Editor/BuildWebGL.cs']) ok(exists(f), `存在：${f}`);
+const jslib = read('unity/Assets/Plugins/WebGL/M80Gyro.jslib');
+ok(/DeviceOrientationEvent/.test(jslib) && /M80_GyroAvailable/.test(jslib) && /M80_GyroSteer/.test(jslib), 'jslib 提供陀螺仪桥接');
+const hudCs = read('unity/Assets/Scripts/HudUI.cs');
+ok(/gm\.gyroOn/.test(hudCs) && /if \(!gm\.gyroOn\)/.test(hudCs), 'Unity HUD 在体感激活时隐藏左右键');
+ok(/M80_SmallScreen/.test(read('unity/Assets/Scripts/InputManager.cs')), 'Unity 仅小屏设备启用体感');
+ok(/BuildPipeline\.BuildPlayer/.test(read('unity/Assets/Editor/BuildWebGL.cs')) && /BuildTarget\.WebGL/.test(read('unity/Assets/Editor/BuildWebGL.cs')), 'BuildWebGL 构建脚本');
+const karts = fs.readdirSync(path.join(root, 'unity/Assets/Resources/Kenney/CarKit')).filter((f) => f.endsWith('.fbx'));
+ok(karts.length >= 5, `Kenney Car Kit 模型 ${karts.length} 个`);
+const upng = fs.readdirSync(path.join(root, 'unity/Assets/Resources/Kenney/Particles')).filter((f) => f.endsWith('.png'));
+ok(upng.length >= 8, `Unity 侧 Kenney 粒子贴图 ${upng.length} 张`);
+
+console.log('\n[7/7] 文档与部署');
+ok(exists('.nojekyll'), '.nojekyll 已就位');
+const readme = read('README.md');
+ok(/Hexo/.test(readme) && /Unity/.test(readme) && /Kenney/i.test(readme) && /陀螺仪/.test(readme), 'README 覆盖 Hexo / Unity / Kenney / 陀螺仪');
+ok(/marszm80\/marszm80\.github\.io/.test(readme), 'README 指向新仓库 marszm80/marszm80.github.io');
+ok(/Unity/.test(read('source/_data/games.yml')) && /Web 预览/.test(read('source/_data/games.yml')), '游戏数据如实标注 Unity 工程与当前 Web 预览构建');
+
+console.log(failures === 0 ? '\n全部检查通过 🎉\n' : `\n有 ${failures} 项检查未通过\n`);
+process.exit(failures === 0 ? 0 : 1);

@@ -1,0 +1,375 @@
+<%
+  const home = site.data.home || {};
+  const games = (site.data.games || []).filter(g => g && g.slug).slice().sort((a, b) => (a.order || 99) - (b.order || 99));
+  const featured = games[0] || {};
+  const section = (home.sections || {});
+  const coming = home.upcoming || {};
+  const ctaHref = featured.slug ? `/games/${featured.slug}/` : '#games';
+  const featureShots = [
+    (featured.gallery && featured.gallery[0] && featured.gallery[0].src) || '/images/games/star-sugar-rush/drift.jpg',
+    (featured.gallery && featured.gallery[1] && featured.gallery[1].src) || '/images/games/star-sugar-rush/nitro.jpg',
+    (featured.tracks && featured.tracks[1] && featured.tracks[1].image) || '/images/games/star-sugar-rush/candy.jpg',
+    (featured.tracks && featured.tracks[0] && featured.tracks[0].image) || '/images/games/star-sugar-rush/neon.jpg'
+  ];
+  const tracks = featured.tracks || [];
+  const features = featured.features || [];
+  const controls = featured.controls || [];
+  const statCount = (home.hero && home.hero.stats && home.hero.stats.length) || 0;
+%>
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-inner">
+    <span class="boot-mark">M8</span>
+    <span class="boot-label">MARSZM80 GAMES · SHOWREEL</span>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
+
+<%- partial('_partial/nav', { home: home, isGame: false, navCtaHref: ctaHref }) %>
+
+<main id="main">
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top" aria-label="<%= home.hero.title %>">
+    <div class="hero-media" aria-hidden="true">
+      <div class="hero-fallback" style="background-image:url('<%= (home.hero && home.hero.poster) || featured.backdrop || '/images/games/star-sugar-rush/hero-poster.jpg' %>')"></div>
+      <% if (featured.reel) { %>
+      <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="<%= featured.backdrop || '/images/games/star-sugar-rush/hero-poster.jpg' %>">
+        <source src="<%= featured.reel %>" type="video/mp4" />
+      </video>
+      <% } %>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hero-side hero-side-left" aria-hidden="true">ORIGINAL GAME SHOWCASE · VOL.01</div>
+    <div class="hero-side hero-side-right" aria-hidden="true">SCROLL · TILT · DRIFT · BOOST</div>
+
+    <div class="hero-inner">
+      <div class="hero-topline">
+        <span class="live-dot"></span>
+        <span><%= home.hero.kicker %></span>
+        <span class="sep">/</span>
+        <span class="dim"><%= home.hero.eyebrow %></span>
+      </div>
+      <div class="hero-title-wrap">
+        <span class="hero-vol" aria-hidden="true">01</span>
+        <h1 class="hero-title">
+          <span class="hero-title-cn" data-text="<%= home.hero.title %>"><%= home.hero.title %></span>
+          <span class="hero-title-en"><i>★</i> <%= home.hero.titleEn %> <i>★</i></span>
+        </h1>
+      </div>
+      <p class="hero-tagline"><%= home.hero.tagline %></p>
+      <p class="hero-desc"><%= home.hero.desc %></p>
+      <div class="hero-actions">
+        <a class="btn-cine btn-cine-primary" href="<%= ctaHref %>" data-magnet>
+          <span class="btn-play" aria-hidden="true">▶</span>
+          <span><%= home.hero.primaryLabel %></span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn-cine btn-cine-ghost" href="#games" data-magnet>
+          <span><%= home.hero.secondaryLabel %></span>
+          <span class="btn-arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-foot">
+      <div class="hero-stats">
+        <% (home.hero.stats || []).forEach(function (st) { %>
+        <div class="hstat">
+          <b data-count="<%= st.value %>"><%= st.value %></b>
+          <span><%= st.label %></span>
+          <small><%= st.en %></small>
+        </div>
+        <% }); %>
+      </div>
+      <a class="scroll-cue" href="#games" aria-label="向下滚动">
+        <span class="mouse"><i></i></span>
+        <span><%= home.hero.scrollHint %></span>
+      </a>
+    </div>
+    <div class="hero-corner" aria-hidden="true">
+      <span>DIRECTED BY</span>
+      <b>MARSZM80</b>
+    </div>
+  </section>
+
+  <!-- ================= MARQUEE ================= -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <% for (let r = 0; r < 2; r++) { (home.marquee || []).forEach(function (m, i) { %>
+        <span class="mq-item"><%= m %></span><span class="mq-star">✦</span>
+      <% }); } %>
+    </div>
+  </div>
+
+  <!-- ================= GAMES · 大片式作品模块 ================= -->
+  <section class="section games-section" id="games">
+    <div class="sec-head reveal">
+      <span class="sec-index"><%= section.games.index %></span>
+      <div class="sec-head-body">
+        <span class="sec-kicker"><%= section.games.kicker %></span>
+        <h2><%= section.games.title %></h2>
+        <p><%= section.games.desc %></p>
+      </div>
+      <div class="sec-count"><b><%= String(games.length).padStart(2, '0') %></b><span>TITLES LIVE</span></div>
+    </div>
+
+    <div class="film-list">
+      <% games.forEach(function (g, gi) { const flip = gi % 2 === 1; %>
+      <article class="film-card reveal <%= flip ? 'flip' : '' %>" style="--g-accent:<%= g.accent %>;--g-accent2:<%= g.accent2 %>;--g-accent3:<%= g.accent3 || '#ffe36e' %>">
+        <a class="film-media" href="/games/<%= g.slug %>/" aria-label="进入 <%= g.title %>">
+          <img class="film-poster" src="<%= g.cover %>" alt="<%= g.title %> 游戏画面" loading="lazy" />
+          <% if (g.reel) { %><video class="film-video" muted loop playsinline preload="none" poster="<%= g.cover %>" data-hover-video><source src="<%= g.reel %>" type="video/mp4" /></video><% } %>
+          <span class="film-num" aria-hidden="true"><%= g.index %></span>
+          <span class="film-corner" aria-hidden="true"><%= g.en %></span>
+          <span class="film-play" aria-hidden="true"><i>▶</i><span>点击进入游戏页面</span></span>
+          <div class="film-badges">
+            <% (g.badges || []).slice(0, 3).forEach(function (b) { %><span><%= b %></span><% }); %>
+          </div>
+        </a>
+        <div class="film-body">
+          <div class="film-meta">
+            <span class="film-status"><i></i><%= g.statusEn %></span>
+            <span><%= g.genre %></span>
+            <span><%= g.year %></span>
+          </div>
+          <div class="film-title-row">
+            <h3><%= g.title %></h3>
+            <span class="film-en"><%= g.en %></span>
+          </div>
+          <p class="film-tagline"><%= g.tagline %></p>
+          <p class="film-summary"><%= g.summary %></p>
+          <dl class="film-facts">
+            <div><dt>引擎</dt><dd><%= g.engine %></dd></div>
+            <div><dt>平台</dt><dd><%= g.platforms %></dd></div>
+            <div><dt>模式</dt><dd><%= g.players %></dd></div>
+            <div><dt>时长</dt><dd><%= g.duration %></dd></div>
+          </dl>
+          <div class="film-actions">
+            <a class="btn-cine btn-cine-primary" href="/games/<%= g.slug %>/" data-magnet>
+              <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn-text" href="#worlds">先看看这片世界 <span>↓</span></a>
+          </div>
+        </div>
+      </article>
+      <% }); %>
+
+      <!-- 预留作品位：后续添加新游戏只需在 games.yml 追加，这里始终保留一个“下一部作品”模块 -->
+      <article class="film-card film-upcoming reveal flip">
+        <div class="film-media upcoming-media" aria-hidden="true">
+          <div class="up-orbs"><i></i><i></i><i></i></div>
+          <div class="up-grid"></div>
+          <span class="film-num">02</span>
+          <span class="up-ribbon">COMING SOON</span>
+          <span class="film-corner"><%= coming.en %></span>
+        </div>
+        <div class="film-body">
+          <div class="film-meta">
+            <span class="film-status muted"><i></i><%= coming.status %></span>
+            <span>未定类型</span>
+            <span>2026 →</span>
+          </div>
+          <div class="film-title-row">
+            <h3><%= coming.title %></h3>
+            <span class="film-en"><%= coming.en %></span>
+          </div>
+          <p class="film-tagline">下一段旅程，正在铺路。</p>
+          <p class="film-summary"><%= coming.desc %></p>
+          <div class="upcoming-note">
+            <span class="pulse-dot"></span><%= coming.note %>
+          </div>
+          <div class="film-actions">
+            <a class="btn-text" href="#finale">先去玩《<%= featured.title %>》 <span>→</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <% if (tracks.length) { %>
+  <!-- ================= WORLDS ================= -->
+  <section class="section worlds-section" id="worlds">
+    <div class="sec-head reveal">
+      <span class="sec-index"><%= section.worlds.index %></span>
+      <div class="sec-head-body">
+        <span class="sec-kicker"><%= section.worlds.kicker %></span>
+        <h2><%= section.worlds.title %></h2>
+        <p><%= section.worlds.desc %></p>
+      </div>
+    </div>
+    <div class="worlds-grid">
+      <% tracks.forEach(function (t, i) { %>
+      <article class="world-card reveal" style="--d:<%= i %>">
+        <div class="world-img"><img src="<%= t.image %>" alt="<%= t.name %> 赛道" loading="lazy" /></div>
+        <div class="world-shade"></div>
+        <div class="world-top">
+          <span class="world-idx"><%= t.index %></span>
+          <span class="world-diff" aria-label="难度 <%= t.difficulty %> / 5">难度&nbsp;<%= '★'.repeat(t.difficulty) %><span><%= '☆'.repeat(5 - t.difficulty) %></span></span>
+        </div>
+        <div class="world-body">
+          <span class="world-en"><%= t.en %></span>
+          <h3><%= t.name %></h3>
+          <p class="world-tag"><%= t.tag %></p>
+          <p class="world-desc"><%= t.desc %></p>
+          <div class="world-chips">
+            <% (t.chips || []).forEach(function (c) { %><span><%= c %></span><% }); %>
+          </div>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (features.length) { %>
+  <!-- ================= ARCADE ================= -->
+  <section class="section arcade-section" id="arcade">
+    <div class="arcade-wrap">
+      <div class="arcade-left">
+        <div class="sec-head compact reveal">
+          <span class="sec-index"><%= section.arcade.index %></span>
+          <div class="sec-head-body">
+            <span class="sec-kicker"><%= section.arcade.kicker %></span>
+            <h2><%= section.arcade.title %></h2>
+            <p><%= section.arcade.desc %></p>
+          </div>
+        </div>
+        <div class="feature-tabs" role="tablist" aria-label="核心玩法">
+          <% features.forEach(function (f, i) { %>
+          <button type="button" class="feature-tab reveal <%= i === 0 ? 'active' : '' %>" data-feature="<%= i %>" role="tab" aria-selected="<%= i === 0 ? 'true' : 'false' %>" style="--d:<%= i %>">
+            <span class="ft-num">0<%= i + 1 %></span>
+            <span class="ft-body">
+              <small><%= f.en %></small>
+              <b><%= f.title %></b>
+              <span><%= f.desc %></span>
+            </span>
+            <span class="ft-progress" aria-hidden="true"><i></i></span>
+          </button>
+          <% }); %>
+        </div>
+      </div>
+      <div class="arcade-right reveal">
+        <div class="feature-stage" id="featureStage">
+          <div class="fs-frame">
+            <% featureShots.forEach(function (src, i) { %>
+            <img class="fs-img <%= i === 0 ? 'active' : '' %>" data-shot="<%= i %>" src="<%= src %>" alt="<%= features[i] ? features[i].title : '玩法画面' %>" loading="lazy" />
+            <% }); %>
+            <div class="fs-scan" aria-hidden="true"></div>
+            <div class="fs-top"><span><i></i> LIVE GAMEPLAY</span><span id="fsIndex">01 / 0<%= features.length %></span></div>
+            <div class="fs-bottom">
+              <div>
+                <small id="fsEn"><%= features[0].en %></small>
+                <b id="fsTitle"><%= features[0].title %></b>
+              </div>
+              <span class="fs-icon"><img src="<%= features[0].icon %>" alt="" /></span>
+            </div>
+          </div>
+          <div class="fs-thumbs" role="tablist" aria-label="切换玩法画面">
+            <% features.forEach(function (f, i) { %>
+            <button type="button" class="fs-thumb <%= i === 0 ? 'active' : '' %>" data-feature="<%= i %>" aria-label="<%= f.title %>">
+              <img src="<%= featureShots[i] %>" alt="" loading="lazy" /><span>0<%= i + 1 %></span>
+            </button>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (controls.length) { %>
+  <!-- ================= CONTROL ================= -->
+  <section class="section control-section" id="control">
+    <div class="sec-head reveal">
+      <span class="sec-index"><%= section.control.index %></span>
+      <div class="sec-head-body">
+        <span class="sec-kicker"><%= section.control.kicker %></span>
+        <h2><%= section.control.title %></h2>
+        <p><%= section.control.desc %></p>
+      </div>
+    </div>
+    <div class="control-grid">
+      <article class="control-card reveal keyboard-card">
+        <div class="cc-head">
+          <span class="cc-ico"><img src="<%= controls[0].icon %>" alt="" /></span>
+          <div><small><%= controls[0].en %></small><h3><%= controls[0].title %></h3></div>
+        </div>
+        <p><%= controls[0].desc %></p>
+        <div class="keys-grid">
+          <% (controls[0].keys || []).forEach(function (k, i) { %>
+          <div class="key-item" style="--d:<%= i %>"><kbd><%= k.k %></kbd><span><%= k.v %></span></div>
+          <% }); %>
+        </div>
+        <div class="cc-foot">键盘 + 鼠标点击即可开始 · 无需安装</div>
+      </article>
+
+      <article class="control-card reveal touch-card">
+        <div class="cc-head">
+          <span class="cc-ico"><img src="<%= (controls[1] || controls[0]).icon %>" alt="" /></span>
+          <div><small><%= (controls[1] || controls[0]).en %></small><h3><%= (controls[1] || controls[0]).title %></h3></div>
+        </div>
+        <p><%= (controls[1] || controls[0]).desc %></p>
+        <div class="touch-demo" aria-hidden="true">
+          <div class="td-pad"><i class="td-key">◀</i><i class="td-key">▶</i></div>
+          <div class="td-road"><span></span><span></span><span></span><i class="td-kart"></i></div>
+          <div class="td-actions"><i>刹车</i><i class="nitro">氮气</i><i class="drift">漂移</i></div>
+        </div>
+        <div class="cc-foot">自动油门 · 横屏游玩体验最佳</div>
+      </article>
+
+      <article class="control-card reveal gyro-card">
+        <div class="cc-head">
+          <span class="cc-ico cyan"><img src="<%= (controls[2] || controls[0]).icon %>" alt="" /></span>
+          <div><small><%= (controls[2] || controls[0]).en %></small><h3><%= (controls[2] || controls[0]).title %></h3></div>
+          <span class="new-pill">NEW</span>
+        </div>
+        <p><%= (controls[2] || controls[0]).desc %></p>
+        <div class="gyro-demo">
+          <div class="phone-mock" id="phoneMock" aria-hidden="true">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="pm-sky"></div>
+              <div class="pm-road"><i></i><i></i><i></i></div>
+              <div class="pm-kart"><span></span></div>
+              <div class="pm-badge"><i></i>体感转向已开启</div>
+              <div class="pm-meter"><i id="pmBar"></i><b></b></div>
+            </div>
+          </div>
+          <ul class="gyro-points">
+            <li><b>01</b><span>倾斜手机即转向，自动校准回正</span></li>
+            <li><b>02</b><span>检测到陀螺仪后，左右键自动隐藏</span></li>
+            <li><b>03</b><span>漂移 / 氮气 / 刹车仍由右下按钮控制</span></li>
+            <li><b>04</b><span>无陀螺仪时自动回退到触屏左右键</span></li>
+          </ul>
+        </div>
+        <div class="cc-foot">需在 HTTPS 环境，iOS 首次使用会请求动作与方向权限</div>
+      </article>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ================= FINALE ================= -->
+  <section class="finale" id="finale">
+    <div class="finale-bg" aria-hidden="true">
+      <img src="<%= featured.backdrop || '/images/games/star-sugar-rush/hero-poster.jpg' %>" alt="" loading="lazy" />
+    </div>
+    <div class="finale-shade" aria-hidden="true"></div>
+    <div class="finale-inner reveal">
+      <span class="sec-kicker"><%= section.cta.kicker %></span>
+      <h2><%= section.cta.title %></h2>
+      <p><%= section.cta.desc %></p>
+      <div class="finale-actions">
+        <a class="btn-cine btn-cine-primary btn-xl" href="<%= ctaHref %>" data-magnet>
+          <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn-cine btn-cine-ghost" href="#top" data-magnet><span>回到开头</span><span class="btn-arrow" aria-hidden="true">↑</span></a>
+      </div>
+      <div class="finale-badges">
+        <span>4 WORLDS</span><i>✦</i><span>6 KARTS</span><i>✦</i><span>3 MODES</span><i>✦</i><span>GYRO READY</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- partial('_partial/footer', { home: home, games: games }) %>

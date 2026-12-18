@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070512" />
+  <meta name="description" content="MARSZM80 的原创游戏作品集与大片式展示首页 —— 星糖飞车等作品持续上线中。" />
+  <meta property="og:title" content="MARSZM80 GAMES" />
+  <meta property="og:description" content="MARSZM80 的原创游戏作品集与大片式展示首页 —— 星糖飞车等作品持续上线中。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://marszm80.github.io" />
+  <meta property="og:image" content="https://marszm80.github.io/images/games/star-sugar-rush/hero-poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>MARSZM80 GAMES</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070512'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial Black,sans-serif' font-style='italic' font-weight='900' font-size='28' fill='%23ffe36e'%3EM8%3C/text%3E%3Ccircle cx='51' cy='15' r='5' fill='%23ff5fa2'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="/images/games/star-sugar-rush/hero-poster.jpg" />
+  <link rel="stylesheet" href="/css/portal.css" />
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="page-game" data-page="game">
+  <div class="grain" aria-hidden="true"></div>
+  
+<header class="site-nav" id="siteNav">
+  <a class="brand" href="/" aria-label="MARSZM80 GAMES 首页">
+    <span class="brand-mark">M8</span>
+    <span class="brand-text"><b>MARSZM80</b><small>GAMES</small></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="主导航">
+    
+      <a href="/#games" data-home-anchor=&#34;#games&#34;><span>游戏</span><small>GAMES</small></a>
+    
+      <a href="/#worlds" data-home-anchor=&#34;#worlds&#34;><span>世界</span><small>WORLDS</small></a>
+    
+      <a href="/#arcade" data-home-anchor=&#34;#arcade&#34;><span>玩法</span><small>ARCADE</small></a>
+    
+      <a href="/#control" data-home-anchor=&#34;#control&#34;><span>操控</span><small>CONTROL</small></a>
+    
+    <a class="nav-cta" href="/#games"><span>全部游戏</span><i>↗</i></a>
+  </nav>
+  <button class="nav-burger" id="navBurger" aria-label="打开菜单" aria-expanded="false"><i></i><i></i></button>
+</header>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+
+<main class="game-page" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff;--g-accent3:#ffe36e">
+  <!-- ============ 游戏舞台 ============ -->
+  <section class="game-stage" id="play" aria-label="星糖飞车 在线游玩">
+    <div class="stage-topbar">
+      <a class="stage-back" href="/#games"><span aria-hidden="true">←</span> 返回游戏库</a>
+      <div class="stage-title">
+        <b>星糖飞车</b>
+        <span>STAR SUGAR RUSH</span>
+      </div>
+      <div class="stage-tools">
+        <span class="stage-status"><i></i>NOW PLAYING</span>
+        <button class="stage-btn" id="btnFullscreen" type="button"><span class="fs-ico" aria-hidden="true">⛶</span> 全屏游玩</button>
+        <a class="stage-btn ghost" href="/play/star-sugar-rush/index.html" target="_blank" rel="noopener">独立窗口 ↗</a>
+      </div>
+    </div>
+
+    <div class="player-shell" id="playerShell">
+      <div class="player-loading" id="playerLoading">
+        <img src="/images/games/star-sugar-rush/hero-poster.jpg" alt="" />
+        <div class="pl-shade"></div>
+        <div class="pl-center">
+          <span class="pl-kicker">NOW LOADING · STAR SUGAR RUSH</span>
+          <b>星糖飞车</b>
+          <span class="pl-bar"><i></i></span>
+          <small>正在把赛道铺好…</small>
+        </div>
+      </div>
+      <iframe
+        id="gameFrame"
+        class="game-frame"
+        src="/play/star-sugar-rush/index.html"
+        title="星糖飞车 在线游玩"
+        allow="fullscreen; autoplay; gyroscope; accelerometer; magnetometer; gamepad"
+        allowfullscreen
+        loading="eager"
+      ></iframe>
+    </div>
+
+    <div class="stage-strip">
+      <div class="ss-item"><small>PLAYER GUIDE</small><span>横屏游玩视野更佳；小屏设备检测到陀螺仪后会自动启用体感转向，并隐藏左右方向键。</span></div>
+      <div class="ss-item"><small>FIRST LAUNCH</small><span>iOS 首次进入比赛时会请求「动作与方向」权限，允许后倾斜手机即可转向。</span></div>
+      <div class="ss-item"><small>SHORTCUT</small><span>点击右上角「全屏游玩」可沉浸式进入；按 Esc 可退出全屏。</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 关于本作 ============ -->
+  <section class="g-section g-about" id="about">
+    <div class="g-about-head reveal">
+      <span class="sec-kicker">ABOUT THE GAME</span>
+      <h2>关于《星糖飞车》</h2>
+      <p class="g-tagline">一口氮气，甜到飞起！</p>
+    </div>
+    <div class="g-about-grid">
+      <div class="g-about-text reveal">
+        <p class="g-lead">落日霓虹、糖果森林、云上灯会与极光冰原——四条原创主题赛道，四位性格鲜明的 Q 版车手。 漂移集气、涡轮小喷、全速氮气，在弯道里把对手甩成一道尾灯。</p>
+        <p>星糖飞车是一场把街机漂移的快感装进糖果色世界的竞速冒险。六辆卡丁车同场发车， 你需要在倒计时里抢下完美起步，在弯心按住漂移把能量一点点攒满，再用一记涡轮小喷或三秒氮气完成超车。 四条赛道拥有完全不同的光影、道具、音乐与节奏：从霓虹环城的落日天际线，到极光冰原的冰面长弯， 每一站都值得反复刷圈。小屏设备检测到陀螺仪后会自动切换为体感转向，并隐藏左右方向键—— 握紧手机，倾斜，然后冲线。</p>
+        <div class="g-badges">
+          <span>原创 IP</span><span>4 大主题赛道</span><span>4 位可选车手</span><span>漂移 + 氮气</span><span>陀螺仪体感</span>
+        </div>
+        <p class="g-note"><i>ⓘ</i> 当前线上为 Web 预览构建，Unity 工程位于仓库 unity/ 目录</p>
+      </div>
+      <aside class="g-meta-card reveal">
+        <div class="gmc-top"><span>GAME FILE</span><b>01</b></div>
+        <dl>
+          
+          <div><dt>类型</dt><dd>Q 版街机竞速</dd></div>
+          
+          <div><dt>引擎</dt><dd>Unity 工程 · WebGL 体感版</dd></div>
+          
+          <div><dt>模式</dt><dd>极速竞速 / 大奖赛 / 计时</dd></div>
+          
+          <div><dt>操控</dt><dd>键盘 · 触屏 · 陀螺仪</dd></div>
+          
+          <div><dt>语言</dt><dd>简体中文</dd></div>
+          
+          <div><dt>状态</dt><dd>已上线，持续更新</dd></div>
+          
+        </dl>
+        <a class="btn-cine btn-cine-primary gmc-btn" href="#play" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>回到游戏画面</span><span class="btn-arrow" aria-hidden="true">↑</span></a>
+      </aside>
+    </div>
+  </section>
+
+  
+  <!-- ============ 玩法特性 ============ -->
+  <section class="g-section g-features" id="features">
+    <div class="sec-head reveal">
+      <span class="sec-index">02</span>
+      <div class="sec-head-body">
+        <span class="sec-kicker">SIGNATURE MECHANICS</span>
+        <h2>四个动作，撑起一场比赛</h2>
+        <p>从起跑线到终点线，节奏由你亲手编排。</p>
+      </div>
+    </div>
+    <div class="g-feature-grid">
+      
+      <article class="g-feature-card reveal" style="--d:0">
+        <div class="gfc-top"><span class="gfc-num">01</span><span class="gfc-ico"><img src="/images/kenney/icons/power.png" alt="" loading="lazy" /></span></div>
+        <small>ROCKET START</small>
+        <h3>完美起步</h3>
+        <p>倒计时期间按住油门，起跑瞬间弹射冲刺。小焰的「火箭起步」还能把这段冲刺再延长 40%。</p>
+      </article>
+      
+      <article class="g-feature-card reveal" style="--d:1">
+        <div class="gfc-top"><span class="gfc-num">02</span><span class="gfc-ico"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span></div>
+        <small>DRIFT CHARGE</small>
+        <h3>漂移集气</h3>
+        <p>入弯按住漂移并打方向，随后松开方向让车身滑过弯道。0.45 秒变黄、1.05 秒变粉，松开即触发涡轮小喷。</p>
+      </article>
+      
+      <article class="g-feature-card reveal" style="--d:2">
+        <div class="gfc-top"><span class="gfc-num">03</span><span class="gfc-ico"><img src="/images/kenney/icons/target.png" alt="" loading="lazy" /></span></div>
+        <small>N2O BOOST</small>
+        <h3>全速氮气</h3>
+        <p>漂移、星糖与加速带都会充能。能量满 100 后一键释放，三秒极速狂飙，表头直冲 330+ km/h。</p>
+      </article>
+      
+      <article class="g-feature-card reveal" style="--d:3">
+        <div class="gfc-top"><span class="gfc-num">04</span><span class="gfc-ico"><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span></div>
+        <small>PERFECT LINE</small>
+        <h3>弯道艺术</h3>
+        <p>漂移会大幅抵消离心力。压到草地或雪地会明显掉速，学会在弯心贴住内侧，才能把每一秒都留在赛道上。</p>
+      </article>
+      
+    </div>
+  </section>
+  
+
+  
+  <!-- ============ 赛道世界 ============ -->
+  <section class="g-section g-worlds" id="worlds">
+    <div class="sec-head reveal">
+      <span class="sec-index">03</span>
+      <div class="sec-head-body">
+        <span class="sec-kicker">WORLDS IN MOTION</span>
+        <h2>四条赛道，四种光线</h2>
+        <p>每一条赛道都有自己的天空、道具、音乐与弯道节奏。</p>
+      </div>
+    </div>
+    <div class="g-track-list">
+      
+      <article class="g-track reveal" style="--d:0">
+        <a class="g-track-media" href="/play/star-sugar-rush/index.html" target="_blank" rel="noopener" aria-label="在新窗口游玩 霓虹环城">
+          <img src="/images/games/star-sugar-rush/neon.jpg" alt="霓虹环城 赛道画面" loading="lazy" />
+          <span class="g-track-idx">01</span>
+          <span class="g-track-diff">难度 ★★<span>☆☆☆</span></span>
+        </a>
+        <div class="g-track-body">
+          <small>NEON LOOP</small>
+          <h3>霓虹环城</h3>
+          <p class="g-track-tag">霓虹之下，速度至上</p>
+          <p>落日把天际线染成粉紫色，霓虹灯牌在路旁一路亮起。宽阔的街道与流畅的弯道，最适合第一次踩下油门。</p>
+          <div class="world-chips">
+            <span>宽阔流畅</span><span>新手友好</span><span>单圈约 44 秒</span>
+          </div>
+        </div>
+      </article>
+      
+      <article class="g-track reveal" style="--d:1">
+        <a class="g-track-media" href="/play/star-sugar-rush/index.html" target="_blank" rel="noopener" aria-label="在新窗口游玩 蜜糖森林">
+          <img src="/images/games/star-sugar-rush/candy.jpg" alt="蜜糖森林 赛道画面" loading="lazy" />
+          <span class="g-track-idx">02</span>
+          <span class="g-track-diff">难度 ★★★<span>☆☆</span></span>
+        </a>
+        <div class="g-track-body">
+          <small>HONEYWOOD</small>
+          <h3>蜜糖森林</h3>
+          <p class="g-track-tag">甜度超标，弯道加倍</p>
+          <p>棒棒糖比树还高，纸杯蛋糕盖成了小屋。连续的小 S 弯像太妃糖一样拉长，记得用漂移把甜味甩出来。</p>
+          <div class="world-chips">
+            <span>连续 S 弯</span><span>节奏轻快</span><span>单圈约 45 秒</span>
+          </div>
+        </div>
+      </article>
+      
+      <article class="g-track reveal" style="--d:2">
+        <a class="g-track-media" href="/play/star-sugar-rush/index.html" target="_blank" rel="noopener" aria-label="在新窗口游玩 云上灯会">
+          <img src="/images/games/star-sugar-rush/lantern.jpg" alt="云上灯会 赛道画面" loading="lazy" />
+          <span class="g-track-idx">03</span>
+          <span class="g-track-diff">难度 ★★★★<span>☆</span></span>
+        </a>
+        <div class="g-track-body">
+          <small>LANTERN FAIR</small>
+          <h3>云上灯会</h3>
+          <p class="g-track-tag">灯火入云，弯急心稳</p>
+          <p>暮色里的牌坊与层叠楼阁，红灯笼一路挂到天上。发卡弯和连续变向弯众多，是一张考验节奏的技术型赛道。</p>
+          <div class="world-chips">
+            <span>发卡弯</span><span>国风灯会</span><span>集气 +5%</span>
+          </div>
+        </div>
+      </article>
+      
+      <article class="g-track reveal" style="--d:3">
+        <a class="g-track-media" href="/play/star-sugar-rush/index.html" target="_blank" rel="noopener" aria-label="在新窗口游玩 极光冰原">
+          <img src="/images/games/star-sugar-rush/aurora.jpg" alt="极光冰原 赛道画面" loading="lazy" />
+          <span class="g-track-idx">04</span>
+          <span class="g-track-diff">难度 ★★★★★<span></span></span>
+        </a>
+        <div class="g-track-body">
+          <small>AURORA ICEWAY</small>
+          <h3>极光冰原</h3>
+          <p class="g-track-tag">极光作陪，冰上起飞</p>
+          <p>欧若拉在雪峰上空流动，冰晶与雪松在路旁闪光。高速长弯接连续变向，冰面让漂移集气更快，是车神的终极试炼。</p>
+          <div class="world-chips">
+            <span>高速长弯</span><span>冰面集气 +25%</span><span>终极试炼</span>
+          </div>
+        </div>
+      </article>
+      
+    </div>
+  </section>
+  
+
+  <!-- ============ 操控方式 ============ -->
+  
+  <section class="g-section g-controls" id="controls">
+    <div class="sec-head reveal">
+      <span class="sec-index">04</span>
+      <div class="sec-head-body">
+        <span class="sec-kicker">HOW TO PLAY</span>
+        <h2>拿起就能开</h2>
+        <p>键盘、触屏、体感三种操控方式，随设备自动切换。</p>
+      </div>
+    </div>
+    <div class="g-control-grid">
+      
+      <article class="control-card reveal keyboard-card" style="--d:0">
+        <div class="cc-head">
+          <span class="cc-ico "><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span>
+          <div><small>KEYBOARD</small><h3>键盘操控</h3></div>
+          
+        </div>
+        <p>经典街机键位，适合大屏与键鼠玩家。</p>
+        <div class="keys-grid">
+          
+          <div class="key-item" style="--d:0"><kbd>W / ↑</kbd><span>油门</span></div>
+          
+          <div class="key-item" style="--d:1"><kbd>S / ↓</kbd><span>刹车</span></div>
+          
+          <div class="key-item" style="--d:2"><kbd>A D / ← →</kbd><span>转向</span></div>
+          
+          <div class="key-item" style="--d:3"><kbd>Shift / X</kbd><span>漂移</span></div>
+          
+          <div class="key-item" style="--d:4"><kbd>Space</kbd><span>氮气</span></div>
+          
+          <div class="key-item" style="--d:5"><kbd>R</kbd><span>复位</span></div>
+          
+        </div>
+      </article>
+      
+      <article class="control-card reveal touch-card" style="--d:1">
+        <div class="cc-head">
+          <span class="cc-ico "><img src="/images/kenney/icons/joystick.png" alt="" loading="lazy" /></span>
+          <div><small>TOUCH</small><h3>触屏操控</h3></div>
+          
+        </div>
+        <p>手机与平板自动开启油门，左下转向、右下漂移 / 氮气 / 刹车，横屏游玩体验最佳。</p>
+        <div class="keys-grid">
+          
+          <div class="key-item" style="--d:0"><kbd>自动</kbd><span>油门</span></div>
+          
+          <div class="key-item" style="--d:1"><kbd>左下 ◀ ▶</kbd><span>转向（无陀螺仪时显示）</span></div>
+          
+          <div class="key-item" style="--d:2"><kbd>漂移</kbd><span>按住入弯</span></div>
+          
+          <div class="key-item" style="--d:3"><kbd>氮气</kbd><span>能量满后释放</span></div>
+          
+        </div>
+      </article>
+      
+      <article class="control-card reveal gyro-card" style="--d:2">
+        <div class="cc-head">
+          <span class="cc-ico cyan"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span>
+          <div><small>GYROSCOPE</small><h3>体感转向</h3></div>
+          <span class="new-pill">小屏自动启用</span>
+        </div>
+        <p>小屏设备检测到可用陀螺仪后自动启用，倾斜手机即可控制方向，左右方向键会自动隐藏；握姿不适时点击左下角体感条即可回正。</p>
+        <div class="keys-grid">
+          
+          <div class="key-item" style="--d:0"><kbd>倾斜手机</kbd><span>左右转向</span></div>
+          
+          <div class="key-item" style="--d:1"><kbd>左下体感条</kbd><span>点击回正</span></div>
+          
+          <div class="key-item" style="--d:2"><kbd>漂移</kbd><span>按住 + 倾斜入弯</span></div>
+          
+        </div>
+      </article>
+      
+    </div>
+    
+    <div class="g-gallery">
+      
+      <figure class="g-shot reveal" style="--d:0">
+        <img src="/images/games/star-sugar-rush/drift.jpg" alt="漂移集气，火花四溅" loading="lazy" />
+        <figcaption><small>DRIFT IN STYLE</small><b>漂移集气，火花四溅</b></figcaption>
+      </figure>
+      
+      <figure class="g-shot reveal" style="--d:1">
+        <img src="/images/games/star-sugar-rush/nitro.jpg" alt="氮气全开，甜度爆表" loading="lazy" />
+        <figcaption><small>FULL THROTTLE</small><b>氮气全开，甜度爆表</b></figcaption>
+      </figure>
+      
+      <figure class="g-shot reveal" style="--d:2">
+        <img src="/images/games/star-sugar-rush/gyro.jpg" alt="小屏体感，倾斜即转向" loading="lazy" />
+        <figcaption><small>TILT TO STEER</small><b>小屏体感，倾斜即转向</b></figcaption>
+      </figure>
+      
+    </div>
+    
+  </section>
+  
+
+  <!-- ============ 制作信息 & 尾部导航 ============ -->
+  <section class="g-section g-credits">
+    <div class="g-credits-grid">
+      <div class="reveal">
+        <span class="sec-kicker">CREDITS</span>
+        <h2>制作信息</h2>
+        <dl class="g-credit-list">
+          
+          <div><dt>策划 / 程序 / 美术 / 音频</dt><dd>MARSZM80 原创制作，全部角色、赛道与界面均为程序化绘制与合成</dd></div>
+          
+          <div><dt>视觉参考与粒子贴图</dt><dd>粒子贴图与图标来自 Kenney.nl 免费 CC0 资源（Particle Pack / Game Icons / Car Kit）</dd></div>
+          
+          <div><dt>站点框架</dt><dd>Hexo 8 静态生成，首页与游戏页均由数据驱动，可快速接入后续作品</dd></div>
+          
+        </dl>
+      </div>
+      <div class="g-more reveal">
+        <span class="sec-kicker">NEXT STOP</span>
+        <h2>下一块银幕</h2>
+        
+          <p>更多游戏正在筹备中。回到首页，看看我们为下一部作品预留的银幕。</p>
+        
+        <div class="g-more-actions">
+          <a class="btn-cine btn-cine-ghost" href="/#games" data-magnet><span>返回游戏库</span><span class="btn-arrow" aria-hidden="true">←</span></a>
+          <a class="btn-cine btn-cine-primary" href="#play" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>再玩一局</span><span class="btn-arrow" aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="brand-mark">M8</span>
+      <div>
+        <b>MARSZM80 <i>GAMES</i></b>
+        <p>一个持续生长的原创游戏作品集。每添加一部作品，首页就会多一块专属银幕。</p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <span class="fc-title">GAMES</span>
+        
+          <a href="/games/star-sugar-rush/">星糖飞车 <small>STAR SUGAR RUSH</small></a>
+        
+        <span class="fc-muted">更多作品 · 筹备中</span>
+      </div>
+      <div>
+        <span class="fc-title">EXPLORE</span>
+        <a href="/#games">正在上映</a>
+        <a href="/#worlds">四重世界</a>
+        <a href="/#arcade">街机手感</a>
+        <a href="/#control">操控方式</a>
+      </div>
+      <div>
+        <span class="fc-title">CREDITS</span>
+        <span class="fc-muted">Kenney.nl · CC0 粒子与图标</span>
+        <span class="fc-muted">Hexo 8 · 数据驱动页面</span>
+        <a href="https://github.com/marszm80/marszm80.github.io" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 MARSZM80 GAMES · 原创作品集</span>
+    <span>DESIGNED AS A SHOWREEL · BUILT WITH HEXO</span>
+  </div>
+</footer>
+
+
+  <script src="/js/portal.js" defer></script>
+</body>
+</html>

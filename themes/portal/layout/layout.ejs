@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070512" />
+  <meta name="description" content="<%= page.description || (config.description || 'MARSZM80 GAMES — 原创游戏作品集') %>" />
+  <meta property="og:title" content="<%= page.title || config.title %>" />
+  <meta property="og:description" content="<%= page.description || (config.description || 'MARSZM80 GAMES — 原创游戏作品集') %>" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="<%= page.ogUrl || config.url %>" />
+  <meta property="og:image" content="<%= config.url %><%= page.ogImage || '/images/games/star-sugar-rush/hero-poster.jpg' %>" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title><%= page.title || config.title %></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070512'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial Black,sans-serif' font-style='italic' font-weight='900' font-size='28' fill='%23ffe36e'%3EM8%3C/text%3E%3Ccircle cx='51' cy='15' r='5' fill='%23ff5fa2'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="/images/games/star-sugar-rush/hero-poster.jpg" />
+  <link rel="stylesheet" href="/css/portal.css" />
+</head>
+<body class="<%= page.bodyClass || (page.game ? 'page-game' : 'page-home') %>" data-page="<%= page.game ? 'game' : (page.pageType || 'home') %>">
+  <div class="grain" aria-hidden="true"></div>
+  <%- body %>
+  <script src="/js/portal.js" defer></script>
+</body>
+</html>

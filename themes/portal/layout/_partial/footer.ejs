@@ -1,0 +1,37 @@
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="brand-mark">M8</span>
+      <div>
+        <b>MARSZM80 <i>GAMES</i></b>
+        <p><%= home.footer.note %></p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <span class="fc-title">GAMES</span>
+        <% (games || []).forEach(function (g) { %>
+          <a href="/games/<%= g.slug %>/"><%= g.title %> <small><%= g.en %></small></a>
+        <% }); %>
+        <span class="fc-muted">更多作品 · 筹备中</span>
+      </div>
+      <div>
+        <span class="fc-title">EXPLORE</span>
+        <a href="/#games">正在上映</a>
+        <a href="/#worlds">四重世界</a>
+        <a href="/#arcade">街机手感</a>
+        <a href="/#control">操控方式</a>
+      </div>
+      <div>
+        <span class="fc-title">CREDITS</span>
+        <span class="fc-muted">Kenney.nl · CC0 粒子与图标</span>
+        <span class="fc-muted">Hexo 8 · 数据驱动页面</span>
+        <a href="<%= config.portal && config.portal.repo ? config.portal.repo : 'https://github.com/marszm80/marszm80.github.io' %>" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <%= new Date().getFullYear() %> MARSZM80 GAMES · 原创作品集</span>
+    <span>DESIGNED AS A SHOWREEL · BUILT WITH HEXO</span>
+  </div>
+</footer>

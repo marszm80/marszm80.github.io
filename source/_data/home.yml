@@ -1,0 +1,75 @@
+# 首页数据 · 大片式展示页的文案与模块配置
+brand: MARSZM80
+brandSub: GAMES
+brandMark: M8
+launchYear: 2026
+
+nav:
+  - { label: 游戏, en: GAMES, href: "/#games" }
+  - { label: 世界, en: WORLDS, href: "/#worlds" }
+  - { label: 玩法, en: ARCADE, href: "/#arcade" }
+  - { label: 操控, en: CONTROL, href: "/#control" }
+
+hero:
+  kicker: MARSZM80 GAMES · VOL.01
+  eyebrow: 原创游戏作品集 · ORIGINAL GAME SHOWCASE
+  status: NOW PLAYING
+  title: 星糖飞车
+  titleEn: STAR SUGAR RUSH
+  tagline: 一口氮气，甜到飞起。
+  desc: 落日把城市染成粉紫色，霓虹灯牌在赛道两侧亮起。踩下油门，把整条街甩在身后——首部原创 Q 版伪 3D 竞速作品，现已上线。
+  primaryLabel: 立即进入游戏
+  secondaryLabel: 探索这部作品
+  stats:
+    - { value: "04", label: 主题赛道, en: WORLDS }
+    - { value: "04", label: 可选车手, en: DRIVERS }
+    - { value: "03", label: 玩法模式, en: MODES }
+    - { value: "330", label: 氮气极速 km/h, en: TOP SPEED }
+  scrollHint: SCROLL TO EXPLORE
+
+marquee:
+  - DRIFT & CHARGE
+  - NITRO BOOST
+  - PERFECT START
+  - TILT TO STEER
+  - 4 WORLDS
+  - 6 KARTS
+  - STAR SUGAR RUSH
+
+sections:
+  games:
+    index: "01"
+    kicker: NOW SHOWING
+    title: 正在上映的游戏
+    desc: 不只是一份列表——每部作品都是一块专属银幕。点开海报，直接坐进驾驶座。
+  worlds:
+    index: "02"
+    kicker: FOUR WORLDS
+    title: 四重世界，四种心跳
+    desc: 从霓虹落日到极光雪原，每一条赛道都有自己的光线、气味与节奏。
+  arcade:
+    index: "03"
+    kicker: ARCADE FEEL
+    title: 把弯道，变成一次爆发
+    desc: 完美起步、漂移集气、涡轮小喷、全速氮气——四段节奏环环相扣，让超车变成一门可以练习的艺术。
+  control:
+    index: "04"
+    kicker: PICK UP & PLAY
+    title: 从桌面，到掌心
+    desc: 大屏用键盘，小屏用触屏；当设备有陀螺仪时，左右方向键会消失——倾斜手机，就是你的方向盘。
+  cta:
+    kicker: READY TO RACE
+    title: 现在，踩下油门
+    desc: 四条主题赛道的光影、四首循环配乐，以及一场随时可以开始的比赛，都在等你。
+
+upcoming:
+  index: "02"
+  title: 下一部作品
+  en: NEXT PROJECT
+  status: IN DEVELOPMENT
+  desc: 新的世界与玩法正在搭建中。它可能是另一场竞速，也可能是一次完全不同的冒险——很快就会与你见面。
+  note: 作品位已预留 · 数据驱动即插即用
+
+footer:
+  note: 一个持续生长的原创游戏作品集。每添加一部作品，首页就会多一块专属银幕。
+  credits: 粒子贴图与图标来自 Kenney.nl（CC0）；站点由 Hexo 驱动并静态托管于 GitHub Pages。

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140d3c" />
+  <meta name="description" content="星糖飞车 STAR SUGAR RUSH —— 一款原创 Q 版潮酷网页赛车游戏。漂移集气、涡轮小喷、全速氮气，在四条主题赛道上冲刺吧！" />
+  <meta property="og:title" content="星糖飞车 · STAR SUGAR RUSH" />
+  <meta property="og:description" content="原创 Q 版潮酷网页赛车游戏：4 大主题赛道、4 位车手、漂移集气、涡轮小喷与全速氮气！" />
+  <meta property="og:type" content="website" />
+  <meta name="author" content="星糖飞车" />
+  <title>星糖飞车 · STAR SUGAR RUSH</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23140d3c'/%3E%3Cpath d='M32 10l6.2 13.4 14.6 1.8-10.8 10 2.8 14.5L32 42.8 19.2 49.7 22 35.2 11.2 25.2l14.6-1.8z' fill='%23ffe36e' stroke='%23ff5fa2' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-screen="loading">
+
+  <!-- SVG 图标库 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h11l-2.2 4L16 13H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l2.6 2M9 2h6M12 2v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-helmet" viewBox="0 0 24 24"><path d="M3.5 15a8.5 8.5 0 0 1 17 0v3.5h-17V15zM3.5 15H14a3.5 3.5 0 0 1 3.5 3.5M9 9.5a4.2 4.2 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4zM16.5 9a4.2 4.2 0 0 1 0 6M19.2 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4zM17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9L12 2.6z" fill="currentColor"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5L4.5 13.6h6l-1.2 7.9 8.7-11.1h-6l1.2-7.9z" fill="currentColor"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5V9H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2.3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.4 2.3c-.9.6-1.7 1.1-1.7 2.4M12 17.2v.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 2.5l9 7.2-9 11.8-9-11.8 9-7.2z" fill="currentColor"/></symbol>
+  </svg>
+
+  <div id="app">
+    <canvas id="game-canvas" aria-label="星糖飞车游戏画面"></canvas>
+    <div id="scene-tint" aria-hidden="true"></div>
+    <div id="scene-grain" aria-hidden="true"></div>
+
+    <!-- 顶部工具 -->
+    <div id="topbar">
+      <button class="icon-btn" id="btn-sound" data-action="toggle-sound" title="声音开关 (M)" aria-label="声音开关">
+        <svg class="ico ico-sound-on"><use href="#i-sound"/></svg>
+        <svg class="ico ico-sound-off"><use href="#i-mute"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-fullscreen" data-action="fullscreen" title="全屏" aria-label="全屏">
+        <svg class="ico"><use href="#i-full"/></svg>
+      </button>
+    </div>
+
+    <!-- ============ 主菜单 ============ -->
+    <section id="screen-menu" class="screen active" data-screen="menu">
+      <div class="menu-left">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>原创 Q 版潮酷竞速 · 4 大主题赛道</div>
+        <h1 class="logo" aria-label="星糖飞车">
+          <span class="logo-cn" data-text="星糖飞车"><span class="logo-cn-fill">星糖飞车</span></span>
+          <span class="logo-en"><i>★</i> STAR SUGAR RUSH <i>★</i></span>
+        </h1>
+        <p class="tagline">一口氮气，<em>甜到飞起</em>！</p>
+        <p class="menu-desc">漂移集气、涡轮小喷、全速氮气——在糖果色的赛道上甩开对手，冲过星光终点线。</p>
+
+        <div class="menu-actions">
+          <button class="btn btn-hero" data-action="quick-race">
+            <span class="btn-hero-icon"><svg class="ico"><use href="#i-flag"/></svg></span>
+            <span class="btn-hero-text"><b>极速竞速</b><small>3 圈 · 6 人混战 · 立即开跑</small></span>
+            <span class="btn-hero-go"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </button>
+          <div class="menu-sub-actions">
+            <button class="btn btn-glass menu-mode" data-action="gp">
+              <span class="mode-ico trophy"><svg class="ico"><use href="#i-trophy"/></svg></span>
+              <span><b>星糖大奖赛</b><small>4 站积分赛</small></span>
+            </button>
+            <button class="btn btn-glass menu-mode" data-action="time">
+              <span class="mode-ico timer"><svg class="ico"><use href="#i-timer"/></svg></span>
+              <span><b>计时挑战</b><small>独自刷圈</small></span>
+            </button>
+            <button class="btn btn-glass menu-mode" data-action="garage">
+              <span class="mode-ico helmet"><svg class="ico"><use href="#i-helmet"/></svg></span>
+              <span><b>车手车库</b><small>选择你的车手</small></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-hints">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 驾驶</span>
+          <span><kbd>Shift</kbd> 漂移</span>
+          <span><kbd>Space</kbd> 氮气</span>
+          <button class="link-btn" data-action="help">车手手册 <svg class="ico"><use href="#i-chevron"/></svg></button>
+        </div>
+      </div>
+
+      <div class="menu-right">
+        <div class="driver-card" id="menu-driver-card">
+          <div class="driver-card-glow"></div>
+          <div class="driver-card-tag"><span class="pulse-dot"></span> 当前车手 <span class="wins-chip hidden" id="menu-wins"><svg class="ico"><use href="#i-trophy"/></svg>金糖杯 ×<b id="menu-wins-num">1</b></span></div>
+          <div class="driver-card-art">
+            <canvas id="menu-portrait" width="680" height="680"></canvas>
+          </div>
+          <div class="driver-card-info">
+            <div class="driver-name-row">
+              <h3 id="menu-driver-name">小焰</h3>
+              <span class="driver-en" id="menu-driver-en">YAN</span>
+              <span class="driver-title" id="menu-driver-title">元气车神</span>
+            </div>
+            <div class="driver-skill-line"><svg class="ico"><use href="#i-bolt"/></svg><b id="menu-driver-skill-name">火箭起步</b><span id="menu-driver-skill-desc">完美起步冲刺时间 +40%</span></div>
+            <button class="btn btn-mini" data-action="garage"><span>更换车手</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+
+        <div class="featured-strip" id="menu-featured">
+          <div class="featured-map">
+            <svg id="menu-track-map" viewBox="0 0 100 100" aria-hidden="true"></svg>
+          </div>
+          <div class="featured-body">
+            <span class="featured-label">今日推荐赛道</span>
+            <div class="featured-name-row"><b id="menu-track-name">霓虹环城</b><span id="menu-track-stars">★★☆</span></div>
+            <span class="featured-meta" id="menu-track-meta">霓虹之下，速度至上 · 单圈约 44 秒</span>
+          </div>
+          <button class="featured-go" data-action="quick-race" title="去这里比赛" aria-label="去这里比赛"><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="menu-footer">星糖飞车 · STAR SUGAR RUSH <span>全部美术与音乐均为程序实时生成</span></div>
+    </section>
+
+    <!-- ============ 赛道选择 ============ -->
+    <section id="screen-tracks" class="screen page" data-screen="tracks">
+      <div class="page-head">
+        <button class="btn-back" data-action="back-menu"><svg class="ico"><use href="#i-back"/></svg><span>返回</span></button>
+        <div class="page-title">
+          <span class="step-tag" id="tracks-step">01 / 选择赛道</span>
+          <h2 id="tracks-title">选择你的战场</h2>
+          <p id="tracks-subtitle">极速竞速 · 3 圈 · 6 人同场竞技</p>
+        </div>
+        <div class="diff-picker" id="diff-picker">
+          <span class="diff-label">对手强度</span>
+          <div class="segmented" id="difficulty-seg">
+            <button type="button" data-diff="easy">新手</button>
+            <button type="button" data-diff="normal" class="active">标准</button>
+            <button type="button" data-diff="hard">车神</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-grid" id="track-grid"></div>
+
+      <div class="tracks-footer">
+        <div class="track-detail">
+          <div class="track-detail-index" id="detail-index">01</div>
+          <div class="track-detail-body">
+            <div class="track-detail-head"><h3 id="detail-name">霓虹环城</h3><span class="track-detail-en" id="detail-en">NEON LOOP</span><span class="track-detail-feel" id="detail-feel">宽阔流畅 · 新手友好</span></div>
+            <p id="detail-desc">落日把天际线染成粉紫色，霓虹灯牌在路旁一路亮起。宽阔的街道与流畅的弯道，最适合第一次踩下油门。</p>
+          </div>
+        </div>
+        <div class="tracks-cta">
+          <div class="record-box">
+            <span class="record-label" id="record-label">赛道最佳</span>
+            <b id="record-value">暂无纪录</b>
+            <small id="record-lap">最佳单圈 --:--.--</small>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-start-race" data-action="start-race">
+            <span id="start-label">出发！</span>
+            <svg class="ico"><use href="#i-arrow"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 车手车库 ============ -->
+    <section id="screen-garage" class="screen page" data-screen="garage">
+      <div class="page-head">
+        <button class="btn-back" data-action="back-menu"><svg class="ico"><use href="#i-back"/></svg><span>返回</span></button>
+        <div class="page-title">
+          <span class="step-tag">GARAGE / 车手车库</span>
+          <h2>找到你的本命车手</h2>
+          <p>四位车手，四种驾驶风格与专属被动。选一位和你最合拍的搭档。</p>
+        </div>
+        <div class="garage-badge"><svg class="ico"><use href="#i-helmet"/></svg><span><b>4</b> 位车手 · <b>4</b> 种被动</span></div>
+      </div>
+
+      <div class="garage-layout">
+        <div class="garage-showcase" id="garage-showcase">
+          <div class="showcase-bg" id="showcase-bg"></div>
+          <div class="showcase-ring"></div>
+          <canvas id="garage-portrait" width="680" height="680"></canvas>
+          <div class="showcase-info">
+            <div class="showcase-name-row">
+              <h2 id="garage-name">小焰</h2>
+              <span class="showcase-en" id="garage-en">YAN</span>
+              <span class="showcase-title" id="garage-title">元气车神</span>
+            </div>
+            <p class="showcase-quote" id="garage-quote">“终点线之前，一切皆有可能！”</p>
+          </div>
+          <div class="showcase-tag">SELECTED DRIVER</div>
+        </div>
+
+        <div class="garage-side">
+          <div class="garage-panel stats-panel">
+            <div class="panel-title"><span>性能雷达</span><small id="garage-style-note">均衡型 · 起步凶猛</small></div>
+            <div class="garage-stats" id="garage-stats"></div>
+          </div>
+
+          <div class="garage-panel skill-panel" id="skill-panel">
+            <div class="skill-icon"><svg class="ico"><use href="#i-bolt"/></svg></div>
+            <div class="skill-body">
+              <span class="skill-label">专属被动</span>
+              <div class="skill-head"><h3 id="garage-skill-name">火箭起步</h3><span class="skill-en" id="garage-skill-en">ROCKET START</span></div>
+              <p id="garage-skill-desc">完美起步的冲刺时间延长 40%，起步直接抢占先机。</p>
+            </div>
+          </div>
+
+          <div class="garage-roster" id="garage-roster"></div>
+
+          <div class="garage-footer">
+            <div class="garage-footer-hint"><span class="hint-label">当前选择</span><b id="garage-footer-name">小焰</b></div>
+            <button class="btn btn-primary btn-lg" data-action="garage-confirm"><span>就选 TA，去比赛</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 比赛 HUD ============ -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div class="hud-tl">
+        <div class="hud-pos">
+          <span class="hud-pos-label">名次</span>
+          <div class="hud-pos-num"><b id="hud-pos">6</b><span>/<span id="hud-total">6</span></span></div>
+        </div>
+        <div class="hud-info">
+          <div class="hud-chip"><span class="chip-ico"><svg class="ico"><use href="#i-flag"/></svg></span><div><small>圈数</small><b id="hud-lap">1/3</b></div></div>
+          <div class="hud-chip"><span class="chip-ico"><svg class="ico"><use href="#i-timer"/></svg></span><div><small>用时</small><b id="hud-time">00:00.00</b></div></div>
+          <div class="hud-chip"><span class="chip-ico gold"><svg class="ico"><use href="#i-star"/></svg></span><div><small>星糖</small><b id="hud-coins">0</b></div></div>
+        </div>
+      </div>
+
+      <div class="hud-tr">
+        <div class="minimap-panel">
+          <canvas id="hud-minimap"></canvas>
+          <span class="minimap-name" id="hud-minimap-name">霓虹环城</span>
+        </div>
+        <button class="icon-btn hud-pause" id="btn-pause" data-action="pause" title="暂停 (Esc)" aria-label="暂停">
+          <svg class="ico"><use href="#i-pause"/></svg>
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div id="countdown" class="countdown"></div>
+        <div id="banner" class="banner"></div>
+      </div>
+
+      <div class="hud-br">
+        <div class="gauge-panel">
+          <canvas id="hud-gauge"></canvas>
+          <div class="nitro-wrap" id="nitro-wrap">
+            <div class="nitro-head"><span class="nitro-name"><svg class="ico"><use href="#i-bolt"/></svg> N₂O 氮气</span><span class="nitro-pct" id="nitro-pct">0%</span></div>
+            <div class="nitro-bar"><i id="nitro-fill"></i></div>
+            <div class="nitro-hint" id="nitro-hint"><kbd>Space</kbd> 氮气喷射</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bl">
+        <div class="drift-chip" id="drift-chip"><span class="drift-dot"></span><span id="drift-text">按住 Shift + 方向键 漂移集气</span></div>
+      </div>
+
+      <div class="gyro-indicator" id="gyro-indicator" data-action="gyro-recalibrate" title="点击重新校准回正" role="button" tabindex="0">
+        <span class="gyro-ico" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect x="9" y="4" width="14" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 12c-1.6 3.2-1.6 7.6 0 10.8M27 12c1.6 3.2 1.6 7.6 0 10.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="24" r="1.3" fill="currentColor"/></svg>
+        </span>
+        <div class="gyro-info">
+          <b id="gyro-label">体感转向已开启</b>
+          <small>倾斜手机控制方向 · 点此回正</small>
+          <div class="gyro-meter"><i id="gyro-bar-fill"></i><span class="gyro-meter-center"></span></div>
+        </div>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="touch-left">
+          <button class="tbtn tbtn-steer" data-touch="left" aria-label="向左"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tbtn tbtn-steer" data-touch="right" aria-label="向右"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="touch-right">
+          <button class="tbtn tbtn-brake" data-touch="down" aria-label="刹车"><span>刹车</span></button>
+          <button class="tbtn tbtn-nitro" data-touch="nitro" aria-label="氮气"><svg class="ico"><use href="#i-bolt"/></svg><span>氮气</span></button>
+          <button class="tbtn tbtn-drift" data-touch="drift" aria-label="漂移"><span>漂移</span><small>HOLD</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 暂停弹窗 ============ -->
+    <div class="modal-backdrop hidden" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal pause-modal">
+        <div class="modal-kicker">PAUSED</div>
+        <h2 id="pause-title">稍作休息</h2>
+        <p class="modal-sub" id="pause-sub">霓虹环城 · 第 1 / 3 圈</p>
+        <div class="pause-actions">
+          <button class="btn btn-primary btn-lg" data-action="resume"><svg class="ico"><use href="#i-play"/></svg><span>继续比赛</span></button>
+          <div class="pause-row">
+            <button class="btn btn-glass" data-action="restart"><svg class="ico"><use href="#i-restart"/></svg><span>重新开始</span></button>
+            <button class="btn btn-glass" data-action="quit-race"><svg class="ico"><use href="#i-home"/></svg><span>退出比赛</span></button>
+          </div>
+        </div>
+        <div class="pause-options">
+          <button class="chip-btn" data-action="toggle-sound"><span class="js-sound-state">音效：开</span></button>
+          <button class="chip-btn" data-action="help"><svg class="ico"><use href="#i-help"/></svg><span>操作说明</span></button>
+        </div>
+        <div class="pause-tip"><kbd>Esc</kbd> 继续 · <kbd>R</kbd> 复位车辆（比赛中）</div>
+      </div>
+    </div>
+
+    <!-- ============ 车手手册弹窗 ============ -->
+    <div class="modal-backdrop hidden" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal help-modal">
+        <button class="modal-close" data-action="close-help" aria-label="关闭"><svg class="ico"><use href="#i-back"/></svg></button>
+        <div class="modal-kicker">DRIVER'S HANDBOOK</div>
+        <h2 id="help-title">车手手册</h2>
+        <div class="help-grid">
+          <div class="help-col">
+            <h3><span class="help-num">01</span>操作方式</h3>
+            <div class="key-list">
+              <div><span><kbd>W</kbd> / <kbd>↑</kbd></span><b>油门加速</b><small>倒计时按住可触发完美起步</small></div>
+              <div><span><kbd>S</kbd> / <kbd>↓</kbd></span><b>刹车</b><small>过急弯时轻点减速</small></div>
+              <div><span><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></span><b>左右转向</b><small>漂移时控制弧度</small></div>
+              <div><span><kbd>Shift</kbd> / <kbd>X</kbd></span><b>漂移</b><small>按住并配合方向，松开触发小喷</small></div>
+              <div><span><kbd>Space</kbd></span><b>氮气喷射</b><small>能量满 100 时释放</small></div>
+              <div><span><kbd>R</kbd></span><b>复位车辆</b><small>回到赛道中央</small></div>
+              <div><span><kbd>Esc</kbd> / <kbd>P</kbd></span><b>暂停</b><small>触屏设备可使用屏幕按钮</small></div>
+              <div><span><kbd>陀螺仪</kbd></span><b>体感转向</b><small>小屏设备检测到传感器后自动启用，并隐藏左右键</small></div>
+            </div>
+          </div>
+          <div class="help-col">
+            <h3><span class="help-num">02</span>进阶技巧</h3>
+            <ul class="tip-list">
+              <li><b>完美起步</b>倒计时期间按住油门，起跑瞬间获得一段冲刺。</li>
+              <li><b>漂移集气</b>入弯时按住漂移并打方向，随后可松开方向让车身滑过弯道，轻点反向修正。漂移 0.45 秒变黄、1.05 秒变粉，松开漂移即触发<em>涡轮小喷</em>；漂移越久，小喷越强、集气越多。</li>
+              <li><b>氮气喷射</b>漂移、星糖和加速带都会充能。满 100 后按 <kbd>Space</kbd>，3 秒极速狂飙。</li>
+              <li><b>加速带</b>路面上的橙黄箭头带，压上去瞬间提速并回复能量；压到草地或雪地会大幅掉速，按 <kbd>R</kbd> 可复位。</li>
+              <li><b>星糖</b>金色圆币 +100，大星星 +300，同时回复氮气能量。</li>
+              <li><b>弯道</b>漂移能大幅抵消离心力。别让车轮压上草地或雪地，会明显掉速。</li>
+              <li><b>体感转向</b>手机 / 小平板横屏时若检测到陀螺仪，直接倾斜设备控制方向，左右键会自动隐藏；握姿不适时点左下角「体感条」即可重新回正。</li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3><span class="help-num">03</span>模式与赛道</h3>
+            <ul class="help-list">
+              <li><b>极速竞速</b>3 圈 6 人混战，率先冲线者胜。</li>
+              <li><b>星糖大奖赛</b>四站连赛，每站 2 圈，按 10 / 7 / 5 / 3 / 2 / 1 累计积分，总分最高者捧起金糖杯。</li>
+              <li><b>计时挑战</b>没有对手，刷新自己的最佳单圈与总时间。</li>
+              <li><b>难度</b>新手 / 标准 / 车神，只影响对手速度与追赶力度。</li>
+              <li><b>赛道</b>霓虹环城（新手）、蜜糖森林（连续 S 弯）、云上灯会（发卡弯）、极光冰原（高速长弯，冰面漂移集气 +25%）。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="help-footer">
+          <span><i class="dot pink"></i> 键盘 / 触屏均可游玩</span>
+          <span><i class="dot cyan"></i> 建议开启声音，体验更佳</span>
+          <button class="btn btn-primary" data-action="close-help"><span>明白了，出发！</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 结算界面 ============ -->
+    <section id="screen-results" class="screen results-screen" data-screen="results">
+      <div class="results-wrap">
+        <div class="results-left">
+          <div class="results-kicker" id="res-kicker">RACE COMPLETE</div>
+          <div class="results-rank" id="res-rank">
+            <span class="rank-pre" id="res-rank-pre">第</span><b id="res-rank-num">1</b><span class="rank-post" id="res-rank-post">名</span>
+            <span class="rank-medal" id="res-medal">冠军</span>
+          </div>
+          <h2 id="res-title">冲线！</h2>
+          <p id="res-subtitle">你在霓虹环城率先冲过终点线。</p>
+          <div class="results-portrait-wrap" id="results-portrait-wrap">
+            <div class="results-glow" id="results-glow"></div>
+            <canvas id="res-portrait" width="680" height="680"></canvas>
+            <div class="results-nameplate"><b id="res-driver-name">小焰</b><span id="res-driver-skill">火箭起步</span></div>
+          </div>
+          <div class="results-tags" id="res-tags"></div>
+        </div>
+
+        <div class="results-right">
+          <div class="results-board-panel">
+            <div class="board-head">
+              <div><span class="board-kicker" id="res-board-kicker">RACE RESULT</span><h3 id="res-board-title">霓虹环城 · 最终排名</h3></div>
+              <div class="board-legend" id="res-board-legend">2 圈 · 标准难度</div>
+            </div>
+            <div class="results-board" id="res-board"></div>
+          </div>
+          <div class="results-gp hidden" id="res-gp"></div>
+          <div class="results-stats" id="res-stats"></div>
+          <div class="results-actions" id="res-actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 加载 ============ -->
+    <div id="loading">
+      <div class="loading-box">
+        <div class="loading-logo">星糖飞车</div>
+        <div class="loading-sub">STAR SUGAR RUSH</div>
+        <div class="loading-bar"><i></i></div>
+        <div class="loading-text">正在把赛道铺好…</div>
+      </div>
+    </div>
+
+    <!-- 竖屏提示 -->
+    <div id="rotate-hint" class="hidden">
+      <div class="rotate-card">
+        <svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="6" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M48 40a18 18 0 0 1-26 14M52 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M46 36l2 6 6-2" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>横屏游玩更带感！</h3>
+        <p>把手机横过来，视野更宽、操控更顺手。</p>
+        <button class="btn btn-glass" id="btn-rotate-continue">仍然竖屏继续</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

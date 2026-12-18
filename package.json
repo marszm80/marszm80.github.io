@@ -1,11 +1,21 @@
 {
-  "name": "star-sugar-rush",
-  "version": "1.0.0",
+  "name": "marszm80-games-portal",
+  "version": "2.0.0",
   "private": true,
-  "type": "module",
-  "description": "星糖飞车 — 原创 Q 版伪 3D 网页赛车游戏",
+  "description": "MARSZM80 GAMES — 以 Hexo 驱动的游戏作品集与大片式展示首页",
   "scripts": {
-    "start": "python3 -m http.server 8080",
-    "check": "node scripts/check.mjs"
+    "clean": "hexo clean",
+    "build:hexo": "hexo generate",
+    "build": "node tools/build-site.mjs",
+    "serve": "hexo server -p 4000",
+    "check": "node tools/check.mjs"
+  },
+  "hexo": {
+    "version": "8.1.2"
+  },
+  "dependencies": {
+    "hexo": "8.1.2",
+    "hexo-generator-index": "4.0.0",
+    "hexo-renderer-ejs": "2.0.0"
   }
 }

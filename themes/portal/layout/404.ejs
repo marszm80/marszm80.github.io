@@ -1,0 +1,17 @@
+<%
+  const home = site.data.home || {};
+  const games = (page.games || site.data.games || []);
+%>
+<%- partial('_partial/nav', { home: home, isGame: true, navCtaHref: '/#games' }) %>
+<main class="notfound">
+  <div class="nf-inner">
+    <span class="nf-kicker">404 · OFF THE TRACK</span>
+    <h1>这个弯，<br/>冲出赛道了。</h1>
+    <p>你访问的页面不存在，或者作品还在前往赛道的路上。</p>
+    <div class="nf-actions">
+      <a class="btn-cine btn-cine-primary" href="/" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>回到首页</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+      <% if (games[0]) { %><a class="btn-cine btn-cine-ghost" href="/games/<%= games[0].slug %>/"><span>去玩《<%= games[0].title %>》</span><span class="btn-arrow" aria-hidden="true">→</span></a><% } %>
+    </div>
+  </div>
+</main>
+<%- partial('_partial/footer', { home: home, games: games }) %>

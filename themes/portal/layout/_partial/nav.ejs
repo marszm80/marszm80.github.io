@@ -1,0 +1,14 @@
+<header class="site-nav" id="siteNav">
+  <a class="brand" href="/" aria-label="MARSZM80 GAMES 首页">
+    <span class="brand-mark">M8</span>
+    <span class="brand-text"><b>MARSZM80</b><small>GAMES</small></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="主导航">
+    <% (home.nav || []).forEach(function (item) { %>
+      <a href="<%= item.href %>"<%= isGame && item.href.indexOf('/#') === 0 ? ' data-home-anchor="' + item.href.replace('/#', '#') + '"' : '' %>><span><%= item.label %></span><small><%= item.en %></small></a>
+    <% }); %>
+    <a class="nav-cta" href="<%= navCtaHref %>"><span><%= isGame ? '全部游戏' : '进入游戏' %></span><i>↗</i></a>
+  </nav>
+  <button class="nav-burger" id="navBurger" aria-label="打开菜单" aria-expanded="false"><i></i><i></i></button>
+</header>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>

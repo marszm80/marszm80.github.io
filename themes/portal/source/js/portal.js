@@ -215,8 +215,9 @@
   const shell = $('#playerShell');
   if (frame && shell) {
     const ready = () => shell.classList.add('ready');
-    frame.addEventListener('load', () => setTimeout(ready, 250));
-    setTimeout(ready, 7500);
+    frame.addEventListener('load', () => setTimeout(ready, 180));
+    // iframe 可能早于脚本加载完成，不能只依赖 load 事件；短暂兜底后交给游戏自身的加载层
+    setTimeout(ready, 900);
     // 全屏
     const fsBtn = $('#btnFullscreen');
     if (fsBtn) {

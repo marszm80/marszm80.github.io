@@ -1,0 +1,11 @@
+{
+  "name": "star-sugar-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "星糖飞车 — 原创 Q 版伪 3D 网页赛车游戏",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "check": "node scripts/check.mjs"
+  }
+}

@@ -9,6 +9,7 @@ namespace Marszm80.StarSugarRush
         public enum Phase { Menu, Countdown, Racing, Finished }
 
         public Phase phase = Phase.Menu;
+        public bool paused;
         public InputManager input;
         public TrackBuilder trackBuilder;
         public Transform trackRoot;
@@ -27,12 +28,18 @@ namespace Marszm80.StarSugarRush
         public string bannerText = "";
         public string bannerKey = "";
         public float bannerTime;
+        public float bannerDur;
         public string[] results;
         public class ResultRow { public int rank; public int driver; public bool player; public float time; }
         public ResultRow[] resultRows;
         public float bestLap;
         public bool gyroOn => input != null && input.smallScreen && input.gyroActive;
 
+        /// <summary>拾取 / 里程碑时从车身上方飘起的中文反馈文字（世界坐标投影到 HUD）。</summary>
+        public class FloatText { public Vector3 world; public string key; public float t; public float dur; }
+        public readonly List<FloatText> floatTexts = new List<FloatText>();
+
+        private HudUI hud;
         private int lastBeep = 99;
         private float hitCooldown;
         private float lapStart;
@@ -43,14 +50,19 @@ namespace Marszm80.StarSugarRush
         private bool prevDrifting;
         private float prevTier;
         private float prevBoost;
+        // 手感层：命中顿帧 / 屏幕震动 / FOV 冲刺脉冲 / 环境浮尘
+        private float hitStop, shakeTime, shakeDur, shakeAmp, fovKick;
+        private bool energyWasFull;
+        private ParticleSystem motes;
 
         private void Awake()
         {
             Application.targetFrameRate = 60;
             SetupCameraAndLight();
+            BuildMotes();
             AudioHooks.Init(gameObject);
             input = gameObject.AddComponent<InputManager>();
-            gameObject.AddComponent<HudUI>();
+            hud = gameObject.AddComponent<HudUI>();
             RebuildTrack();
             SpawnKarts();
             lobby = new GameObject("LobbyScene").AddComponent<LobbyScene>();
@@ -63,6 +75,7 @@ namespace Marszm80.StarSugarRush
         private void EnterMenuStage()
         {
             if (trackRoot != null) trackRoot.gameObject.SetActive(false);
+            SetMotes(false, Color.white);
             SetKartsVisible(false);
             if (lobby != null) { lobby.Show(true); lobby.RefreshActor(selectedChar); }
             ApplyLobbyEnv();
@@ -143,6 +156,86 @@ namespace Marszm80.StarSugarRush
             return null;
         }
 
+        // ==================== 环境浮尘（调色板重心的微光尘粒） ====================
+        private void BuildMotes()
+        {
+            if (cam == null) return;
+            var go = new GameObject("AmbientMotes");
+            go.transform.SetParent(cam.transform, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true; main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4.2f, 7.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.06f, 0.3f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.22f);
+            main.startColor = new Color(1f, 0.9f, 0.7f, 0.5f);
+            main.maxParticles = 70;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = -0.012f;
+            var em = ps.emission; em.enabled = true; em.rateOverTime = 9f;
+            var sh = ps.shape; sh.enabled = true; sh.shapeType = ParticleSystemShapeType.Box;
+            sh.scale = new Vector3(26f, 9f, 22f); sh.position = new Vector3(0f, 1.6f, 12f);
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.22f), new GradientAlphaKey(1f, 0.72f), new GradientAlphaKey(0f, 1f) });
+            col.color = new ParticleSystem.MinMaxGradient(grad);
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.22f; noise.frequency = 0.24f; noise.scrollSpeed = 0.14f;
+            var rend = go.GetComponent<ParticleSystemRenderer>();
+            var shader = Shader.Find("Sprites/Default");
+            if (shader == null) shader = Shader.Find("Standard");
+            var mat = new Material(shader);
+            mat.mainTexture = Resources.Load<Texture2D>("UI/glow_dot");
+            rend.material = mat;
+            rend.renderMode = ParticleSystemRenderMode.Billboard;
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            motes = ps;
+            go.SetActive(false);
+        }
+
+        private void SetMotes(bool on, Color tint)
+        {
+            if (motes == null) return;
+            motes.gameObject.SetActive(on);
+            if (!on) { motes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); return; }
+            var main = motes.main;
+            main.startColor = new Color(tint.r, tint.g, tint.b, 0.55f);
+            motes.Clear(true);
+            motes.Play(true);
+        }
+
+        // ==================== 手感 API ====================
+        public void Shake(float amp, float dur)
+        {
+            if (amp >= shakeAmp * Mathf.Clamp01(shakeTime / Mathf.Max(0.01f, shakeDur)))
+            {
+                shakeAmp = amp; shakeDur = dur; shakeTime = dur;
+            }
+        }
+
+        public void SpawnFloat(Vector3 world, string key, float dur = 0.85f)
+        {
+            if (floatTexts.Count >= 12) floatTexts.RemoveAt(0);
+            floatTexts.Add(new FloatText { world = world, key = key, t = 0f, dur = dur });
+        }
+
+        public void TogglePause()
+        {
+            if (phase != Phase.Racing && phase != Phase.Countdown) return;
+            paused = !paused;
+            AudioHooks.Sfx("ui");
+            if (paused)
+            {
+                Time.timeScale = 0f;
+                AudioHooks.SetDucked(true);
+            }
+            else
+            {
+                Time.timeScale = hitStop > 0f ? 0.08f : 1f;
+                AudioHooks.SetDucked(false);
+            }
+        }
+
         private void ApplyTheme(GameData.TrackDef def)
         {
             Color horizon = Color.Lerp(def.skyGround, def.skyTint, 0.72f);
@@ -177,7 +270,7 @@ namespace Marszm80.StarSugarRush
                 var k = karts[i];
                 if (k == null || k == player || !k.gameObject.activeSelf) continue;
                 float d = Vector3.Distance(cam.transform.position, k.transform.position);
-                k.cameraScale = d >= 7.4f ? 1f : Mathf.Lerp(0.22f, 1f, Mathf.Clamp01((d - 3.0f) / 4.4f));
+                k.cameraScale = d >= 8.8f ? 1f : Mathf.Lerp(0.18f, 1f, Mathf.Clamp01((d - 3.2f) / 5.6f));
             }
         }
 
@@ -264,10 +357,13 @@ namespace Marszm80.StarSugarRush
         public void BackToMenu()
         {
             AudioHooks.Sfx("ui");
+            paused = false; hitStop = 0f; Time.timeScale = 1f; AudioHooks.SetDucked(false);
+            fovKick = 0f; energyWasFull = false; floatTexts.Clear();
             phase = Phase.Menu;
             results = null; resultRows = null;
             countdown = 0f; hitCooldown = 0f;
-            bannerText = ""; bannerKey = ""; bannerTime = 0f;
+            bannerText = ""; bannerKey = ""; bannerTime = 0f; bannerDur = 0f;
+            if (hud != null) hud.Transition();
             PlaceOnGrid();
             camFov = 62f;
             snapCam = true;
@@ -277,39 +373,62 @@ namespace Marszm80.StarSugarRush
 
         public void StartRace()
         {
+            paused = false; hitStop = 0f; Time.timeScale = 1f; AudioHooks.SetDucked(false);
+            fovKick = 0f; energyWasFull = false; floatTexts.Clear(); bannerDur = 0f;
+            if (hud != null) hud.Transition();
+            var def = GameData.Tracks[Mathf.Clamp(trackIndex, 0, GameData.Tracks.Length - 1)];
             AudioHooks.Sfx("ui");
-            AudioHooks.PlaySong(GameData.Tracks[Mathf.Clamp(trackIndex, 0, GameData.Tracks.Length - 1)].id);
+            AudioHooks.PlaySong(def.id);
             if (lobby != null) lobby.Show(false);
             if (trackRoot != null) trackRoot.gameObject.SetActive(true);
             SetKartsVisible(true);
-            ApplyTheme(GameData.Tracks[Mathf.Clamp(trackIndex, 0, GameData.Tracks.Length - 1)]);
+            ApplyTheme(def);
+            SetMotes(true, Color.Lerp(def.accent, def.accent2, 0.5f));
             if (trackBuilder != null) trackBuilder.ResetCoins();
             PlaceOnGrid();
             countdown = 3.25f;
             raceTime = 0f; lapStart = 0f; bestLap = 0f; hitCooldown = 0f;
-            lastBeep = 99; bannerText = ""; bannerKey = ""; bannerTime = 0f; results = null; resultRows = null;
+            lastBeep = 99; bannerText = ""; bannerKey = ""; bannerTime = 0f; bannerDur = 0f; results = null; resultRows = null;
             prevDrifting = false; prevTier = 0f; prevBoost = 0f;
             phase = Phase.Countdown;
         }
 
         private void ShowBanner(string text, string key, float time)
         {
-            bannerText = text; bannerKey = key ?? ""; bannerTime = time;
+            bannerText = text; bannerKey = key ?? ""; bannerTime = time; bannerDur = time;
         }
 
         private void Update()
         {
+            float udt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            AudioHooks.UpdateDuck(udt);
+            if (hitStop > 0f)
+            {
+                hitStop -= udt;
+                if (hitStop <= 0f && !paused) Time.timeScale = 1f;
+            }
+            if (Input.anyKeyDown || Input.GetMouseButtonDown(0)) AudioHooks.Nudge();
+            if ((phase == Phase.Racing || phase == Phase.Countdown) &&
+                (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)))
+            {
+                TogglePause();
+            }
+            if (paused)
+            {
+                // 暂停：游戏时间冻结，仅用未缩放时间推进音频闪避与暂停面板
+                float pSpd = player != null ? player.speed / GameData.MaxSpeed : 0f;
+                bool pBoost = player != null && player.boostTime > 0f;
+                bool pDrift = player != null && player.drifting;
+                float pTier = player != null ? player.driftTier : 0f;
+                AudioHooks.Tick(udt, pSpd, pBoost, pDrift, pTier, phase == Phase.Menu || phase == Phase.Countdown);
+                return;
+            }
+
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (bannerTime > 0f)
             {
                 bannerTime -= dt;
-                if (bannerTime <= 0f) { bannerText = ""; bannerKey = ""; }
-            }
-            if (Input.anyKeyDown || Input.GetMouseButtonDown(0)) AudioHooks.Nudge();
-            if (Input.GetKeyDown(KeyCode.Escape) && (phase == Phase.Racing || phase == Phase.Countdown))
-            {
-                BackToMenu();
-                return;
+                if (bannerTime <= 0f) { bannerText = ""; bannerKey = ""; bannerDur = 0f; bannerTime = 0f; }
             }
 
             bool silentAudio = phase == Phase.Menu || phase == Phase.Countdown;
@@ -352,6 +471,9 @@ namespace Marszm80.StarSugarRush
                 {
                     phase = Phase.Racing; raceTime = 0f; lapStart = 0f;
                     AudioHooks.Sfx("go");
+                    if (hud != null) hud.Flash(0.4f);
+                    player.Pop(0.2f);
+                    player.Burst(22, new Color(1f, 0.88f, 0.42f), new Color(0.5f, 0.92f, 1f));
                     if (input.throttle > 0.1f)
                     {
                         float dur = (selectedChar == 0) ? 1.2f : 0.85f;
@@ -359,6 +481,10 @@ namespace Marszm80.StarSugarRush
                         player.speed = GameData.MaxSpeed * 0.5f;
                         ShowBanner("PERFECT START", "perfect", 1.6f);
                         AudioHooks.Sfx("perfect");
+                        Shake(0.08f, 0.2f);
+                        fovKick = Mathf.Max(fovKick, 5f);
+                        player.Pop(0.28f);
+                        player.Burst(16, new Color(1f, 0.95f, 0.6f), new Color(1f, 0.55f, 0.8f));
                         prevBoost = player.boostTime;
                     }
                     foreach (var k in karts) if (k != player) k.speed = GameData.MaxSpeed * 0.34f * k.skill;
@@ -377,6 +503,20 @@ namespace Marszm80.StarSugarRush
             prevDrifting = player.drifting; prevTier = player.driftTier; prevBoost = player.boostTime;
             UpdateAI(dt);
             UpdatePickups();
+            for (int i = floatTexts.Count - 1; i >= 0; i--)
+            {
+                floatTexts[i].t += dt;
+                if (floatTexts[i].t >= floatTexts[i].dur) floatTexts.RemoveAt(i);
+            }
+            bool full = player.energy >= 100f && !player.finished;
+            if (full && !energyWasFull)
+            {
+                AudioHooks.Sfx("nitrofull");
+                player.Pop(0.14f);
+                player.Burst(12, new Color(1f, 0.88f, 0.42f), new Color(0.45f, 0.92f, 1f));
+                if (hud != null) hud.PulseNitro();
+            }
+            energyWasFull = full;
             UpdateCollisions(dt);
             CheckLaps(player);
             foreach (var k in karts) if (k != player && k.gameObject.activeSelf) CheckLaps(k);
@@ -395,7 +535,15 @@ namespace Marszm80.StarSugarRush
                 if (pad >= 0 && pad != k.lastPad && !k.finished)
                 {
                     k.StartBoost(1.05f, 1.24f);
-                    if (k == player) AudioHooks.Sfx("pad");
+                    k.Pop(0.2f);
+                    k.Burst(8, new Color(1f, 0.9f, 0.42f), new Color(0.42f, 0.9f, 1f));
+                    if (k == player)
+                    {
+                        AudioHooks.Sfx("pad");
+                        Shake(0.05f, 0.16f);
+                        fovKick = Mathf.Max(fovKick, 3.5f);
+                        SpawnFloat(k.transform.position + Vector3.up * 2.7f, "pop_boost", 0.85f);
+                    }
                 }
                 k.lastPad = pad;
             }
@@ -404,6 +552,9 @@ namespace Marszm80.StarSugarRush
             {
                 player.energy = Mathf.Min(100f, player.energy + 4f * got);
                 player.coinCount += got;
+                player.Pop(0.16f);
+                player.Burst(Mathf.Min(16, 4 + got * 5), new Color(1f, 0.88f, 0.42f), new Color(1f, 0.6f, 0.78f));
+                SpawnFloat(player.transform.position + Vector3.up * 2.5f, "pop_energy", 0.8f);
                 AudioHooks.Sfx("coin");
             }
         }
@@ -448,6 +599,11 @@ namespace Marszm80.StarSugarRush
                     hitCooldown = 0.5f;
                     ShowBanner("HIT!", "hit", 0.7f);
                     AudioHooks.Sfx("hit");
+                    Shake(0.22f, 0.32f);
+                    hitStop = 0.065f;
+                    Time.timeScale = 0.08f;
+                    player.Pop(0.1f);
+                    player.Burst(6, new Color(1f, 0.55f, 0.6f), new Color(1f, 0.92f, 0.6f));
                     break;
                 }
             }
@@ -474,6 +630,8 @@ namespace Marszm80.StarSugarRush
                     bool final = k.lap >= TotalLaps;
                     ShowBanner(final ? "FINAL LAP" : "LAP " + k.lap, final ? "final_lap" : "lap_" + k.lap, 1.7f);
                     AudioHooks.Sfx(final ? "final" : "lap");
+                    if (hud != null) hud.Flash(final ? 0.3f : 0.16f);
+                    if (final) { player.Pop(0.24f); player.Burst(18, new Color(1f, 0.86f, 0.4f), new Color(0.5f, 0.92f, 1f)); Shake(0.08f, 0.22f); }
                 }
             }
         }
@@ -501,6 +659,12 @@ namespace Marszm80.StarSugarRush
             }
             ShowBanner("FINISH", "finish", 2.2f);
             AudioHooks.Sfx("finish");
+            if (hud != null) hud.Flash(0.45f);
+            player.Pop(0.3f);
+            player.Burst(42, new Color(1f, 0.86f, 0.4f), new Color(1f, 0.55f, 0.8f));
+            player.Burst(20, new Color(0.5f, 0.92f, 1f), new Color(0.55f, 1f, 0.8f));
+            Shake(0.18f, 0.35f);
+            floatTexts.Clear();
         }
 
         private void UpdateRank()
@@ -518,6 +682,7 @@ namespace Marszm80.StarSugarRush
         private void UpdateCamera(float dt, bool intro)
         {
             if (player == null || trackBuilder == null || cam == null) return;
+            fovKick = Mathf.MoveTowards(fovKick, 0f, dt * 16f);
             float spd = Mathf.Clamp01(player.speed / GameData.MaxSpeed);
             // 相机抬高并后拉：被超越的 AI 车手只会从画面下方经过，不会挡住镜头
             float back = intro ? 9.2f : 7.25f + spd * 0.52f + (player.boostTime > 0f ? 0.45f : 0f);
@@ -547,7 +712,19 @@ namespace Marszm80.StarSugarRush
             float curve = trackBuilder.CurveAt(player.s + 8f);
             float roll = intro ? 0f : Mathf.Clamp(-input.steer * 2.0f - curve * 1.8f - (player.drifting ? player.driftDir * 2.0f : 0f), -6f, 6f);
             wantRot *= Quaternion.Euler(0f, 0f, roll);
-            float wantFov = intro ? 62f : (player.boostTime > 0f ? 70f : 60f + spd * 3f);
+            float wantFov = (intro ? 62f : (player.boostTime > 0f ? 70f : 60f + spd * 3f)) + fovKick;
+            // 屏幕震动：碰撞 / 落地 / 冲线时的衰减抖动（仅作用于相机，不污染逻辑）
+            Vector3 shakeOff = Vector3.zero;
+            float shakeRoll = 0f;
+            if (shakeTime > 0f && !intro)
+            {
+                shakeTime = Mathf.Max(0f, shakeTime - dt);
+                float k = Mathf.Clamp01(shakeTime / Mathf.Max(0.01f, shakeDur));
+                float amp = shakeAmp * k * k;
+                float tt = Time.time * 34f;
+                shakeOff = new Vector3(Mathf.PerlinNoise(tt, 0.37f) - 0.5f, Mathf.PerlinNoise(1.71f, tt) - 0.5f, 0f) * (amp * 2.2f);
+                shakeRoll = (Mathf.PerlinNoise(3.1f, tt * 0.9f) - 0.5f) * amp * 14f;
+            }
             if (snapCam)
             {
                 // 切换赛道 / 回到菜单时镜头直接就位，避免从上一张地图“飞”过来穿过布景
@@ -558,8 +735,10 @@ namespace Marszm80.StarSugarRush
                 cam.fieldOfView = camFov;
                 return;
             }
-            cam.transform.position = nextPos;
-            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, wantRot, 1f - Mathf.Exp(-dt * (intro ? 3.2f : 8.5f)));
+            Vector3 shakenPos = nextPos + camRight * shakeOff.x + Vector3.up * shakeOff.y;
+            cam.transform.position = shakenPos;
+            Quaternion shakenRot = wantRot * Quaternion.Euler(0f, 0f, shakeRoll);
+            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, shakenRot, 1f - Mathf.Exp(-dt * (intro ? 3.2f : 8.5f)));
             camFov = Mathf.Lerp(camFov, wantFov, 1f - Mathf.Exp(-dt * 4f));
             cam.fieldOfView = camFov;
         }

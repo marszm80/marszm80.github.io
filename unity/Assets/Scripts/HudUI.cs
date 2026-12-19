@@ -23,6 +23,16 @@ namespace Marszm80.StarSugarRush
         private readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
         private bool stylesReady;
 
+        // 手感 / 过场状态（全部使用未缩放时间，暂停时依然流动）
+        private float lastUnscaledTime;
+        private float pauseAlpha, fade, flash;
+        private float nitroPopT = 9f, rankPopT = 9f, lapPopT = 9f, resultT = 9f, goT = 9f;
+        private float energyShow = -1f;
+        private int lastRank = -1, lastLap = -1;
+        private int dragSlider = -1;
+        private float currentDt;
+        private GameManager.Phase lastPhase;
+
         private static readonly Color Ink = new Color(1f, 1f, 1f);
         private static readonly Color Cyan = new Color(0.42f, 0.9f, 1f);
         private static readonly Color Yellow = new Color(1f, 0.86f, 0.35f);
@@ -108,8 +118,8 @@ namespace Marszm80.StarSugarRush
             GUI.color = old;
         }
 
-        /// <summary>按原始宽高比绘制中文 PNG（对齐：0 左 1 中 2 右），垂直方向在 [y, y+maxH] 内居中。</summary>
-        private void Sprite(string path, float x, float y, float maxW, float maxH, Color tint, int align = 0, float alpha = 1f)
+        /// <summary>按原始宽高比绘制中文 PNG（对齐：0 左 1 中 2 右），垂直方向在 [y, y+maxH] 内居中；scale 以自身中心缩放。</summary>
+        private void Sprite(string path, float x, float y, float maxW, float maxH, Color tint, int align = 0, float alpha = 1f, float scale = 1f)
         {
             var t = Tex(path);
             if (t == null) return;
@@ -119,13 +129,17 @@ namespace Marszm80.StarSugarRush
             float px = align == 1 ? x - w * 0.5f : align == 2 ? x - w : x;
             float py = y + (maxH - h) * 0.5f;
             var old = GUI.color; var c = tint; c.a = alpha; GUI.color = c;
+            var m = GUI.matrix;
+            if (Mathf.Abs(scale - 1f) > 0.001f)
+                GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), new Vector2((px + w * 0.5f) * u, (py + h * 0.5f) * u));
             GUI.DrawTexture(new Rect(px * u, py * u, w * u, h * u), t, ScaleMode.StretchToFill, true);
+            GUI.matrix = m;
             GUI.color = old;
         }
 
-        private void LabelSprite(string key, float x, float y, float maxW, float maxH, int align = 0, float alpha = 1f, Color? tint = null)
+        private void LabelSprite(string key, float x, float y, float maxW, float maxH, int align = 0, float alpha = 1f, Color? tint = null, float scale = 1f)
         {
-            Sprite("UI/Labels/" + key, x, y, maxW, maxH, tint ?? Color.white, align, alpha);
+            Sprite("UI/Labels/" + key, x, y, maxW, maxH, tint ?? Color.white, align, alpha, scale);
         }
 
         private void B9(float x, float y, float w, float h, GUIStyle st, Color? tint = null)
@@ -146,6 +160,16 @@ namespace Marszm80.StarSugarRush
             Event e = Event.current;
             if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition)) { e.Use(); return true; }
             return false;
+        }
+
+        /// <summary>以 (cx, cy) 为中心缩放后绘制数字图集文字（用于名次 / 圈数 / 结算的弹跳）。</summary>
+        private void NumAt(float x, float y, float h, string text, Color color, int align, float scale, float cx, float cy, bool shadow = true)
+        {
+            var m = GUI.matrix;
+            if (Mathf.Abs(scale - 1f) > 0.001f)
+                GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), new Vector2(cx * u, cy * u));
+            Num(x, y, h, text, color, align, shadow);
+            GUI.matrix = m;
         }
 
         private static float GlyphFactor(char ch)
@@ -231,6 +255,16 @@ namespace Marszm80.StarSugarRush
             GUI.matrix = m;
         }
 
+        // ==================== 手感 / 过场 API（由 GameManager 调用） ====================
+        /// <summary>场景切换时的 0.3s 暗场淡入。</summary>
+        public void Transition() { fade = 1f; }
+
+        /// <summary>里程碑瞬间的白色闪屏（0..1）。</summary>
+        public void Flash(float a) { flash = Mathf.Max(flash, a); }
+
+        /// <summary>氮气充满时的槽体弹跳脉冲。</summary>
+        public void PulseNitro() { nitroPopT = 0f; }
+
         // ==================== 主入口 ====================
         private void OnGUI()
         {
@@ -246,11 +280,72 @@ namespace Marszm80.StarSugarRush
             }
             EnsureStyles();
 
-            if (gm.phase == GameManager.Phase.Menu) { DrawMenu(); return; }
+            // 未缩放时间推进过场 / 暂停 / 弹跳（Time.timeScale=0 时依然流动）
+            float now = Time.unscaledTime;
+            // 低帧率下也按真实秒数推进过场，避免暗场 / 暂停淡出被拖慢
+            float udt = Mathf.Clamp(now - lastUnscaledTime, 0f, 0.25f);
+            lastUnscaledTime = now;
+            currentDt = udt;
+            fade = Mathf.MoveTowards(fade, 0f, udt / 0.3f);
+            flash = Mathf.MoveTowards(flash, 0f, udt / 0.38f);
+            pauseAlpha = Mathf.MoveTowards(pauseAlpha, gm.paused ? 1f : 0f, udt / 0.2f);
+            nitroPopT += udt;
+            lapPopT += udt;
+            if (gm.phase != lastPhase)
+            {
+                if (lastPhase == GameManager.Phase.Countdown && gm.phase == GameManager.Phase.Racing) goT = 0f;
+                lastPhase = gm.phase;
+                if (gm.phase == GameManager.Phase.Finished) resultT = 0f;
+                if (gm.phase == GameManager.Phase.Countdown) { lastRank = -1; lastLap = -1; energyShow = -1f; }
+            }
+            if (gm.phase == GameManager.Phase.Finished) resultT += udt;
+            goT += udt;
+
+            if (gm.phase == GameManager.Phase.Menu)
+            {
+                DrawMenu();
+                DrawOverlays();
+                return;
+            }
+            if (gm.phase == GameManager.Phase.Racing || gm.phase == GameManager.Phase.Countdown)
+            {
+                if (lastRank != gm.playerRank) { lastRank = gm.playerRank; rankPopT = 0f; }
+                if (gm.player != null && lastLap != gm.player.lap) { lastLap = gm.player.lap; lapPopT = 0f; }
+            }
+            rankPopT += udt;
             DrawHud();
             if (gm.phase == GameManager.Phase.Countdown) DrawCountdown();
+            if (gm.phase == GameManager.Phase.Racing && goT < 0.8f) DrawGo();
             if (gm.phase == GameManager.Phase.Finished) DrawResults();
-            else DrawTouch();
+            else if (!gm.paused) DrawTouch();
+            DrawFloatingTexts();
+            if (gm.paused || pauseAlpha > 0.01f) DrawPause();
+            DrawOverlays();
+        }
+
+        private void DrawOverlays()
+        {
+            if (fade > 0.001f) Box(0f, 0f, vw, vh, new Color(0.03f, 0.06f, 0.14f, Ease.OutCubic(fade)));
+            if (flash > 0.001f) Box(0f, 0f, vw, vh, new Color(1f, 0.98f, 0.92f, Ease.OutCubic(flash) * 0.5f));
+        }
+
+        /// <summary>世界坐标 → 虚拟 HUD 坐标，绘制从车身飘起的 "+能量 / +加速" 反馈字。</summary>
+        private void DrawFloatingTexts()
+        {
+            if (gm.floatTexts.Count == 0 || gm.cam == null) return;
+            for (int i = 0; i < gm.floatTexts.Count; i++)
+            {
+                var ft = gm.floatTexts[i];
+                float k = Mathf.Clamp01(ft.t / Mathf.Max(0.01f, ft.dur));
+                Vector3 sp = gm.cam.WorldToScreenPoint(ft.world + Vector3.up * (1.0f * Ease.OutCubic(k)));
+                if (sp.z <= 0.1f) continue;
+                float x = sp.x / u, y = (Screen.height - sp.y) / u;
+                float alpha = k < 0.7f ? 1f : 1f - (k - 0.7f) / 0.3f;
+                float sc = 0.65f + 0.5f * Ease.OutBack(Mathf.Clamp01(k / 0.24f)) - 0.12f * k;
+                bool boost = ft.key == "pop_boost";
+                float hgt = boost ? 40f : 34f;
+                LabelSprite(ft.key, x, y - hgt * 0.5f, hgt * 3.6f, hgt, 1, Mathf.Clamp01(alpha), null, sc);
+            }
         }
 
         // ==================== 大厅菜单（跑跑卡丁车：漂移 风格） ====================
@@ -356,12 +451,13 @@ namespace Marszm80.StarSugarRush
             var p = gm.player;
             if (p == null) return;
 
-            // ---- 左上：名次卡 ----
+            // ---- 左上：名次卡（名次变化时数字弹跳，第一名金色） ----
             Card(16f, 16f, 146f, 70f);
             LabelSprite("pos", 28f, 24f, 44f, 18f);
             string rankStr = gm.playerRank.ToString();
             float rnH = 40f;
-            Num(28f, 42f, rnH, rankStr, Ink, 0);
+            float rPop = 1f + 0.4f * Ease.Pulse(Mathf.Clamp01(rankPopT / 0.3f));
+            NumAt(28f, 42f, rnH, rankStr, gm.playerRank == 1 ? Yellow : Ink, 0, rPop, 28f + 11f, 42f + rnH * 0.5f);
             float rw2 = NumWidth(rankStr, rnH);
             Num(28f + rw2 + 6f, 56f, 20f, "/" + (gm.mode == 1 ? 1 : gm.karts.Count), Muted, 0, true);
 
@@ -398,19 +494,34 @@ namespace Marszm80.StarSugarRush
             // ---- 左上：小地图 ----
             DrawMinimap(16f, lbY + lbH + 8f, 150f, 108f);
 
-            // ---- 右上：圈数 + 计时 + 退出按钮 ----
-            float rightEdge = vw - 16f - 46f;
+            // ---- 右上：圈数 + 计时 + 暂停 / 退出按钮（小屏放大为易点按尺寸） ----
+            bool small = input != null && input.smallScreen;
+            float btnS = small ? 74f : 38f;
+            float btnGap = small ? 10f : 8f;
+            float btnY = small ? 12f : 18f;
+            float rightEdge = vw - 16f - btnS * 2f - btnGap - 10f;
             float lapX = rightEdge - 150f;
             Card(lapX, 16f, 150f, 62f);
             LabelSprite("lap", lapX + 12f, 26f, 36f, 18f);
-            Num(lapX + 54f, 24f, 30f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, Ink, 0);
+            float lPop = 1f + 0.32f * Ease.Pulse(Mathf.Clamp01(lapPopT / 0.32f));
+            NumAt(lapX + 54f, 24f, 30f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, Ink, 0, lPop, lapX + 54f + 22f, 24f + 15f);
 
-            // 退出本局（返回大厅，与 Esc 等价）
-            Rect exR = new Rect((vw - 16f - 38f) * u, 18f * u, 38f * u, 38f * u);
-            bool exHover = exR.Contains(Event.current.mousePosition);
-            DrawTex("UI/btn_round_dark", vw - 16f - 38f, 18f, 38f, 38f, exHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
-            LabelSprite("exit", vw - 16f - 19f, 18f + 11f, 26f, 17f, 1);
-            if (Pressed(exR)) gm.BackToMenu();
+            // 暂停（Esc / P 等价）与退出本局（返回大厅）
+            float exX = vw - 16f - btnS;
+            float paX = exX - btnGap - btnS;
+            float hitPad = small ? 5f : 3f;
+            float hitS = btnS + hitPad * 2f;
+            float labW = btnS * 0.7f, labH = btnS * 0.42f;
+            Rect paR = new Rect((paX - hitPad) * u, (btnY - hitPad + 4f) * u, hitS * u, hitS * u);
+            bool paHover = paR.Contains(Event.current.mousePosition) && !gm.paused;
+            DrawTex("UI/btn_round_dark", paX, btnY, btnS, btnS, paHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
+            LabelSprite("pause", paX + btnS * 0.5f, btnY + (btnS - labH) * 0.5f - 1f, labW, labH, 1);
+            if (!gm.paused && Pressed(paR)) gm.TogglePause();
+            Rect exR = new Rect((exX - hitPad) * u, (btnY - hitPad + 4f) * u, hitS * u, hitS * u);
+            bool exHover = exR.Contains(Event.current.mousePosition) && !gm.paused;
+            DrawTex("UI/btn_round_dark", exX, btnY, btnS, btnS, exHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
+            LabelSprite("exit", exX + btnS * 0.5f, btnY + (btnS - labH) * 0.5f - 1f, labW, labH, 1);
+            if (!gm.paused && Pressed(exR)) gm.BackToMenu();
 
             float tmX = rightEdge - 198f;
             Card(tmX, 86f, 198f, 86f);
@@ -419,12 +530,21 @@ namespace Marszm80.StarSugarRush
             LabelSprite("best_lap", tmX + 12f, 136f, 52f, 16f);
             Num(tmX + 182f, 133f, 22f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 2);
 
-            // ---- 底部中央：氮气槽 + 大码表 ----
+            // ---- 底部中央：氮气槽（平滑填充 + 充满弹跳 + "氮气已满！"）+ 大码表 ----
             float bw = 300f, bx = vw * 0.5f - bw * 0.5f;
             float gy = vh - 128f;
+            if (energyShow < 0f || Mathf.Abs(energyShow - p.energy) > 55f) energyShow = p.energy;
+            else energyShow = Mathf.Lerp(energyShow, p.energy, 1f - Mathf.Exp(-currentDt * 10f));
+            bool full = p.energy >= 100f;
+            float nPop = 1f + 0.45f * Ease.Pulse(Mathf.Clamp01(nitroPopT / 0.36f));
             LabelSprite("n2o", bx, gy - 24f, 34f, 15f);
-            Num(bx + bw, gy - 26f, 17f, Mathf.RoundToInt(p.energy) + "%", p.energy >= 100f ? Yellow : Cyan, 2);
-            DrawSpeedArc(bx, gy, bw, Mathf.Clamp01(p.energy / 100f), p.energy >= 100f);
+            Num(bx + bw, gy - 26f, 17f, Mathf.RoundToInt(energyShow) + "%", full ? Yellow : Cyan, 2);
+            DrawSpeedArc(bx, gy, bw, Mathf.Clamp01(energyShow / 100f), full, nPop);
+            if (full)
+            {
+                float wob = Mathf.Sin(Time.unscaledTime * 6.2f);
+                LabelSprite("nitro_full", vw * 0.5f, gy - 66f + wob * 2.5f, 200f, 34f, 1, 0.82f + 0.18f * Mathf.Abs(wob), null, nPop);
+            }
             int kmh = Mathf.RoundToInt(p.speed * GameData.DisplaySpeedScale);
             string spStr = kmh.ToString();
             float spH = 54f;
@@ -465,31 +585,47 @@ namespace Marszm80.StarSugarRush
                 LabelSprite("gyro_tip2", gx + 16f, gy2 + 60f, 268f, 18f, 0, 0.9f);
             }
 
-            // ---- 顶部中央横幅 ----
+            // ---- 顶部中央横幅（OutBack 弹出 + 柔光条展开 + 末尾淡出） ----
             if (!string.IsNullOrEmpty(gm.bannerText))
             {
+                float dur = Mathf.Max(0.01f, gm.bannerDur);
+                float bt = dur - gm.bannerTime;
+                float inK = Mathf.Clamp01(bt / 0.26f);
+                float outK = Mathf.Clamp01(gm.bannerTime / 0.24f);
+                float sc = 0.55f + 0.45f * Ease.OutBack(inK) + 0.015f * Mathf.Sin(Time.unscaledTime * 9f);
+                float ba = Mathf.Min(1f, outK);
                 if (!string.IsNullOrEmpty(gm.bannerKey))
                 {
-                    LabelSprite(gm.bannerKey, vw * 0.5f, 84f, 520f, 106f, 1);
-                    Box(vw * 0.5f - 64f, 196f, 128f, 4f, new Color(0.4f, 0.9f, 1f, 0.9f));
+                    float glowW = 290f * Mathf.Clamp01(inK);
+                    Box(vw * 0.5f - glowW, 140f, glowW * 2f, 18f, new Color(0.05f, 0.12f, 0.3f, 0.26f * ba));
+                    LabelSprite(gm.bannerKey, vw * 0.5f, 84f, 520f, 106f, 1, ba, null, sc);
+                    Box(vw * 0.5f - 64f * Mathf.Clamp01(inK), 196f, 128f * Mathf.Clamp01(inK), 4f, new Color(0.4f, 0.9f, 1f, 0.9f * ba));
                 }
                 else
                 {
-                    float bw2 = Mathf.Max(210f, gm.bannerText.Length * 20f + 56f);
-                    Card(vw * 0.5f - bw2 * 0.5f, 100f, bw2, 52f);
-                    Text(vw * 0.5f - bw2 * 0.5f, 100f, bw2, 52f, gm.bannerText, 22, Ink, TextAnchor.MiddleCenter, false, true);
+                    float bw2 = Mathf.Max(210f, gm.bannerText.Length * 20f + 56f) * sc;
+                    float bh2 = 52f * sc;
+                    Card(vw * 0.5f - bw2 * 0.5f, 100f + (52f - bh2) * 0.5f, bw2, bh2);
+                    Text(vw * 0.5f - bw2 * 0.5f, 100f + (52f - bh2) * 0.5f, bw2, bh2, gm.bannerText, 22, Ink, TextAnchor.MiddleCenter, false, true);
                 }
             }
         }
 
-        /// <summary>底部氮气 / 集气槽（分段亮条）。</summary>
-        private void DrawSpeedArc(float x, float y, float w, float pct, bool full)
+        /// <summary>底部氮气 / 集气槽（分段亮条）；pulse 为整条槽体的弹跳缩放。</summary>
+        private void DrawSpeedArc(float x, float y, float w, float pct, bool full, float pop = 1f)
         {
             const int segs = 24;
             float gap = 3f;
             float sw = (w - gap * (segs - 1)) / segs;
             float lit = pct * segs;
             float pulse = full ? 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 9f) : 1f;
+            float cy = y + 5f;
+            var m = GUI.matrix;
+            if (Mathf.Abs(pop - 1f) > 0.001f) GUIUtility.ScaleAroundPivot(new Vector2(pop, pop), new Vector2((x + w * 0.5f) * u, cy * u));
+            if (full)
+            {
+                Box(x - 4f, y - 3f, w + 8f, 16f, new Color(1f, 0.86f, 0.4f, 0.14f * pulse));
+            }
             for (int i = 0; i < segs; i++)
             {
                 float sx = x + i * (sw + gap);
@@ -499,10 +635,7 @@ namespace Marszm80.StarSugarRush
                     : new Color(1f, 1f, 1f, 0.26f);
                 Box(sx, y, sw, 10f, c);
             }
-            if (full)
-            {
-                Box(x - 4f, y - 3f, w + 8f, 16f, new Color(1f, 0.86f, 0.4f, 0.14f * pulse));
-            }
+            GUI.matrix = m;
         }
 
         private void DrawMinimap(float x, float y, float w, float h)
@@ -534,7 +667,8 @@ namespace Marszm80.StarSugarRush
 
         private void DrawCountdown()
         {
-            int n = Mathf.CeilToInt(gm.countdown);
+            // 倒计时缓冲 0.25s 仅在 GO 前留白，数字始终 3→2→1（避免出现 "4"）
+            int n = Mathf.Clamp(Mathf.CeilToInt(gm.countdown), 1, 3);
             if (n > 0)
             {
                 string t = n.ToString();
@@ -553,6 +687,17 @@ namespace Marszm80.StarSugarRush
             LabelSprite(hintKey, vw * 0.5f, 362f, Mathf.Min(460f, hw), 32f, 1);
         }
 
+        /// <summary>起步瞬间的 "GO!" 弹出字（OutBack 放大 + 末尾淡出）。</summary>
+        private void DrawGo()
+        {
+            float inK = Mathf.Clamp01(goT / 0.2f);
+            float outK = Mathf.Clamp01((0.8f - goT) / 0.28f);
+            float sc = 0.55f + 0.45f * Ease.OutBack(inK);
+            LabelSprite("go", vw * 0.5f, 236f, 300f, 104f, 1, Mathf.Min(1f, outK), null, sc);
+            float bw = 150f * Mathf.Clamp01(inK);
+            Box(vw * 0.5f - bw * 0.5f, 340f, bw, 4f, new Color(0.4f, 0.9f, 1f, 0.85f * Mathf.Min(1f, outK)));
+        }
+
         // ==================== 结算 ====================
         private void DrawResults()
         {
@@ -565,12 +710,14 @@ namespace Marszm80.StarSugarRush
             LabelSprite("result_title", x + 42f, y + 22f, 120f, 22f);
 
             string titleKey = gm.mode == 1 ? "goodrun" : (gm.playerRank == 1 ? "champion" : (gm.playerRank <= 3 ? "podium" : "goodrun"));
-            LabelSprite(titleKey, x + 34f, y + 50f, 420f, 88f);
+            float titleSc = 0.72f + 0.28f * Ease.OutBack(Mathf.Clamp01(resultT / 0.34f));
+            LabelSprite(titleKey, x + 34f, y + 50f, 420f, 88f, 0, 1f, null, titleSc);
 
             float sy = y + 148f;
             Glass(x + 30f, sy, w - 60f, 46f);
             LabelSprite("final_rank", x + 46f, sy + 14f, 76f, 18f);
-            Num(x + 132f, sy + 9f, 26f, gm.playerRank + "/" + (gm.mode == 1 ? 1 : gm.karts.Count), Ink, 0);
+            float fpPop = 1f + 0.35f * Ease.Pulse(Mathf.Clamp01((resultT - 0.18f) / 0.34f));
+            NumAt(x + 132f, sy + 9f, 26f, gm.playerRank + "/" + (gm.mode == 1 ? 1 : gm.karts.Count), gm.playerRank == 1 ? Yellow : Ink, 0, fpPop, x + 132f + 28f, sy + 9f + 13f);
             LabelSprite("best_lap", x + 236f, sy + 14f, 60f, 18f);
             Num(x + 306f, sy + 9f, 26f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 0);
             LabelSprite("coin", x + w - 150f, sy + 14f, 40f, 18f);
@@ -636,6 +783,91 @@ namespace Marszm80.StarSugarRush
             float lw = size * 0.6f, lh = size * 0.34f;
             LabelSprite(labelKey, cx, cy - lh * 0.5f + press, lw, lh, 1);
             return held;
+        }
+
+        // ==================== 暂停面板 ====================
+        /// <summary>暂停遮罩（深蓝压暗）+ 居中卡片：标题、音乐 / 音效滑杆、继续 / 再来一局 / 返回大厅。</summary>
+        private void DrawPause()
+        {
+            float a = pauseAlpha;
+            Box(0f, 0f, vw, vh, new Color(0.03f, 0.05f, 0.13f, 0.68f * a));
+            bool live = gm.paused && a > 0.5f && Event.current != null;
+            bool small = input != null && input.smallScreen;
+            float w = Mathf.Min(small ? 620f : 520f, vw - 28f);
+            float h = small ? 520f : 434f;
+            float x = (vw - w) * 0.5f, y = (vh - h) * 0.5f;
+            Card(x, y, w, h, new Color(0.92f, 0.95f, 1.02f, 1f));
+            float tsc = 0.72f + 0.28f * Ease.OutBack(a);
+            float yTitle = y + (small ? 24f : 18f);
+            float titleH = small ? 100f : 90f;
+            LabelSprite("pause", x + w * 0.5f, yTitle, small ? 310f : 260f, titleH, 1, 1f, null, tsc);
+            float yDiv = yTitle + titleH + 12f;
+            Box(x + w * 0.5f - 34f, yDiv, 68f, 4f, new Color(0.32f, 0.84f, 1f, 0.95f));
+
+            float padX = small ? 42f : 34f;
+            float rowH = small ? 56f : 50f;
+            float yS1 = yDiv + (small ? 16f : 14f);
+            Slider(x + padX, yS1, w - padX * 2f, "music", 1, AudioHooks.MusicGain, v => AudioHooks.SetMusicGain(v), live);
+            Slider(x + padX, yS1 + rowH, w - padX * 2f, "sfx", 2, AudioHooks.SfxGain, v => AudioHooks.SetSfxGain(v), live);
+
+            Vector2 mp = Event.current != null ? Event.current.mousePosition : Vector2.zero;
+            float yResume = yS1 + rowH * 2f + (small ? 24f : 16f);
+            float hResume = small ? 76f : 64f;
+            Rect r1 = new Rect((x + padX) * u, yResume * u, (w - padX * 2f) * u, hResume * u);
+            Cta(x + padX, yResume, w - padX * 2f, hResume, r1.Contains(mp) && live ? new Color(1.08f, 1.08f, 1.08f, 1f) : Color.white);
+            LabelSprite("resume", x + w * 0.5f, yResume + (hResume - (small ? 48f : 40f)) * 0.5f, small ? 290f : 240f, small ? 48f : 40f, 1);
+            if (live && Pressed(r1)) gm.TogglePause();
+
+            float halfW = (w - padX * 2f - 12f) * 0.5f;
+            float yAgain = yResume + hResume + (small ? 14f : 16f);
+            float hAgain = small ? 74f : 58f;
+            Rect r2 = new Rect((x + padX) * u, yAgain * u, halfW * u, hAgain * u);
+            DarkBtn(x + padX, yAgain, halfW, hAgain, r2.Contains(mp) && live ? new Color(1.35f, 1.45f, 1.7f, 1f) : new Color(1.02f, 1.08f, 1.25f, 1f));
+            LabelSprite("again", x + padX + halfW * 0.5f, yAgain + (hAgain - (small ? 40f : 32f)) * 0.5f, small ? 230f : 190f, small ? 40f : 32f, 1);
+            if (live && Pressed(r2)) gm.StartRace();
+
+            float x3 = x + padX + halfW + 12f;
+            Rect r3 = new Rect(x3 * u, yAgain * u, halfW * u, hAgain * u);
+            DarkBtn(x3, yAgain, halfW, hAgain, r3.Contains(mp) && live ? new Color(1.35f, 1.45f, 1.7f, 1f) : new Color(1.02f, 1.08f, 1.25f, 1f));
+            LabelSprite("lobby", x3 + halfW * 0.5f, yAgain + (hAgain - (small ? 40f : 32f)) * 0.5f, small ? 230f : 190f, small ? 40f : 32f, 1);
+            if (live && Pressed(r3)) gm.BackToMenu();
+
+            Text(x, y + h - 32f, w, 20f, "ESC / P", small ? 15 : 13, new Color(0.62f, 0.7f, 0.9f, 0.9f), TextAnchor.MiddleCenter, false, true, false);
+        }
+
+        /// <summary>音量滑杆：点按或拖动调整 0..100%，就地回调 AudioHooks 静态增益层。</summary>
+        private void Slider(float x, float y, float w, string labelKey, int id, float val, System.Action<float> onChange, bool live)
+        {
+            LabelSprite(labelKey, x, y + 8f, 62f, 26f);
+            float tx = x + 78f, tw = w - 78f - 62f;
+            float cy = y + 21f;
+            Rect hit = new Rect(tx * u, (y + 2f) * u, tw * u, 38f * u);
+            Event e = Event.current;
+            if (live && e != null && e.type == EventType.MouseDown && e.button == 0 && hit.Contains(e.mousePosition))
+            {
+                dragSlider = id;
+                e.Use();
+            }
+            if (dragSlider == id)
+            {
+                if (live && Input.GetMouseButton(0) && e != null)
+                {
+                    float mx = e.mousePosition.x / u;
+                    float nv = Mathf.Clamp01((mx - tx) / tw);
+                    if (Mathf.Abs(nv - val) > 0.002f && (e.type == EventType.MouseDrag || e.type == EventType.MouseDown || e.type == EventType.Repaint))
+                    {
+                        val = nv;
+                        onChange(nv);
+                    }
+                }
+                else dragSlider = -1;
+            }
+            Card(tx, cy - 9f, tw, 18f, new Color(0.52f, 0.6f, 0.82f, 1f));
+            float fillW = Mathf.Max(0f, (tw - 6f) * val);
+            if (fillW > 0.5f) Box(tx + 3f, cy - 3f, fillW, 6f, new Color(0.36f, 0.86f, 1f, 0.98f));
+            float kx = tx + 3f + (tw - 6f) * val;
+            Sprite("UI/glow_dot", kx - 11f, cy - 11f, 22f, 22f, Color.white);
+            Num(x + w, y + 12f, 18f, Mathf.RoundToInt(val * 100f) + "%", Ink, 2);
         }
 
         private void DrawTouch()

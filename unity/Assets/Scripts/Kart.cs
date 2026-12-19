@@ -45,11 +45,15 @@ namespace Marszm80.StarSugarRush
         private float driverBaseY = 0f;
         private float wheelSpin;
         private float viewScale = 1f;
-        private ParticleSystem smokePs, sparkPs, emberPs;
+        private ParticleSystem smokePs, sparkPs, emberPs, starPs;
         private float smokeAcc, sparkAcc, emberAcc;
         private float bounceT;
         private bool prevDriftHeld;
         private int lastFlameState = 99;
+        // Q 版弹性：拾取放大 + 车手随动（点头 / 侧倾 / 漂移甩头）
+        private float popT = 9f, popDur = 0.24f, popAmp = 0.2f;
+        private Transform driverT;
+        private Vector3 driverBase;
 
         public void Setup(GameManager gm, TrackBuilder trk, int index, bool player)
         {
@@ -95,6 +99,8 @@ namespace Marszm80.StarSugarRush
                 dmr.receiveShadows = false;
                 driverBaseY = rig.height * 0.95f - 1.5f;
                 drv.transform.localPosition = new Vector3(0f, driverBaseY, 0.18f);
+                driverBase = drv.transform.localPosition;
+                driverT = drv.transform;
                 drv.transform.localScale = Vector3.one * 1.12f;
                 exhaustY = rig.height * 0.58f + 0.1f;
                 exhaustZ = -rig.length * 0.5f + 0.06f;
@@ -163,7 +169,7 @@ namespace Marszm80.StarSugarRush
             }
         }
 
-        private ParticleSystem MakeParticle(string tex, Color tint, float size, float life, int max)
+        private ParticleSystem MakeParticle(string tex, Color tint, float size, float life, int max, float gravity = 0f)
         {
             var go = new GameObject("PS_" + tex);
             go.transform.SetParent(transform, false);
@@ -171,6 +177,7 @@ namespace Marszm80.StarSugarRush
             var main = ps.main;
             main.loop = true; main.playOnAwake = false; main.startLifetime = life; main.startSpeed = 0f;
             main.startSize = size; main.startColor = tint; main.maxParticles = max;
+            main.gravityModifier = gravity;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             var em = ps.emission; em.enabled = false;
             var sh = ps.shape; sh.enabled = false;
@@ -190,6 +197,29 @@ namespace Marszm80.StarSugarRush
             smokePs = MakeParticle("smoke_01", new Color(0.88f, 0.86f, 0.98f, 0.55f), 1.2f, 0.55f, 220);
             sparkPs = MakeParticle("spark_01", new Color(1f, 0.9f, 0.55f, 1f), 0.75f, 0.34f, 260);
             emberPs = MakeParticle("flame_01", new Color(1f, 0.65f, 0.25f, 1f), 0.65f, 0.3f, 220);
+            starPs = MakeParticle("star_01", new Color(1f, 0.9f, 0.5f, 1f), 0.5f, 0.65f, 320, 1.9f);
+        }
+
+        /// <summary>拾取反馈：车身 1→1.25→1 的弹性放大（OutBack 手感）。</summary>
+        public void Pop(float amp = 0.22f)
+        {
+            popAmp = Mathf.Max(popAmp, amp);
+            popT = 0f;
+        }
+
+        /// <summary>调色板粒子爆发（星屑 + 金粉，带重力下落），用于拾取 / Perfect / 冲线庆祝。</summary>
+        public void Burst(int count, Color c1, Color c2)
+        {
+            if (starPs == null) return;
+            Vector3 basePos = transform.position + Vector3.up * 1.05f;
+            for (int i = 0; i < count; i++)
+            {
+                float a = (i / (float)Mathf.Max(1, count)) * Mathf.PI * 2f + Random.Range(-0.22f, 0.22f);
+                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float sp = Random.Range(2.4f, 5.2f);
+                Color c = (i & 1) == 0 ? c1 : c2;
+                Emit(starPs, basePos + dir * 0.35f, dir * sp + Vector3.up * Random.Range(2.6f, 5.0f), Random.Range(0.38f, 0.78f), Random.Range(0.5f, 0.85f), c, Random.Range(0f, 360f));
+            }
         }
 
         private static void Emit(ParticleSystem ps, Vector3 pos, Vector3 vel, float size, float life, Color c, float rot = 0f)
@@ -214,6 +244,12 @@ namespace Marszm80.StarSugarRush
             prevDriftHeld = false; smokeAcc = sparkAcc = emberAcc = 0f;
             lastPad = -1; coinCount = 0;
             cameraScale = 1f; viewScale = 1f; wheelSpin = 0f; lastFlameState = 99;
+            popT = 9f; popAmp = 0.2f;
+            if (driverT != null)
+            {
+                driverT.localPosition = driverBase;
+                driverT.localRotation = Quaternion.identity;
+            }
             if (visual != null)
             {
                 visual.localRotation = Quaternion.identity;
@@ -338,9 +374,22 @@ namespace Marszm80.StarSugarRush
             bounceT += dt * (6f + spd * 26f);
             float bob = Mathf.Sin(bounceT) * 0.026f * spd;
             viewScale = Mathf.MoveTowards(viewScale, cameraScale, dt * 7f);
-            visual.localScale = Vector3.one * viewScale;
+            popT += dt;
+            float popK = popT < popDur ? Mathf.Sin(popT / popDur * Mathf.PI) * popAmp : 0f;
+            visual.localScale = Vector3.one * (viewScale * (1f + popK));
             visual.localPosition = new Vector3(0f, bob, 0f);
             visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(spd * -1.2f, 0f, lean), 1f - Mathf.Exp(-dt * 10f));
+
+            // 车手随动（次要动作）：加速点头、过弯侧倾、漂移甩头、拾取弹起
+            if (driverT != null)
+            {
+                float nod = Mathf.Sin(bounceT * 1.35f) * 2.6f * spd;
+                float bobY = Mathf.Abs(Mathf.Sin(bounceT * 1.35f)) * 0.035f * spd + popK * 0.35f;
+                float tilt = -steer * 9f * (0.35f + 0.65f * spd) - (drifting ? driftDir * 10f : 0f);
+                float twistDeg = -driftYaw * 0.9f * Mathf.Rad2Deg + steer * 6f * spd;
+                driverT.localPosition = driverBase + new Vector3(0f, bobY, 0f);
+                driverT.localRotation = Quaternion.Euler(nod, twistDeg, tilt);
+            }
 
             // 车轮滚动 + 前轮转向
             wheelSpin += speed * dt / 0.385f * Mathf.Rad2Deg;

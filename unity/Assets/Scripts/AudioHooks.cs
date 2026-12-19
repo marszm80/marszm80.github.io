@@ -13,6 +13,10 @@ namespace Marszm80.StarSugarRush
         private static string currentSong = "";
         private static bool ready, loopsReady;
         private static float engineSmooth;
+        // 静态增益层：音乐 / 音效音量滑杆（暂停面板）+ 暂停闪避（-6dB）
+        public static float MusicGain = 0.85f;
+        public static float SfxGain = 0.9f;
+        private static float duck = 1f, duckTarget = 1f;
 
         public static void Init(GameObject host)
         {
@@ -39,6 +43,36 @@ namespace Marszm80.StarSugarRush
             s.spatialBlend = 0f;
             s.priority = loop ? 64 : 128;
             return s;
+        }
+
+        public static void SetMusicGain(float v)
+        {
+            MusicGain = Mathf.Clamp01(v);
+            ApplyVolumes();
+        }
+
+        public static void SetSfxGain(float v)
+        {
+            SfxGain = Mathf.Clamp01(v);
+        }
+
+        /// <summary>暂停 / 结算时音乐与环境音闪避到约 -6dB。</summary>
+        public static void SetDucked(bool on)
+        {
+            duckTarget = on ? 0.5f : 1f;
+        }
+
+        public static void UpdateDuck(float dt)
+        {
+            if (!ready) return;
+            duck = Mathf.MoveTowards(duck, duckTarget, dt * 4.5f);
+            ApplyVolumes();
+        }
+
+        private static void ApplyVolumes()
+        {
+            if (!ready) return;
+            bgm.volume = 0.5f * MusicGain * duck;
         }
 
         private static void EnsureLoops()
@@ -79,7 +113,7 @@ namespace Marszm80.StarSugarRush
             }
             if (clip == null) return;
             bgm.clip = clip;
-            bgm.volume = 0.5f;
+            bgm.volume = 0.5f * MusicGain * duck;
             bgm.loop = true;
             bgm.Play();
         }
@@ -93,7 +127,8 @@ namespace Marszm80.StarSugarRush
                 if (clip == null) return;
                 clips["sfx:" + name] = clip;
             }
-            sfx.PlayOneShot(clip, 1f);
+            sfx.pitch = 0.97f + Random.value * 0.06f;
+            sfx.PlayOneShot(clip, Mathf.Clamp01(SfxGain * duck));
         }
 
         public static void Beep(float freq, float dur) { Sfx("ui"); }
@@ -105,6 +140,7 @@ namespace Marszm80.StarSugarRush
             EnsureLoops();
             speedPct = Mathf.Clamp01(speedPct);
             engineSmooth = Mathf.Lerp(engineSmooth, speedPct, 1f - Mathf.Exp(-dt * 6f));
+            float sg = SfxGain * duck;
             if (silent)
             {
                 engine.volume = Mathf.Lerp(engine.volume, 0f, 1f - Mathf.Exp(-dt * 6f));
@@ -112,12 +148,12 @@ namespace Marszm80.StarSugarRush
                 wind.volume = Mathf.Lerp(wind.volume, 0f, 1f - Mathf.Exp(-dt * 10f));
                 return;
             }
-            float eVol = engineSmooth < 0.02f ? 0.05f : 0.10f + engineSmooth * 0.12f + (boosting ? 0.05f : 0f);
+            float eVol = (engineSmooth < 0.02f ? 0.05f : 0.10f + engineSmooth * 0.12f + (boosting ? 0.05f : 0f)) * sg;
             engine.volume = Mathf.Lerp(engine.volume, eVol, 1f - Mathf.Exp(-dt * 8f));
             engine.pitch = 0.62f + engineSmooth * 1.5f + (boosting ? 0.22f : 0f);
-            drift.volume = Mathf.Lerp(drift.volume, drifting ? 0.26f + driftTier * 0.07f : 0f, 1f - Mathf.Exp(-dt * 14f));
+            drift.volume = Mathf.Lerp(drift.volume, (drifting ? 0.26f + driftTier * 0.07f : 0f) * sg, 1f - Mathf.Exp(-dt * 14f));
             drift.pitch = 0.9f + driftTier * 0.24f + engineSmooth * 0.2f;
-            float wVol = Mathf.Clamp01((engineSmooth - 0.4f) * 0.36f) + (boosting ? 0.15f : 0f);
+            float wVol = (Mathf.Clamp01((engineSmooth - 0.4f) * 0.36f) + (boosting ? 0.15f : 0f)) * sg;
             wind.volume = Mathf.Lerp(wind.volume, wVol, 1f - Mathf.Exp(-dt * 5f));
             wind.pitch = 0.7f + engineSmooth * 0.6f;
         }
@@ -340,6 +376,16 @@ namespace Marszm80.StarSugarRush
                     return BuildSfx(name, 0.3f, b => { AddSweep(b, 0f, 0.24f, 660f, 990f, 0.42f, 1, 0.8f); AddNote(b, 0.1f, 0.2f, 1318f, 0.22f, 5, 0.003f, 12f); });
                 case "tier2":
                     return BuildSfx(name, 0.42f, b => { AddSweep(b, 0f, 0.32f, 780f, 1560f, 0.45f, 2, 0.8f); AddNote(b, 0.14f, 0.28f, 1760f, 0.28f, 5, 0.003f, 10f); AddNoise(b, 0.05f, 0.3f, 0.2f, 10f, 61); });
+                case "nitrofull":
+                    {
+                        int[] notes = { 79, 84, 88, 93 };
+                        return BuildSfx(name, 0.72f, b =>
+                        {
+                            for (int i = 0; i < notes.Length; i++) AddNote(b, i * 0.07f, 0.5f, MidiF(notes[i]), 0.4f, 5, 0.003f, 5.2f);
+                            AddSweep(b, 0f, 0.26f, 880f, 2600f, 0.16f, 0, 0.6f);
+                            AddNoise(b, 0.04f, 0.34f, 0.1f, 8f, 91);
+                        });
+                    }
                 case "hit":
                     return BuildSfx(name, 0.35f, b =>
                     {

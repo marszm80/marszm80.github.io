@@ -78,7 +78,15 @@ for (const m of homeHtml.matchAll(/url\('(\/[^']+)'\)/g)) assetRefs.add(m[1]);
 const missingAssets = [...assetRefs].filter((u) => !exists(u.slice(1)));
 ok(missingAssets.length === 0, `引用本地资源 ${assetRefs.size} 个，缺失 ${missingAssets.length} 个 ${missingAssets.slice(0, 4).join(', ')}`);
 
-console.log('\n[4/7] 可玩构建（Web 预览版）— 体感转向');
+console.log('\n[4/7] 可玩构建 — Unity WebGL（线上）+ Web 预览回退');
+const unityEntry = 'source/play/star-sugar-rush/unity-build/index.html';
+ok(exists(unityEntry), 'Unity WebGL 构建产物存在：source/play/star-sugar-rush/unity-build/index.html');
+const unityHtml = exists(unityEntry) ? read(unityEntry) : '';
+ok(/createUnityInstance/.test(unityHtml) && !/\{\{\{/.test(unityHtml), 'Unity 模板宏已全部替换且含 createUnityInstance');
+for (const f of ['source/play/star-sugar-rush/unity-build/Build/unity-build.loader.js', 'source/play/star-sugar-rush/unity-build/Build/unity-build.data.unityweb', 'source/play/star-sugar-rush/unity-build/Build/unity-build.framework.js.unityweb', 'source/play/star-sugar-rush/unity-build/Build/unity-build.wasm.unityweb']) ok(size(f) > 10000, `Unity 构建文件：${f.split('/').pop()} (${(size(f) / 1024).toFixed(0)} KB)`);
+ok((games[0] || {}).playUrl === '/play/star-sugar-rush/unity-build/index.html', 'games.yml 的 playUrl 已指向 Unity WebGL 构建');
+ok(/Unity 6/.test((games[0] || {}).engine || ''), 'games.yml 引擎标注为 Unity 6');
+ok(!/engineNote:/.test(read('source/_data/games.yml')), '已移除“当前为 Web 预览”的临时说明');
 ok(exists('source/play/star-sugar-rush/js/gyro.js'), 'gyro.js 存在');
 const gyroSrc = read('source/play/star-sugar-rush/js/gyro.js');
 ok(/DeviceOrientationEvent/.test(gyroSrc) && /requestPermission/.test(gyroSrc), '处理 DeviceOrientationEvent 与 iOS 权限');
@@ -122,7 +130,8 @@ ok(exists('.nojekyll'), '.nojekyll 已就位');
 const readme = read('README.md');
 ok(/Hexo/.test(readme) && /Unity/.test(readme) && /Kenney/i.test(readme) && /陀螺仪/.test(readme), 'README 覆盖 Hexo / Unity / Kenney / 陀螺仪');
 ok(/marszm80\/marszm80\.github\.io/.test(readme), 'README 指向新仓库 marszm80/marszm80.github.io');
-ok(/Unity/.test(read('source/_data/games.yml')) && /Web 预览/.test(read('source/_data/games.yml')), '游戏数据如实标注 Unity 工程与当前 Web 预览构建');
+ok(exists('unity/Assets/WebGLTemplates/Portal/index.html') && /createUnityInstance/.test(read('unity/Assets/WebGLTemplates/Portal/index.html')), 'Unity 自定义全屏 WebGL 模板已就位');
+ok(/601|6000\.7/.test(read('unity/ProjectSettings/ProjectVersion.txt')), 'Unity 工程版本已对齐 6000.7.x');
 
 console.log(failures === 0 ? '\n全部检查通过 🎉\n' : `\n有 ${failures} 项检查未通过\n`);
 process.exit(failures === 0 ? 0 : 1);

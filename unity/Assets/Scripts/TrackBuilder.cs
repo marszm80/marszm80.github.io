@@ -210,30 +210,38 @@ namespace Marszm80.StarSugarRush
                 float side = (idx % 2 == 0) ? 1f : -1f;
                 float lateral = side * (GameData.RoadHalfWidth + 4.5f + (idx % 3) * 1.6f);
                 Vector3 ground = points[i] + rights[i] * lateral;
-                // 礼物盒 / 树状装饰（保持低多边形 Kenney 风格）
                 float h = 1.8f + (idx % 4) * 0.7f;
-                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                trunk.name = "PropTrunk"; trunk.transform.SetParent(root.transform, false);
-                trunk.transform.position = ground + Vector3.up * (h * 0.5f);
-                trunk.transform.localScale = new Vector3(0.28f, h * 0.5f, 0.28f);
-                Tint(trunk, def.propB * 0.5f);
-                var crown = GameObject.CreatePrimitive((idx % 3 == 0) ? PrimitiveType.Cube : PrimitiveType.Sphere);
-                crown.name = "PropCrown"; crown.transform.SetParent(root.transform, false);
-                crown.transform.position = ground + Vector3.up * (h + 1.1f);
+                MakePrimitive(PrimitiveType.Cylinder, "PropTrunk", root.transform, ground + Vector3.up * (h * 0.5f), new Vector3(0.28f, h * 0.5f, 0.28f), def.propB * 0.5f);
+                PrimitiveType crownType = (idx % 3 == 0) ? PrimitiveType.Cube : PrimitiveType.Sphere;
                 float cs = (idx % 3 == 0) ? 2.1f : 2.6f;
-                crown.transform.localScale = new Vector3(cs, cs * (idx % 3 == 0 ? 1f : 0.9f), cs);
-                Tint(crown, (idx % 2 == 0) ? def.propA : def.propB);
-                // 路锥
+                MakePrimitive(crownType, "PropCrown", root.transform, ground + Vector3.up * (h + 1.1f), new Vector3(cs, cs * (idx % 3 == 0 ? 1f : 0.9f), cs), (idx % 2 == 0) ? def.propA : def.propB);
                 if (idx % 2 == 0)
                 {
-                    var cone = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    cone.name = "Cone"; cone.transform.SetParent(root.transform, false);
-                    cone.transform.position = points[i] + rights[i] * (side * (GameData.RoadHalfWidth + 1.7f)) + Vector3.up * 0.45f;
-                    cone.transform.localScale = new Vector3(0.35f, 0.45f, 0.35f);
-                    Tint(cone, def.curbA);
+                    MakePrimitive(PrimitiveType.Cylinder, "Cone", root.transform, points[i] + rights[i] * (side * (GameData.RoadHalfWidth + 1.7f)) + Vector3.up * 0.45f, new Vector3(0.35f, 0.45f, 0.35f), def.curbA);
                 }
                 idx++;
             }
+        }
+
+        /// <summary>用内置网格创建“纯视觉”几何体，不引入 Collider / Physics 模块，避免 WebGL 构建被裁剪后报错。</summary>
+        public static GameObject MakePrimitive(PrimitiveType type, string name, Transform parent, Vector3 worldPos, Vector3 scale, Color color, Quaternion? rotation = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = worldPos;
+            go.transform.localScale = scale;
+            if (rotation.HasValue) go.transform.rotation = rotation.Value;
+            string meshName = "Cube.fbx";
+            if (type == PrimitiveType.Sphere) meshName = "Sphere.fbx";
+            else if (type == PrimitiveType.Cylinder) meshName = "Cylinder.fbx";
+            else if (type == PrimitiveType.Capsule) meshName = "Capsule.fbx";
+            var mesh = Resources.GetBuiltinResource<Mesh>(meshName);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = new Material(FlatMaterial()) { color = color };
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go;
         }
 
         public static void Tint(GameObject go, Color c)

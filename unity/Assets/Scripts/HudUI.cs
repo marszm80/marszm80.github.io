@@ -177,7 +177,7 @@ namespace Marszm80.StarSugarRush
             // 小屏上显示体感校准提示
             if (gm.gyroOn)
             {
-                Label(vw - 310, 720 - 44, 290, 22, "Tilt to steer · press C to re-center", 11, WithA(Cyan, 0.85f), FontStyle.Normal, TextAnchor.MiddleRight);
+                Label(margin, 720 - 104, 360, 22, "Tilt to steer · press C to re-center", 11, WithA(Cyan, 0.85f), FontStyle.Normal, TextAnchor.MiddleLeft);
             }
         }
 

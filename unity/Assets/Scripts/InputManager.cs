@@ -47,7 +47,8 @@ namespace Marszm80.StarSugarRush
             steer = (gyroActive && smallScreen) ? Mathf.Clamp(M80_GyroSteer(), -1f, 1f) : keySteer;
 
             bool keyThrottle = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
-            throttle = (keyThrottle || (smallScreen && gyroActive && !btnBrake)) ? 1f : 0f;
+            // 触屏 / 小屏设备默认自动油门（无论是否启用体感），按下刹车时松开
+            throttle = (keyThrottle || (smallScreen && !btnBrake)) ? 1f : 0f;
             brake = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || btnBrake;
             driftHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.X) || btnDrift;
 

@@ -25,13 +25,15 @@ namespace Marszm80.StarSugarRush.EditorTools
 
             PlayerSettings.companyName = "MARSZM80";
             PlayerSettings.productName = "StarSugarRush";
-            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.colorSpace = ColorSpace.Gamma;
             PlayerSettings.runInBackground = true;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.template = "PROJECT:Portal";
 
             string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../source/play/star-sugar-rush/unity-build"));
+            if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
             Directory.CreateDirectory(outDir);
             var opts = new BuildPlayerOptions
             {

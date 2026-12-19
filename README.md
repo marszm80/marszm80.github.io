@@ -42,17 +42,18 @@
 - Web 版：`source/play/star-sugar-rush/js/gyro.js` + `engine.js` 的模拟转向量 `setSteerAnalog`；
   Unity 版：`unity/Assets/Plugins/WebGL/M80Gyro.jslib` + `InputManager.cs` + `HudUI.cs`（`gm.gyroOn` 时跳过左右按钮绘制）。
 
-### 4. Unity 实现（WebGL 工程）
-> ⚠️ **重要说明**：当前执行环境没有安装 Unity Editor，也没有可用的 Unity 许可证，因此 **无法在此环境编译并导出 Unity WebGL 产物**。  
-> 仓库 `unity/` 中已提供完整的 Unity 6 工程源码、Kenney 3D 车辆 / 粒子资源、WebGL 体感桥接与一键构建脚本；**目前 Pages 上运行的可玩版本是同仓库的 Web 预览构建**，游戏数据与说明中也如实标注了这一点。在装有 Unity 6 的机器上构建后，只需改一行 `playUrl` 即可无痛切换，详见 [`unity/README.md`](unity/README.md)。
+### 4. Unity 实现（WebGL，已构建上线）
+已使用 **Unity 6000.7.1f1 + WebGL Build Support** 在批处理模式下成功编译并导出 WebGL（IL2CPP → WASM，Gzip 压缩，总计约 8.1 MB），产物位于 `source/play/star-sugar-rush/unity-build/`。  
+**线上游戏页目前嵌入的就是 Unity WebGL 版**（`playUrl: /play/star-sugar-rush/unity-build/index.html`），原 Web 预览构建保留在 `/play/star-sugar-rush/` 作为回退。构建详情与复现命令见 [`unity/README.md`](unity/README.md)。
 
 Unity 工程包含：
-- 程序化 3D 赛道（弯道 / 坡度方块 → 路面、路肩、草地、车道线、起跑格、道具）
+- 程序化 3D 赛道（弯道 / 坡度方块 → 路面、路肩、草地、车道线、起跑格、道具），纯网格几何、不依赖 Physics 模块
 - 卡丁车街机物理：完美起步、漂移集气（黄 / 粉两档）、涡轮小喷、3 秒氮气、出界减速、复位
-- AI 对手（内线走位、避让、橡皮筋、三档难度）、圈数 / 名次、相机与 FOV 冲刺
-- 即时模式菜单 / HUD / 结算 / 触屏按钮；体感激活时隐藏左右键
-- Kenney Car Kit 的 `kart-*.fbx` 模型与 Particle Pack 贴图（自动归一化尺寸，缺失时回退程序化模型）
-- `Assets/Editor/BuildWebGL.cs`：`MARSZM80 → Build WebGL` 一键构建到 `source/play/star-sugar-rush/unity-build/`
+- AI 对手（内线走位、避让、橡皮筋、三档难度）、圈数 / 名次、跟车相机与 FOV 冲刺
+- 即时模式菜单 / HUD / 结算 / 触屏按钮；**体感激活时隐藏左右键**；无陀螺仪时回退为左右触控键并自动油门
+- Kenney Car Kit 的 `kart-*.fbx` 模型（自动归一化、按车手主色染色）与 Particle Pack 粒子
+- `Assets/WebGLTemplates/Portal/index.html`：自定义全屏加载模板（铺满 iframe、无 Unity 页脚）
+- `Assets/Editor/BuildWebGL.cs`：`MARSZM80 → Build WebGL` 一键构建，清空并重新输出到 `source/play/star-sugar-rush/unity-build/`
 
 ### 5. Kenney.nl 免费 CC0 资源
 - **Particle Pack**：`source/play/star-sugar-rush/assets/kenney/particles/`（25 张贴图，用于漂移白烟、火花、星糖爆裂、尾焰余烬的着色粒子）
@@ -93,13 +94,13 @@ tools/check.mjs              全量自检（数据 / 生成 / 同步 / 体感 / 
 source/
   _data/games.yml            游戏目录（新增游戏只改这里 + 放入 play 构建）
   _data/home.yml             首页大片式模块的文案与配置
-  play/star-sugar-rush/      可玩 Web 预览构建（含陀螺仪、Kenney 粒子、完整游戏）
+  play/star-sugar-rush/      Unity WebGL 构建（unity-build/）+ Web 预览回退构建
 themes/portal/               Hexo 主题
   layout/                    layout / index / game / 404 + 导航页脚 partial
   source/css/portal.css      全站视觉与响应式
   source/js/portal.js        交互：滚动显现、作品悬停视频、玩法 Tab、手机体感演示、全屏等
   source/images|videos/      游戏截图、演示短片（MP4）、Kenney 图标
-unity/                       Unity 6 工程（Assets/Scripts、Plugins/WebGL、Editor、Kenney 资源、README）
+unity/                       Unity 6 工程（Assets/Scripts、Plugins/WebGL、WebGLTemplates/Portal、Editor、Kenney 资源、README）
 games/  play/  css/  js/  images/  videos/  index.html   Hexo 生成产物（GitHub Pages 根目录直接托管）
 ```
 
@@ -120,9 +121,10 @@ npm run serve      # 可选：Hexo 本地预览（http://localhost:4000）
 
 > 直接看构建产物：`python3 -m http.server 8080` 后访问 `http://localhost:8080/`。
 
-### 调试参数（Web 预览构建）
+### 调试入口
 
-- `/play/star-sugar-rush/?debug=1`：暴露 `window.__starsugar`，关闭切后台自动暂停
+- Unity 版：`/play/star-sugar-rush/unity-build/`（`window.__unityInstance`、`window.__m80gyro` 可用于调试）
+- Web 回退版：`/play/star-sugar-rush/?debug=1`：暴露 `window.__starsugar`，关闭切后台自动暂停
 - `?touch=1`：在桌面模拟触屏布局；可用脚本派发 `deviceorientation` 事件测试体感映射
 - `?race=neon&autopilot=1&laps=1`：直接进入指定赛道自动驾驶测试
 
@@ -146,5 +148,5 @@ git push origin main
 
 ## 🎨 原创与致谢
 
-- 《星糖飞车 / STAR SUGAR RUSH》的世界观、角色、赛道、界面、Web 预览实现与 Unity 工程代码均为本项目原创；玩法上向前辈街机卡丁车与 Q 版竞速游戏致敬，不含任何第三方作品的美术、名称或商标素材。
+- 《星糖飞车 / STAR SUGAR RUSH》的世界观、角色、赛道、界面、Unity 工程与 Web 预览实现均为本项目原创；玩法上向前辈街机卡丁车与 Q 版竞速游戏致敬，不含任何第三方作品的美术、名称或商标素材。
 - 粒子贴图、图标与 3D 车辆模型来自 **Kenney.nl** 的免费 CC0 资源（Particle Pack / Game Icons / Car Kit），感谢 Kenney 对独立游戏社区的无私贡献。

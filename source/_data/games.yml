@@ -11,8 +11,7 @@
   status: 已上线
   statusEn: NOW PLAYING
   year: "2026"
-  engine: Unity 工程 · WebGL 体感版
-  engineNote: 当前线上为 Web 预览构建，Unity 工程位于仓库 unity/ 目录
+  engine: Unity 6 · WebGL 体感版
   players: 单人 · 5 位 AI 对手
   duration: 单局 2–3 分钟
   platforms: 桌面浏览器 / 触屏设备 / 陀螺仪体感
@@ -22,7 +21,7 @@
   cover: /images/games/star-sugar-rush/neon.jpg
   backdrop: /images/games/star-sugar-rush/hero-poster.jpg
   reel: /videos/sugar-rush-reel.mp4
-  playUrl: /play/star-sugar-rush/index.html
+  playUrl: /play/star-sugar-rush/unity-build/index.html
   summary: >-
     落日霓虹、糖果森林、云上灯会与极光冰原——四条原创主题赛道，四位性格鲜明的 Q 版车手。
     漂移集气、涡轮小喷、全速氮气，在弯道里把对手甩成一道尾灯。
@@ -42,7 +41,7 @@
     - label: 类型
       value: Q 版街机竞速
     - label: 引擎
-      value: Unity 工程 · WebGL 体感版
+      value: Unity 6 · WebGL（WASM）
     - label: 模式
       value: 极速竞速 / 大奖赛 / 计时
     - label: 操控

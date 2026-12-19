@@ -33,7 +33,7 @@ namespace Marszm80.StarSugarRush
         private int lastBeep = 99;
         private float hitCooldown;
         private float lapStart;
-        private float camFov = 62f;
+        private float camFov = 60f;
 
         private void Awake()
         {
@@ -57,7 +57,7 @@ namespace Marszm80.StarSugarRush
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = GameData.Tracks[0].sky;
-            cam.fieldOfView = 62f;
+            cam.fieldOfView = 60f;
             cam.nearClipPlane = 0.2f;
             cam.farClipPlane = 420f;
             RenderSettings.fog = true;
@@ -125,7 +125,7 @@ namespace Marszm80.StarSugarRush
             trackIndex = (trackIndex + dir + GameData.Tracks.Length) % GameData.Tracks.Length;
             RebuildTrack();
             SpawnKarts();
-            camFov = 62f;
+            camFov = 60f;
         }
 
         public void CycleMode()
@@ -331,16 +331,17 @@ namespace Marszm80.StarSugarRush
         private void UpdateCamera(float dt, bool intro)
         {
             if (player == null || trackBuilder == null || cam == null) return;
-            float back = intro ? 11.5f : 9.2f;
-            float height = intro ? 5.2f : 4.4f;
+            float back = intro ? 13.8f : 12.6f;
+            float height = intro ? 6.0f : 5.7f;
             float orbit = intro ? Mathf.Sin(Time.time * 0.45f) * 2.2f : 0f;
             Vector3 wantPos = trackBuilder.PosAt(player.s - back, player.x * 0.6f + orbit * 0.12f, height);
-            Vector3 lookAt = trackBuilder.PosAt(player.s + 11f, player.x * 0.85f, 1.3f);
-            float k = 1f - Mathf.Exp(-dt * 5.5f);
+            Vector3 lookAt = trackBuilder.PosAt(player.s + 10f, player.x * 0.85f, 1.05f);
+            // 比赛时相机紧贴目标位置，避免加速时被甩开导致落后车辆挤进镜头前景
+            float k = 1f - Mathf.Exp(-dt * (intro ? 5f : 22f));
             cam.transform.position = Vector3.Lerp(cam.transform.position, wantPos, k);
             Quaternion wantRot = Quaternion.LookRotation((lookAt - cam.transform.position).normalized, Vector3.up);
-            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, wantRot, 1f - Mathf.Exp(-dt * 7f));
-            float wantFov = player.boostTime > 0f ? 70f : 62f;
+            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, wantRot, 1f - Mathf.Exp(-dt * (intro ? 5f : 18f)));
+            float wantFov = player.boostTime > 0f ? 68f : 60f;
             camFov = Mathf.Lerp(camFov, wantFov, 1f - Mathf.Exp(-dt * 4f));
             cam.fieldOfView = camFov;
         }

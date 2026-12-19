@@ -5,3 +5,10 @@ node_modules/
 public/
 db.json
 .deploy_git/
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/obj/
+unity/UserSettings/
+unity/*.csproj
+unity/*.sln

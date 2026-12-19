@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05030f" />
+  <title>星糖飞车 · STAR SUGAR RUSH</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070512'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial Black' font-style='italic' font-weight='900' font-size='28' fill='%23ffe36e'%3EM8%3C/text%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05030f; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif; color: #fff8ec; touch-action: none; -webkit-user-select: none; user-select: none; }
+    #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; background: #05030f; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #05030f; outline: none; }
+    #unity-loading-container { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, #2a175e 0%, #0c0820 55%, #05030f 100%); z-index: 5; transition: opacity 0.5s ease, visibility 0.5s; }
+    #unity-loading-container.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .load-box { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(82vw, 420px); text-align: center; padding: 20px; }
+    .load-kicker { font-family: Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 0.26em; color: #ffcf8a; font-weight: 700; }
+    .load-title { font-size: clamp(36px, 7vw, 62px); font-weight: 900; line-height: 1; letter-spacing: 0.04em; background: linear-gradient(180deg, #fffbe0, #ffe36e 38%, #ffb347 62%, #ff5fa2); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 rgba(24, 10, 52, 0.9)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4)); transform: skew(-5deg); }
+    .load-en { font-family: "Arial Black", Impact, sans-serif; font-style: italic; font-size: 12px; letter-spacing: 0.26em; color: #5fe8ff; margin-top: 4px; }
+    .load-bar { width: 100%; height: 8px; margin-top: 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.16); overflow: hidden; }
+    #unity-progress-bar-full { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5fe8ff, #ffe36e, #ff5fa2); transition: width 0.15s linear; box-shadow: 0 0 14px rgba(255, 227, 110, 0.5); }
+    .load-tip { margin-top: 8px; font-size: 12px; color: #b9b2dd; line-height: 1.7; }
+    .load-tip b { color: #ffe36e; }
+    #unity-warning { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 20; max-width: 86vw; display: none; }
+    #unity-warning > div { background: rgba(18, 11, 48, 0.92); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; text-align: center; margin-bottom: 6px; }
+    #unity-warning > div[data-type="error"] { background: #b3234f; }
+    #unity-warning > div[data-type="warning"] { background: rgba(255, 190, 70, 0.92); color: #2a1345; }
+    #rotate-note { display: none; position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 10; padding: 7px 14px; border-radius: 999px; background: rgba(8, 5, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 11px; color: #d7d1ee; white-space: nowrap; pointer-events: none; }
+    @media (orientation: portrait) and (pointer: coarse) { #rotate-note { display: block; } }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-warning"></div>
+    <div id="unity-loading-container">
+      <div class="load-box">
+        <span class="load-kicker">MARSZM80 GAMES · UNITY WEBGL</span>
+        <span class="load-title">星糖飞车</span>
+        <span class="load-en">STAR SUGAR RUSH</span>
+        <div class="load-bar"><div id="unity-progress-bar-full"></div></div>
+        <div class="load-tip">正在把 3D 赛道铺好… <b id="unity-progress-text">0%</b></div>
+      </div>
+    </div>
+    <div id="rotate-note">横屏游玩更带感 · 小屏设备检测到陀螺仪后将自动切换为体感转向</div>
+  </div>
+
+  <script>
+    var canvas = document.querySelector('#unity-canvas');
+    var loadingContainer = document.querySelector('#unity-loading-container');
+    var progressBarFull = document.querySelector('#unity-progress-bar-full');
+    var progressText = document.querySelector('#unity-progress-text');
+    function unityShowBanner(msg, type) {
+      var box = document.querySelector('#unity-warning');
+      var div = document.createElement('div');
+      div.textContent = msg;
+      div.setAttribute('data-type', type || 'info');
+      box.appendChild(div);
+      box.style.display = 'block';
+      if (type !== 'error') {
+        setTimeout(function () { if (div.parentNode === box) box.removeChild(div); if (!box.children.length) box.style.display = 'none'; }, 5000);
+      }
+    }
+    var buildUrl = 'Build';
+    var loaderUrl = buildUrl + '/unity-build.loader.js';
+    var config = {
+      arguments: [],
+      dataUrl: buildUrl + '/unity-build.data.unityweb',
+      frameworkUrl: buildUrl + '/unity-build.framework.js.unityweb',
+      codeUrl: buildUrl + '/unity-build.wasm.unityweb',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "MARSZM80",
+      productName: "StarSugarRush",
+      productVersion: "1.0",
+      showBanner: unityShowBanner,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+    var script = document.createElement('script');
+    script.src = loaderUrl;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        var pct = Math.round(progress * 100);
+        progressBarFull.style.width = pct + '%';
+        if (progressText) progressText.textContent = pct + '%';
+      }).then(function (unityInstance) {
+        window.__unityInstance = unityInstance;
+        loadingContainer.classList.add('hidden');
+        try { canvas.focus(); } catch (e) {}
+        window.addEventListener('resize', function () { try { unityInstance.Module.resize(); } catch (e) {} });
+      }).catch(function (message) {
+        unityShowBanner('游戏加载失败：' + message, 'error');
+        if (progressText) progressText.textContent = '加载失败';
+      });
+    };
+    script.onerror = function () { unityShowBanner('无法加载 Unity 引擎文件，请刷新重试。', 'error'); };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

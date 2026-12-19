@@ -66,10 +66,29 @@ namespace Marszm80.StarSugarRush
                     Bounds b = rends[0].bounds;
                     foreach (var r in rends) b.Encapsulate(r.bounds);
                     float longest = Mathf.Max(b.size.z, b.size.x, 0.05f);
-                    float sc = 2.7f / longest;
+                    float sc = 2.35f / longest;
                     model.transform.localScale = Vector3.one * sc;
                     model.transform.localPosition = new Vector3(-b.center.x * sc, -b.min.y * sc, -b.center.z * sc);
                     model.transform.localRotation = Quaternion.identity;
+                    // 重新绑定 Kenney colormap 贴图（Resources 加载 FBX 时外部贴图不会自动关联）
+                    var colorMap = Resources.Load<Texture2D>("Kenney/CarKit/Textures/colormap");
+                    if (colorMap != null)
+                    {
+                        foreach (var r in rends)
+                        {
+                            var mat = r.material;
+                            if (mat.HasProperty("_MainTex")) mat.mainTexture = colorMap;
+                            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", colorMap);
+                        }
+                    }
+                    // 用角色主色给车体染色（白模 / 贴图缺失时也能区分 6 位车手）
+                    Color tint = Color.Lerp(Color.white, color, 0.9f);
+                    foreach (var r in rends)
+                    {
+                        var mat = r.material;
+                        if (mat.HasProperty("_Color")) mat.color = tint;
+                        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", tint);
+                    }
                 }
             }
             if (model == null) BuildFallbackKart();
@@ -77,25 +96,18 @@ namespace Marszm80.StarSugarRush
 
         private void BuildFallbackKart()
         {
-            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            body.name = "Body"; body.transform.SetParent(visual, false);
-            body.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-            body.transform.localScale = new Vector3(1.5f, 0.55f, 2.5f);
-            body.GetComponent<Renderer>().material.color = color;
-            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            head.name = "Driver"; head.transform.SetParent(visual, false);
-            head.transform.localPosition = new Vector3(0f, 1.25f, -0.15f);
-            head.transform.localScale = new Vector3(0.95f, 0.95f, 0.95f);
-            head.GetComponent<Renderer>().material.color = new Color(1f, 0.86f, 0.75f);
+            TrackBuilder.MakePrimitive(PrimitiveType.Cube, "Body", visual, Vector3.zero, Vector3.one, color);
+            var bodyT = visual.Find("Body");
+            bodyT.localPosition = new Vector3(0f, 0.55f, 0f); bodyT.localScale = new Vector3(1.5f, 0.55f, 2.5f);
+            TrackBuilder.MakePrimitive(PrimitiveType.Sphere, "Driver", visual, Vector3.zero, Vector3.one, new Color(1f, 0.86f, 0.75f));
+            var headT = visual.Find("Driver");
+            headT.localPosition = new Vector3(0f, 1.25f, -0.15f); headT.localScale = new Vector3(0.95f, 0.95f, 0.95f);
             foreach (float wx in new[] { -0.85f, 0.85f })
                 foreach (float wz in new[] { -0.85f, 0.85f })
                 {
-                    var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    wheel.name = "Wheel"; wheel.transform.SetParent(visual, false);
-                    wheel.transform.localPosition = new Vector3(wx, 0.35f, wz);
-                    wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                    wheel.transform.localScale = new Vector3(0.65f, 0.2f, 0.65f);
-                    wheel.GetComponent<Renderer>().material.color = new Color(0.1f, 0.09f, 0.18f);
+                    var w = TrackBuilder.MakePrimitive(PrimitiveType.Cylinder, "Wheel", visual, Vector3.zero, Vector3.one, new Color(0.1f, 0.09f, 0.18f), Quaternion.Euler(0f, 0f, 90f));
+                    w.transform.localPosition = new Vector3(wx, 0.35f, wz);
+                    w.transform.localScale = new Vector3(0.65f, 0.2f, 0.65f);
                 }
         }
 

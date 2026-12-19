@@ -28,11 +28,11 @@ namespace Marszm80.StarSugarRush
         // 车手 → Kenney Toy Car Kit 车型 + 调色板变体（colormap / variation-a / variation-b），颜色与车手主色对应
         private static readonly VehicleDef[] Vehicles =
         {
-            new VehicleDef { model = "vehicle-drag-racer", tex = "colormap.png", length = 2.8f, tintCol = VC(1f, 0.55f, 0.35f), tint = 0.08f },     // 小焰：橙色火箭赛车
-            new VehicleDef { model = "vehicle-racer", tex = "colormap.png", length = 2.55f, tintCol = VC(0.2f, 0.85f, 0.68f), tint = 0.10f },       // 薄荷：青绿赛车
-            new VehicleDef { model = "vehicle-vintage-racer", tex = "colormap.png", length = 2.55f, tintCol = VC(0.55f, 0.42f, 1f), tint = 0.08f }, // 星野：紫色复古赛车
-            new VehicleDef { model = "vehicle-truck", tex = "variation-a.png", length = 2.55f, tintCol = VC(1f, 0.85f, 0.35f), tint = 0.10f },      // 团子：奶黄小货车
-            new VehicleDef { model = "vehicle-speedster", tex = "variation-a.png", length = 2.55f, tintCol = VC(0.3f, 0.36f, 0.62f), tint = 0.15f }, // 黑酷：蓝紫跑车
+            new VehicleDef { model = "vehicle-racer-low", tex = "colormap.png", length = 2.58f, tintCol = VC(1f, 0.5f, 0.32f), tint = 0.22f },     // 小焰：橙红赛车
+            new VehicleDef { model = "vehicle-racer", tex = "colormap.png", length = 2.55f, tintCol = VC(0.2f, 0.85f, 0.68f), tint = 0.16f },       // 薄荷：青绿赛车
+            new VehicleDef { model = "vehicle-vintage-racer", tex = "colormap.png", length = 2.55f, tintCol = VC(0.55f, 0.42f, 1f), tint = 0.14f }, // 星野：紫色复古赛车
+            new VehicleDef { model = "vehicle-truck", tex = "variation-a.png", length = 2.55f, tintCol = VC(1f, 0.85f, 0.35f), tint = 0.18f },      // 团子：奶黄小货车
+            new VehicleDef { model = "vehicle-speedster", tex = "variation-a.png", length = 2.55f, tintCol = VC(0.3f, 0.36f, 0.62f), tint = 0.22f }, // 黑酷：蓝紫跑车
             new VehicleDef { model = "vehicle-suv", tex = "variation-b.png", length = 2.55f, tintCol = VC(1f, 0.6f, 0.78f), tint = 0.78f },         // 蜜桃：粉红 SUV
         };
 
@@ -77,7 +77,11 @@ namespace Marszm80.StarSugarRush
             P(mb, MeshKit.Egg(), head.x, head.y + 0.15f, head.z - 0.13f, 1.06f, 0.94f, 1.02f, team);
             P(mb, MeshKit.Torus(0.455f, 0.085f, 24, 10), head.x, head.y - 0.01f, head.z + 0.26f, 0.97f, 1.0f, 1f, light, 90f, 0f, 0f);
             P(mb, soft, 0f, 2.33f, 0.08f, 0.74f, 0.09f, 0.34f, light, 18f, 0f, 0f);
-            T(mb, light, 0.095f, 10, V(0f, 2.42f, 0f), V(0f, 2.54f, -0.26f), V(0f, 2.5f, -0.56f), V(0f, 2.32f, -0.78f));
+            // 猫耳兜帽（从后方也一眼可辨的 Q 版轮廓）
+            P(mb, MeshKit.Egg(), head.x - 0.35f, head.y + 0.44f, head.z - 0.06f, 0.38f, 0.48f, 0.26f, light, 0f, -8f, 20f);
+            P(mb, MeshKit.Egg(), head.x + 0.35f, head.y + 0.44f, head.z - 0.06f, 0.38f, 0.48f, 0.26f, light, 0f, 8f, -20f);
+            P(mb, MeshKit.Egg(), head.x - 0.32f, head.y + 0.42f, head.z + 0.04f, 0.19f, 0.27f, 0.11f, pink, 0f, -8f, 20f);
+            P(mb, MeshKit.Egg(), head.x + 0.32f, head.y + 0.42f, head.z + 0.04f, 0.19f, 0.27f, 0.11f, pink, 0f, 8f, -20f);
             // 耳机 + 天线
             P(mb, MeshKit.Egg(), -0.56f, head.y + 0.02f, head.z - 0.1f, 0.26f, 0.36f, 0.34f, cream);
             P(mb, MeshKit.Egg(), 0.56f, head.y + 0.02f, head.z - 0.1f, 0.26f, 0.36f, 0.34f, cream);
@@ -291,7 +295,11 @@ namespace Marszm80.StarSugarRush
             // 兜帽 + 包边 + 顶部饰条 + 天线
             P(mb, MeshKit.Egg(), head.x, head.y + 0.16f, head.z - 0.14f, 1.14f, 1.04f, 1.08f, team);
             P(mb, MeshKit.Torus(0.48f, 0.095f, 24, 10), head.x, head.y - 0.01f, head.z + 0.27f, 0.97f, 1.0f, 1f, light, 90f, 0f, 0f);
-            T(mb, light, 0.09f, 10, V(0f, 2.12f, 0.12f), V(0f, 2.26f, -0.16f), V(0f, 2.22f, -0.48f), V(0f, 2.02f, -0.72f));
+            // 猫耳兜帽
+            P(mb, MeshKit.Egg(), -0.36f, head.y + 0.46f, head.z - 0.12f, 0.4f, 0.5f, 0.27f, light, 0f, -8f, 20f);
+            P(mb, MeshKit.Egg(), 0.36f, head.y + 0.46f, head.z - 0.12f, 0.4f, 0.5f, 0.27f, light, 0f, 8f, -20f);
+            P(mb, MeshKit.Egg(), -0.33f, head.y + 0.44f, head.z - 0.02f, 0.2f, 0.28f, 0.11f, pink, 0f, -8f, 20f);
+            P(mb, MeshKit.Egg(), 0.33f, head.y + 0.44f, head.z - 0.02f, 0.2f, 0.28f, 0.11f, pink, 0f, 8f, -20f);
             // 耳机
             P(mb, MeshKit.Egg(), -0.6f, head.y + 0.03f, head.z - 0.12f, 0.26f, 0.36f, 0.34f, cream);
             P(mb, MeshKit.Egg(), 0.6f, head.y + 0.03f, head.z - 0.12f, 0.26f, 0.36f, 0.34f, cream);

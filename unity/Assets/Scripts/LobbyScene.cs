@@ -53,31 +53,31 @@ namespace Marszm80.StarSugarRush
         {
             var toon = new MeshBuilder();
             var glow = new MeshBuilder();
-            Color trunk = C(0.42f, 0.27f, 0.24f), trunkD = C(0.32f, 0.2f, 0.2f);
-            Color[] pinks = { C(1f, 0.68f, 0.82f), C(1f, 0.8f, 0.9f), C(1f, 0.58f, 0.76f), C(1f, 0.74f, 0.86f) };
+            Color trunk = C(0.4f, 0.25f, 0.22f), trunkD = C(0.3f, 0.19f, 0.19f);
+            Color[] pinks = { C(0.98f, 0.58f, 0.76f), C(1f, 0.7f, 0.82f), C(0.95f, 0.48f, 0.7f), C(1f, 0.64f, 0.78f) };
 
             // 草地 + 圆形广场
             var disc = MeshKit.Lathe("flatdisc", new[] { new Vector2(0.0006f, 0f), new Vector2(1f, 0f) }, 44, 1);
             var blob = MeshKit.Blob();
-            toon.AddRaw(disc, Matrix4x4.TRS(V(0f, -0.04f, -4f), Quaternion.identity, new Vector3(46f, 1f, 42f)), C(0.6f, 0.84f, 0.56f));
-            toon.AddRaw(disc, Matrix4x4.TRS(V(0.06f, 0f, 0.15f), Quaternion.identity, new Vector3(8.6f, 1f, 8.6f)), C(0.7f, 0.74f, 0.85f));
-            toon.AddRaw(disc, Matrix4x4.TRS(V(0.06f, 0.012f, 0.15f), Quaternion.identity, new Vector3(7.0f, 1f, 7.0f)), C(0.8f, 0.84f, 0.92f));
+            toon.AddRaw(disc, Matrix4x4.TRS(V(0f, -0.04f, -4f), Quaternion.identity, new Vector3(46f, 1f, 42f)), C(0.4f, 0.64f, 0.42f));
+            toon.AddRaw(disc, Matrix4x4.TRS(V(0.06f, 0f, 0.15f), Quaternion.identity, new Vector3(8.6f, 1f, 8.6f)), C(0.44f, 0.5f, 0.66f));
+            toon.AddRaw(disc, Matrix4x4.TRS(V(0.06f, 0.012f, 0.15f), Quaternion.identity, new Vector3(7.0f, 1f, 7.0f)), C(0.56f, 0.62f, 0.78f));
             // 路缘
-            P(toon, Matrix4x4.identity, MeshKit.Torus(8.6f, 0.12f, 44, 8), 0.06f, 0.09f, 0.15f, 1f, 1f, 1f, C(0.95f, 0.95f, 0.98f));
-            P(toon, Matrix4x4.identity, MeshKit.Torus(7.0f, 0.06f, 40, 6), 0.06f, 0.05f, 0.15f, 1f, 1f, 1f, C(0.56f, 0.9f, 1f));
+            P(toon, Matrix4x4.identity, MeshKit.Torus(8.6f, 0.12f, 44, 8), 0.06f, 0.09f, 0.15f, 1f, 1f, 1f, C(0.82f, 0.84f, 0.92f));
+            P(toon, Matrix4x4.identity, MeshKit.Torus(7.0f, 0.06f, 40, 6), 0.06f, 0.05f, 0.15f, 1f, 1f, 1f, C(0.4f, 0.78f, 0.92f));
 
             // 角色 / 卡丁车脚下的青色光环
             P(glow, Matrix4x4.identity, MeshKit.Torus(2.35f, 0.055f, 44, 8), 0.06f, 0.045f, 0.18f, 1f, 1f, 1f, C(0.32f, 0.9f, 1f));
             P(glow, Matrix4x4.identity, MeshKit.Torus(2.75f, 0.025f, 44, 6), 0.06f, 0.04f, 0.18f, 1f, 1f, 1f, C(0.5f, 0.95f, 1f));
 
             // 樱花树（近景 2 棵大树 + 中景若干）
-            BlossomTree(toon, V(-5.0f, 0f, -2.7f), 1.42f, 1, pinks, trunk, trunkD);
-            BlossomTree(toon, V(4.9f, 0f, -3.9f), 1.18f, 3, pinks, trunk, trunkD);
-            BlossomTree(toon, V(-9.0f, 0f, -5.6f), 1.35f, 5, pinks, trunk, trunkD);
-            BlossomTree(toon, V(9.2f, 0f, -6.4f), 1.2f, 2, pinks, trunk, trunkD);
-            BlossomTree(toon, V(0.8f, 0f, -10.6f), 1.1f, 4, pinks, trunk, trunkD);
-            BlossomTree(toon, V(-4.2f, 0f, -11.0f), 1.0f, 0, pinks, trunk, trunkD);
-            BlossomTree(toon, V(6.4f, 0f, -12.0f), 0.95f, 6, pinks, trunk, trunkD);
+            BlossomTree(toon, V(-6.2f, 0f, -3.8f), 1.22f, 1, pinks, trunk, trunkD);
+            BlossomTree(toon, V(6.6f, 0f, -4.8f), 1.05f, 3, pinks, trunk, trunkD);
+            BlossomTree(toon, V(-10.2f, 0f, -6.6f), 1.18f, 5, pinks, trunk, trunkD);
+            BlossomTree(toon, V(10.4f, 0f, -7.4f), 1.08f, 2, pinks, trunk, trunkD);
+            BlossomTree(toon, V(0.6f, 0f, -11.4f), 0.92f, 4, pinks, trunk, trunkD);
+            BlossomTree(toon, V(-5.4f, 0f, -12.0f), 0.88f, 0, pinks, trunk, trunkD);
+            BlossomTree(toon, V(7.0f, 0f, -12.8f), 0.84f, 6, pinks, trunk, trunkD);
 
             // 花坛小花（草地边缘）
             for (int i = 0; i < 46; i++)
@@ -93,8 +93,8 @@ namespace Marszm80.StarSugarRush
             }
 
             // 白色云朵（高处）
-            var cloudCol = C(0.98f, 0.99f, 1f);
-            Vector3[] cloudPos = { V(-16f, 14f, -26f), V(14f, 17f, -28f), V(2f, 19f, -32f), V(-26f, 16f, -30f), V(26f, 13f, -24f) };
+            var cloudCol = C(0.9f, 0.93f, 0.99f);
+            Vector3[] cloudPos = { V(-18f, 13f, -30f), V(15f, 15f, -31f), V(-2f, 17f, -34f), V(-28f, 15f, -33f), V(28f, 12f, -28f) };
             for (int i = 0; i < cloudPos.Length; i++)
             {
                 float s = 5.5f + (i % 3) * 1.8f;
@@ -119,25 +119,25 @@ namespace Marszm80.StarSugarRush
             // 远景城市天际线（Kenney City Kit，淡蓝雾化）
             string[] bModels = { "building-n", "building-e", "building-skyscraper-a", "building-k", "building-skyscraper-c", "building-h", "building-skyscraper-b", "building-fin", "building-d", "building-skyscraper-e", "building-b", "building-g" };
             string[] bTex = { "colormap.png", "variation-a.png", "variation-b.png" };
-            Color cityTint = new Color(1.12f, 1.15f, 1.22f, 1f);
-            for (int i = 0; i < 13; i++)
+            Color cityTint = new Color(1.28f, 1.32f, 1.42f, 1f);
+            for (int i = 0; i < 14; i++)
             {
                 string mdl = bModels[i % bModels.Length].Replace("building-fin", "building-f");
-                float x = -30f + i * 5.0f + (i % 2) * 1.3f;
-                float z = -27f - (i * 7 % 9);
-                float size = 13f + (i * 5 % 13);
+                float x = -33f + i * 5.0f + (i % 2) * 1.3f;
+                float z = -36f - (i * 7 % 10);
+                float size = 11f + (i * 5 % 12);
                 float rotY = 180f + ((i * 37) % 26) - 13f;
-                KenneyLib.Spawn("City", mdl, root, new Vector3(x, 0f, z), Quaternion.Euler(0f, rotY, 0f), size, bTex[i % bTex.Length], cityTint, 0.2f, 0.22f);
+                KenneyLib.Spawn("City", mdl, root, new Vector3(x, 0f, z), Quaternion.Euler(0f, rotY, 0f), size, bTex[i % bTex.Length], cityTint, 0.18f, 0.22f);
             }
 
             // Kenney 道具：路灯 / 遮阳伞 / 摊位 / 旗帜
-            KenneyLib.Spawn("Town", "lantern", root, new Vector3(-3.6f, 0f, -1.6f), Quaternion.Euler(0f, 24f, 0f), 4.4f, "colormap.png", null, 0.3f, 0.22f);
-            KenneyLib.Spawn("Town", "lantern", root, new Vector3(3.5f, 0f, -2.4f), Quaternion.Euler(0f, -18f, 0f), 4.4f, "colormap.png", null, 0.3f, 0.22f);
-            KenneyLib.Spawn("City", "detail-parasol-a", root, new Vector3(4.6f, 0f, -5.6f), Quaternion.Euler(0f, 20f, 0f), 2.6f, "variation-a.png", null, 0.3f, 0.22f);
-            KenneyLib.Spawn("City", "detail-parasol-a", root, new Vector3(-6.6f, 0f, -5.2f), Quaternion.Euler(0f, -15f, 0f), 2.6f, "variation-b.png", null, 0.3f, 0.22f);
-            KenneyLib.Spawn("Town", "stall-red", root, new Vector3(6.4f, 0f, -8.6f), Quaternion.Euler(0f, -30f, 0f), 3.4f, "colormap.png", null, 0.3f, 0.22f);
-            KenneyLib.Spawn("Racing", "flagRed", root, new Vector3(-7.2f, 0f, -2.4f), Quaternion.Euler(0f, 24f, 0f), 4.2f);
-            KenneyLib.Spawn("Racing", "flagGreen", root, new Vector3(7.6f, 0f, -3.4f), Quaternion.Euler(0f, -24f, 0f), 4.2f);
+            KenneyLib.Spawn("Town", "lantern", root, new Vector3(-5.4f, 0f, -2.2f), Quaternion.Euler(0f, 24f, 0f), 3.6f, "colormap.png", null, 0.3f, 0.22f);
+            KenneyLib.Spawn("Town", "lantern", root, new Vector3(5.2f, 0f, -3.0f), Quaternion.Euler(0f, -18f, 0f), 3.6f, "colormap.png", null, 0.3f, 0.22f);
+            KenneyLib.Spawn("City", "detail-parasol-a", root, new Vector3(4.4f, 0f, -6.6f), Quaternion.Euler(0f, 20f, 0f), 2.4f, "variation-a.png", null, 0.3f, 0.22f);
+            KenneyLib.Spawn("City", "detail-parasol-a", root, new Vector3(-6.8f, 0f, -6.2f), Quaternion.Euler(0f, -15f, 0f), 2.4f, "variation-b.png", null, 0.3f, 0.22f);
+            KenneyLib.Spawn("Town", "stall-red", root, new Vector3(9.8f, 0f, -11.2f), Quaternion.Euler(0f, -30f, 0f), 3.2f, "colormap.png", null, 0.3f, 0.22f);
+            KenneyLib.Spawn("Racing", "flagRed", root, new Vector3(-8.2f, 0f, -3.2f), Quaternion.Euler(0f, 24f, 0f), 3.8f);
+            KenneyLib.Spawn("Racing", "flagGreen", root, new Vector3(8.4f, 0f, -4.0f), Quaternion.Euler(0f, -24f, 0f), 3.8f);
         }
 
         private void BlossomTree(MeshBuilder mb, Vector3 basePos, float scale, int seed, Color[] pinks, Color trunk, Color trunkD)

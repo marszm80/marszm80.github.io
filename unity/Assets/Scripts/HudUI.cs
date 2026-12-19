@@ -262,12 +262,12 @@ namespace Marszm80.StarSugarRush
             // ---- 顶部左：品牌卡 + 副标题 ----
             Card(18f, 16f, 338f, 86f);
             Sprite("UI/logo", 18f + 22f, 16f + 14f, 294f, 58f, Color.white, 0);
-            Glass(18f, 110f, 436f, 44f);
+            Card(18f, 110f, 436f, 44f, new Color(1.05f, 1.12f, 1.25f, 1f));
             LabelSprite("menu_sub", 18f + 16f, 110f + 11f, 404f, 23f, 0, 0.96f);
 
             // ---- 顶部右：信息胶囊（圈数 / 车手数） ----
             float chipW = 148f, chipX = vw - 18f - chipW;
-            Glass(chipX, 16f, chipW, 46f);
+            Card(chipX, 16f, chipW, 46f, new Color(1.1f, 1.18f, 1.35f, 1f));
             LabelSprite("lap", chipX + 14f, 29f, 36f, 18f);
             Num(chipX + 56f, 26f, 22f, gm.TotalLaps.ToString(), Ink, 0);
             LabelSprite("driver", chipX + 82f, 29f, 36f, 18f);
@@ -281,7 +281,7 @@ namespace Marszm80.StarSugarRush
             float sy = vh - 14f - stackH;
 
             // 当前车手
-            Glass(rx, sy, rw, 48f);
+            Card(rx, sy, rw, 48f, new Color(1.28f, 1.42f, 1.72f, 1f));
             LabelSprite("driver", rx + 14f, sy + 14f, 46f, 20f);
             LabelSprite("name_" + drv, rx + 70f, sy + 10f, 110f, 28f);
             Sprite("UI/glow_dot", rx + rw - 44f, sy + 15f, 18f, 18f, GameData.KartColors[drv % GameData.KartColors.Length]);
@@ -294,7 +294,7 @@ namespace Marszm80.StarSugarRush
             DrawMenuRow(rx, ry, rw, rowH, "level", "val_level_" + gm.difficulty, () => gm.CycleDifficulty(-1), () => gm.CycleDifficulty(1)); ry += rowH + 8f;
 
             // 模式摘要条
-            Glass(rx, ry, rw, 44f);
+            Card(rx, ry, rw, 44f, new Color(1.18f, 1.28f, 1.5f, 1f));
             LabelSprite("val_mode_" + gm.mode, rx + rw * 0.5f, ry + 11f, rw - 26f, 22f, 1, 0.95f);
             ry += 52f;
 
@@ -317,8 +317,6 @@ namespace Marszm80.StarSugarRush
                 LabelSprite(gyroKey, 18f + 16f, vh - 14f - 74f + 42f, hw - 32f, 20f, 0, gm.gyroOn ? 1f : 0.8f);
             }
 
-            // 右下角版本水印
-            Text(vw - 440f, vh - 22f, 430f, 18f, "KENNEY.NL CC0 3D + UI KIT  |  UNITY 6 WEBGL", 10, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleRight, true);
         }
 
         private void ArrowIcon(float cx, float cy, float size, bool left, Color tint)
@@ -331,7 +329,7 @@ namespace Marszm80.StarSugarRush
         private void DrawMenuRow(float x, float y, float w, float h, string labelKey, string valueKey, System.Action onPrev, System.Action onNext)
         {
             Rect r = new Rect(x * u, y * u, w * u, h * u);
-            Rect zoneL = new Rect((x + w - 106f) * u, r.y, 40f * u, r.height);
+            Rect zoneL = new Rect((x + w - 120f) * u, r.y, 58f * u, r.height);
             Rect zoneR = new Rect((x + w - 62f) * u, r.y, 62f * u, r.height);
             Vector2 mp = Event.current.mousePosition;
             bool hover = r.Contains(mp);
@@ -341,14 +339,15 @@ namespace Marszm80.StarSugarRush
                 if (zoneL.Contains(mp)) onPrev(); else onNext();
                 Event.current.Use();
             }
-            if (hover) Glass(x, y, w, h, new Color(1.15f, 1.15f, 1.15f, 1f)); else Card(x, y, w, h);
+            if (hover) Card(x, y, w, h, new Color(1.85f, 2.05f, 2.55f, 1f)); else Card(x, y, w, h);
             LabelSprite(labelKey, x + 16f, y + (h - 24f) * 0.5f, 48f, 24f);
-            LabelSprite(valueKey, x + 70f, y + (h - 26f) * 0.5f, w - 70f - 104f, 26f);
+            float valMax = Mathf.Max(120f, w - 70f - 126f);
+            LabelSprite(valueKey, x + 70f, y + (h - 26f) * 0.5f, valMax, 26f);
             float cy = y + h * 0.5f;
-            Color c1 = hl ? new Color(0.55f, 0.86f, 1f, 1f) : new Color(1f, 1f, 1f, 0.92f);
-            Color c2 = hr ? new Color(0.55f, 0.86f, 1f, 1f) : new Color(1f, 1f, 1f, 0.92f);
-            ArrowIcon(x + w - 86f, cy, 36f, true, c1);
-            ArrowIcon(x + w - 42f, cy, 36f, false, c2);
+            Color c1 = hl ? new Color(0.55f, 0.86f, 1f, 1f) : new Color(1f, 1f, 1f, 0.95f);
+            Color c2 = hr ? new Color(0.55f, 0.86f, 1f, 1f) : new Color(1f, 1f, 1f, 0.95f);
+            ArrowIcon(x + w - 91f, cy, 42f, true, c1);
+            ArrowIcon(x + w - 41f, cy, 42f, false, c2);
         }
 
         // ==================== 比赛 HUD ====================
@@ -399,13 +398,21 @@ namespace Marszm80.StarSugarRush
             // ---- 左上：小地图 ----
             DrawMinimap(16f, lbY + lbH + 8f, 150f, 108f);
 
-            // ---- 右上：圈数 + 计时 ----
-            float lapX = vw - 16f - 150f;
+            // ---- 右上：圈数 + 计时 + 退出按钮 ----
+            float rightEdge = vw - 16f - 46f;
+            float lapX = rightEdge - 150f;
             Card(lapX, 16f, 150f, 62f);
             LabelSprite("lap", lapX + 12f, 26f, 36f, 18f);
             Num(lapX + 54f, 24f, 30f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, Ink, 0);
 
-            float tmX = vw - 16f - 198f;
+            // 退出本局（返回大厅，与 Esc 等价）
+            Rect exR = new Rect((vw - 16f - 38f) * u, 18f * u, 38f * u, 38f * u);
+            bool exHover = exR.Contains(Event.current.mousePosition);
+            DrawTex("UI/btn_round_dark", vw - 16f - 38f, 18f, 38f, 38f, exHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
+            LabelSprite("exit", vw - 16f - 19f, 18f + 11f, 26f, 17f, 1);
+            if (Pressed(exR)) gm.BackToMenu();
+
+            float tmX = rightEdge - 198f;
             Card(tmX, 86f, 198f, 86f);
             LabelSprite("time_used", tmX + 12f, 97f, 52f, 16f);
             Num(tmX + 182f, 94f, 22f, GameManager.FormatTime(gm.raceTime), Ink, 2);

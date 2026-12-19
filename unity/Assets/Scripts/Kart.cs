@@ -65,6 +65,17 @@ namespace Marszm80.StarSugarRush
         // ==================== 模型 ====================
         private void BuildVisual()
         {
+            // 脚下柔和椭圆阴影（增强落地感与 Q 版立体感）
+            var shGo = new GameObject("Shadow");
+            shGo.transform.SetParent(transform, false);
+            shGo.transform.localPosition = new Vector3(0f, 0.035f, 0f);
+            shGo.transform.localScale = new Vector3(1.05f, 1f, 1.5f);
+            shGo.AddComponent<MeshFilter>().sharedMesh = MeshKit.Lathe("flatdisc", new[] { new Vector2(0.0006f, 0f), new Vector2(1f, 0f) }, 26, 1);
+            var smr = shGo.AddComponent<MeshRenderer>();
+            smr.sharedMaterial = TrackBuilder.SpriteMaterial(null, new Color(0.04f, 0.05f, 0.12f, 0.3f));
+            smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            smr.receiveShadows = false;
+
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
 
@@ -82,9 +93,9 @@ namespace Marszm80.StarSugarRush
                 dmr.sharedMaterial = TrackBuilder.ToonVertexMat();
                 dmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 dmr.receiveShadows = false;
-                driverBaseY = rig.height * 0.9f - 1.14f;
-                drv.transform.localPosition = new Vector3(0f, driverBaseY, 0.24f);
-                drv.transform.localScale = Vector3.one * 0.95f;
+                driverBaseY = rig.height * 0.95f - 1.5f;
+                drv.transform.localPosition = new Vector3(0f, driverBaseY, 0.18f);
+                drv.transform.localScale = Vector3.one * 1.12f;
                 exhaustY = rig.height * 0.58f + 0.1f;
                 exhaustZ = -rig.length * 0.5f + 0.06f;
             }

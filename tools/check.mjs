@@ -158,6 +158,9 @@ ok(/KartFactory\.VehicleAt/.test(kartCs) && /KenneyLib\.SpawnVehicle/.test(kartC
 ok(/EnsureKenneyImport\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')), '构建脚本配置 Kenney FBX 导入参数');
 const gmCs2 = read('unity/Assets/Scripts/GameManager.cs');
 ok(/class ResultRow/.test(gmCs2) && /resultRows/.test(gmCs2) && /CycleMode\(int dir = 1\)/.test(gmCs2) && /CycleCharacter\(int dir = 1\)/.test(gmCs2), '结算结构化数据与可反向切换的菜单项');
+ok(/BuildCuteBackdrop\(/.test(wmCs) && /BuildCuteBackdrop\(this, parent\)/.test(tbCs) && /表情/.test(wmCs) && /星星气球/.test(wmCs), '通用 Q 版点缀：带表情的软云 / 灌木小花 / 星星气球');
+ok(/猫耳兜帽/.test(kfCs) && /vehicle-racer-low/.test(kfCs) && /Shadow/.test(kartCs) && /0\.035f/.test(kartCs), '角色猫耳兜帽 / 橙红主座驾 / 脚下椭圆阴影');
+ok(/KeyCode\.Escape/.test(gmCs2) && /phase == Phase\.Racing \|\| phase == Phase\.Countdown/.test(gmCs2) && /LabelSprite\("exit"/.test(hudCs), 'Esc / 右上角退出按钮可从比赛中返回大厅');
 ok(/DrawMenuRow\(rx/.test(hudCs) && /val_track_/.test(hudCs) && /val_mode_/.test(hudCs) && /val_driver_/.test(hudCs) && /val_level_/.test(hudCs) && /hint_keys/.test(hudCs), '菜单赛道 / 模式 / 车手 / 难度均以中文 PNG 显示并可左右切换');
 const lobbyCs = read('unity/Assets/Scripts/LobbyScene.cs');
 ok(/BlossomTree\(/.test(lobbyCs) && /BuildPetals\(/.test(lobbyCs) && /RefreshActor\(/.test(lobbyCs) && /UpdateCamera\(/.test(lobbyCs), '明亮樱花大厅：樱花树 / 花瓣粒子 / 角色与卡丁车刷新 / 镜头');

@@ -878,6 +878,87 @@ namespace Marszm80.StarSugarRush
             SpawnRoot(parent, "AuroraGlow", glow, TrackBuilder.GlowVertexMat());
         }
 
+        // ==================== 通用 Q 版点缀：表情云 / 花丛灌木 / 星星气球 ====================
+        public static void BuildCuteBackdrop(TrackBuilder tb, Transform parent)
+        {
+            var def = tb.Def;
+            float halfW = GameData.RoadHalfWidth;
+            var toon = new MeshBuilder();
+            var glow = new MeshBuilder();
+            Color cloudCol = Color.Lerp(C(0.94f, 0.95f, 1f), def.cloudColor, 0.24f);
+            Color eye = C(0.16f, 0.19f, 0.36f), pink = C(1f, 0.58f, 0.7f);
+
+            // 1) 带表情的软云（在赛道两侧半空，面对来车）
+            int ck = 0;
+            for (int i = 10; i < tb.Count; i += 24)
+            {
+                float side = (ck % 2 == 0) ? 1f : -1f;
+                float lat = side * (halfW + 15f + tb.R(i, 101) * 11f);
+                Vector3 cp = tb.At(i, lat) + Vector3.up * (10.5f + tb.R(i, 102) * 6f);
+                Vector3 dir = (-tb.rights[i] * side * 0.84f - tb.tangents[i] * 0.45f).normalized;
+                var f = Frame(cp, Quaternion.LookRotation(dir, Vector3.up), 1f);
+                float sz = 3.0f + tb.R(i, 103) * 1.4f;
+                P(toon, f, MeshKit.Blob(), 0f, 0f, -0.3f * sz, sz * 2.1f, sz * 1.25f, sz * 1.4f, cloudCol);
+                P(toon, f, MeshKit.Blob(), -sz * 0.92f, -sz * 0.2f, -0.25f * sz, sz * 1.2f, sz * 0.9f, sz * 1.1f, cloudCol);
+                P(toon, f, MeshKit.Blob(), sz * 0.98f, -sz * 0.16f, -0.2f * sz, sz * 1.25f, sz * 0.95f, sz * 1.1f, cloudCol);
+                // 表情：两只椭圆眼 + 高光 + 腮红 + 微笑
+                P(toon, f, MeshKit.Egg(), -0.46f * sz, 0.12f * sz, 0.34f * sz, 0.34f * sz, 0.44f * sz, 0.22f * sz, eye);
+                P(toon, f, MeshKit.Egg(), 0.46f * sz, 0.12f * sz, 0.34f * sz, 0.34f * sz, 0.44f * sz, 0.22f * sz, eye);
+                P(toon, f, MeshKit.Sphere(8, 6), -0.52f * sz, 0.22f * sz, 0.44f * sz, 0.11f * sz, 0.11f * sz, 0.08f * sz, Color.white);
+                P(toon, f, MeshKit.Sphere(8, 6), 0.4f * sz, 0.22f * sz, 0.44f * sz, 0.11f * sz, 0.11f * sz, 0.08f * sz, Color.white);
+                P(toon, f, MeshKit.Egg(), -0.86f * sz, -0.16f * sz, 0.32f * sz, 0.28f * sz, 0.15f * sz, 0.14f * sz, pink);
+                P(toon, f, MeshKit.Egg(), 0.86f * sz, -0.16f * sz, 0.32f * sz, 0.28f * sz, 0.15f * sz, 0.14f * sz, pink);
+                P(toon, f, MeshKit.Egg(), 0f, -0.2f * sz, 0.4f * sz, 0.24f * sz, 0.13f * sz, 0.12f * sz, C(0.84f, 0.34f, 0.4f));
+                ck++;
+            }
+
+            // 2) 护栏外的小灌木 + 发光小花
+            Color bushA, bushB, fl1, fl2, fl3;
+            switch (def.id)
+            {
+                case "candy": bushA = C(0.34f, 0.68f, 0.44f); bushB = C(0.26f, 0.58f, 0.4f); fl1 = C(1f, 0.6f, 0.74f); fl2 = C(1f, 0.86f, 0.44f); fl3 = C(1f, 1f, 1f); break;
+                case "lantern": bushA = C(0.24f, 0.46f, 0.38f); bushB = C(0.34f, 0.28f, 0.5f); fl1 = C(1f, 0.52f, 0.6f); fl2 = C(1f, 0.82f, 0.42f); fl3 = C(1f, 0.8f, 0.88f); break;
+                case "aurora": bushA = C(0.7f, 0.84f, 0.96f); bushB = C(0.54f, 0.7f, 0.92f); fl1 = C(0.66f, 0.93f, 1f); fl2 = C(1f, 0.84f, 0.52f); fl3 = C(1f, 1f, 1f); break;
+                default: bushA = C(0.34f, 0.5f, 0.8f); bushB = C(0.5f, 0.38f, 0.82f); fl1 = C(1f, 0.48f, 0.7f); fl2 = C(1f, 0.86f, 0.48f); fl3 = C(0.52f, 0.9f, 1f); break;
+            }
+            int bk = 0;
+            for (int i = 6; i < tb.Count; i += 8)
+            {
+                if (bk % 3 == 0) { bk++; continue; }
+                float side = (bk % 2 == 0) ? 1f : -1f;
+                Vector3 bp = tb.At(i, side * (halfW + 4.35f + tb.R(i, 104) * 0.4f));
+                var f = Frame(bp, Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up), 0.85f + tb.R(i, 105) * 0.35f);
+                P(toon, f, MeshKit.Blob(), 0f, 0.5f, 0f, 2.0f, 1.35f, 1.7f, bushA);
+                P(toon, f, MeshKit.Blob(), -0.75f, 0.36f, 0.1f, 1.25f, 0.95f, 1.15f, bushB);
+                P(toon, f, MeshKit.Blob(), 0.78f, 0.38f, -0.1f, 1.3f, 1.0f, 1.2f, bushA);
+                Color fc = bk % 3 == 1 ? fl1 : (bk % 3 == 2 ? fl2 : fl3);
+                P(glow, f, MeshKit.Sphere(8, 6), 0.2f, 0.98f, 0.42f, 0.3f, 0.3f, 0.22f, fc);
+                P(glow, f, MeshKit.Sphere(8, 6), -0.62f, 0.82f, 0.25f, 0.26f, 0.26f, 0.2f, fc);
+                P(glow, f, MeshKit.Sphere(8, 6), 0.78f, 0.72f, -0.3f, 0.22f, 0.22f, 0.18f, fc);
+                bk++;
+            }
+
+            // 3) 星星气球 + 小气球束
+            var star = MeshKit.Extrude("star", MeshKit.StarPts(5, 0.5f, 0.24f, 3), 0.3f, 0.08f);
+            int sk = 0;
+            for (int i = 13; i < tb.Count; i += 23)
+            {
+                float side = (sk % 2 == 0) ? 1f : -1f;
+                Vector3 bp = tb.At(i, side * (halfW + 4.7f));
+                var f = Frame(bp, Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up), 1f);
+                Color bc = sk % 3 == 0 ? C(1f, 0.94f, 0.98f) : (sk % 3 == 1 ? C(0.84f, 0.96f, 1f) : C(1f, 0.95f, 0.82f));
+                Color sc = sk % 3 == 0 ? C(1f, 0.45f, 0.66f) : (sk % 3 == 1 ? C(0.34f, 0.76f, 1f) : C(1f, 0.74f, 0.28f));
+                PT(toon, f, C(1f, 0.96f, 0.9f), 0.03f, 6, V(0f, 0f, 0f), V(0.12f, 1.6f, 0.04f), V(0.26f, 3.1f, 0.08f));
+                P(toon, f, star, 0.28f, 3.55f, 0.08f, 0.95f, 0.95f, 0.95f, sc, 0f, sk * 24f, 0f);
+                P(glow, f, MeshKit.Sphere(10, 8), -0.75f, 2.7f, 0.3f, 0.52f, 0.64f, 0.52f, bc);
+                P(glow, f, MeshKit.Sphere(10, 8), -0.92f, 3.28f, 0.36f, 0.42f, 0.52f, 0.42f, bc);
+                PT(toon, f, C(1f, 0.96f, 0.9f), 0.022f, 6, V(0.26f, 3.1f, 0.08f), V(-0.25f, 2.9f, 0.2f), V(-0.72f, 2.9f, 0.3f));
+                sk++;
+            }
+            SpawnRoot(parent, "CuteToon", toon, TrackBuilder.ToonVertexMat());
+            SpawnRoot(parent, "CuteGlow", glow, TrackBuilder.GlowVertexMat());
+        }
+
         // ==================== 赛道通用装饰：Kenney Racing Kit / ToyCar Kit（CC0） ====================
         public static void BuildRacingDressing(TrackBuilder tb, Transform parent)
         {

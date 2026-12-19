@@ -84,22 +84,22 @@ namespace Marszm80.StarSugarRush
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.74f, 0.9f, 1f);
-            RenderSettings.fogStartDistance = 15f;
-            RenderSettings.fogEndDistance = 74f;
+            RenderSettings.fogColor = new Color(0.6f, 0.74f, 0.88f);
+            RenderSettings.fogStartDistance = 18f;
+            RenderSettings.fogEndDistance = 82f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.82f, 0.86f, 0.94f);
+            RenderSettings.ambientLight = new Color(0.56f, 0.58f, 0.68f);
             Shader.SetGlobalColor("_M80Ambient", RenderSettings.ambientLight);
             if (cam != null)
             {
-                cam.backgroundColor = new Color(0.62f, 0.85f, 1f);
+                cam.backgroundColor = new Color(0.46f, 0.68f, 0.88f);
                 cam.farClipPlane = 260f;
             }
             if (sunLight == null) sunLight = FindLight();
             if (sunLight != null)
             {
-                sunLight.intensity = 1.02f;
-                sunLight.color = new Color(1f, 0.97f, 0.92f);
+                sunLight.intensity = 0.8f;
+                sunLight.color = new Color(1f, 0.95f, 0.88f);
                 sunLight.transform.rotation = Quaternion.Euler(42f, -32f, 0f);
             }
         }
@@ -177,7 +177,7 @@ namespace Marszm80.StarSugarRush
                 var k = karts[i];
                 if (k == null || k == player || !k.gameObject.activeSelf) continue;
                 float d = Vector3.Distance(cam.transform.position, k.transform.position);
-                k.cameraScale = d >= 6.8f ? 1f : Mathf.Lerp(0.3f, 1f, Mathf.Clamp01((d - 2.4f) / 4.4f));
+                k.cameraScale = d >= 7.4f ? 1f : Mathf.Lerp(0.22f, 1f, Mathf.Clamp01((d - 3.0f) / 4.4f));
             }
         }
 
@@ -266,6 +266,7 @@ namespace Marszm80.StarSugarRush
             AudioHooks.Sfx("ui");
             phase = Phase.Menu;
             results = null; resultRows = null;
+            countdown = 0f; hitCooldown = 0f;
             bannerText = ""; bannerKey = ""; bannerTime = 0f;
             PlaceOnGrid();
             camFov = 62f;
@@ -305,6 +306,11 @@ namespace Marszm80.StarSugarRush
                 if (bannerTime <= 0f) { bannerText = ""; bannerKey = ""; }
             }
             if (Input.anyKeyDown || Input.GetMouseButtonDown(0)) AudioHooks.Nudge();
+            if (Input.GetKeyDown(KeyCode.Escape) && (phase == Phase.Racing || phase == Phase.Countdown))
+            {
+                BackToMenu();
+                return;
+            }
 
             bool silentAudio = phase == Phase.Menu || phase == Phase.Countdown;
             AudioHooks.Tick(dt,
@@ -514,8 +520,8 @@ namespace Marszm80.StarSugarRush
             if (player == null || trackBuilder == null || cam == null) return;
             float spd = Mathf.Clamp01(player.speed / GameData.MaxSpeed);
             // 相机抬高并后拉：被超越的 AI 车手只会从画面下方经过，不会挡住镜头
-            float back = intro ? 9.6f : 7.9f + spd * 0.6f + (player.boostTime > 0f ? 0.5f : 0f);
-            float height = intro ? 4.8f : 4.8f + spd * 0.2f;
+            float back = intro ? 9.2f : 7.25f + spd * 0.52f + (player.boostTime > 0f ? 0.45f : 0f);
+            float height = intro ? 4.6f : 3.95f + spd * 0.2f;
             // 追尾方向 = 当前切线 与 前方切线 的混合：入弯前相机提前转向，卡丁车始终留在画面中央
             Vector3 fwd = trackBuilder.TangentAt(player.s);
             Vector3 aheadDir = trackBuilder.TangentAt(player.s + 15f);
@@ -532,7 +538,7 @@ namespace Marszm80.StarSugarRush
             Vector3 wantPos = anchor - dir * back + Vector3.up * height;
             // 菜单 / 倒计时镜头把卡丁车放在画面右侧，左侧留给菜单面板
             Vector3 camRight = Vector3.Cross(Vector3.up, dir).normalized;
-            Vector3 lookAt = intro ? anchor + Vector3.up * 0.85f - camRight * 2.7f : anchor + dir * 10.5f + Vector3.up * 0.9f;
+            Vector3 lookAt = intro ? anchor + Vector3.up * 0.85f - camRight * 2.7f : anchor + dir * 10f + Vector3.up * 1.0f;
             float kp = 1f - Mathf.Exp(-dt * (intro ? 3.2f : 15f));
             Vector3 nextPos = Vector3.Lerp(cam.transform.position, wantPos, kp);
             Vector3 toLook = lookAt - nextPos;
@@ -541,7 +547,7 @@ namespace Marszm80.StarSugarRush
             float curve = trackBuilder.CurveAt(player.s + 8f);
             float roll = intro ? 0f : Mathf.Clamp(-input.steer * 2.0f - curve * 1.8f - (player.drifting ? player.driftDir * 2.0f : 0f), -6f, 6f);
             wantRot *= Quaternion.Euler(0f, 0f, roll);
-            float wantFov = intro ? 62f : (player.boostTime > 0f ? 70f : 62f + spd * 3f);
+            float wantFov = intro ? 62f : (player.boostTime > 0f ? 70f : 60f + spd * 3f);
             if (snapCam)
             {
                 // 切换赛道 / 回到菜单时镜头直接就位，避免从上一张地图“飞”过来穿过布景

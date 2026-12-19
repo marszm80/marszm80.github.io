@@ -60,10 +60,29 @@ namespace Marszm80.StarSugarRush.EditorTools
             }
         }
 
+        static void EnsureKenneyImport()
+        {
+            const string dir = "Assets/Resources/Kenney3D";
+            if (!Directory.Exists(dir)) return;
+            foreach (var file in Directory.GetFiles(dir, "*.fbx", SearchOption.AllDirectories))
+            {
+                string path = file.Replace('\\', '/');
+                var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+                if (mi == null) continue;
+                bool changed = false;
+                if (mi.importAnimation) { mi.importAnimation = false; changed = true; }
+                if (mi.importCameras) { mi.importCameras = false; changed = true; }
+                if (mi.importLights) { mi.importLights = false; changed = true; }
+                if (mi.importBlendShapes) { mi.importBlendShapes = false; changed = true; }
+                if (changed) mi.SaveAndReimport();
+            }
+        }
+
         [MenuItem("MARSZM80/Build WebGL")]
         public static void Build()
         {
             EnsureUiImport();
+            EnsureKenneyImport();
             EnsureMats();
             const string sceneDir = "Assets/Scenes";
             const string scenePath = "Assets/Scenes/Main.unity";

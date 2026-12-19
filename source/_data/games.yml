@@ -37,6 +37,7 @@
     - 6 位 Q 版车手
     - 漂移 + 氮气
     - 5 首原创配乐
+    - Kenney 3D 场景
     - 陀螺仪体感
   meta:
     - label: 类型
@@ -71,7 +72,7 @@
     - en: Q-STYLE WORLD
       title: Q 版主题世界
       icon: /images/kenney/icons/star.png
-      desc: 全程序化 3D 建模 + 卡通 Toon 着色：圆润宽体卡丁车配外露大车轮、大头车手与双尾焰；霓虹都市、糖果乐园、国风灯会、极光雪原各自拥有专属贴图路面、地标布景（高楼 / 拐杖糖 / 飞檐楼阁 / 雪人与企鹅）与天空穹顶。
+      desc: 参考 Kenney.nl 免费 3D 资源（Toy Car / City / Food / Holiday / Fantasy Town / Racing Kit）重新设计，并统一为自研 Toon 卡通着色：玩具赛车 + 外露大车轮 + 大头车手与双尾焰；霓虹都市、糖果乐园、国风灯会、极光雪原各有专属贴图路面、地标布景与天空穹顶，菜单选项全中文。
   tracks:
     - index: "01"
       name: 霓虹环城
@@ -162,8 +163,8 @@
         - { k: "漂移", v: 按住 + 倾斜入弯 }
   credits:
     - label: 策划 / 程序 / 美术 / 音频
-      value: MARSZM80 原创制作，全部角色 / 车辆 / 建筑 / 装饰的 3D 模型、贴图、界面与 5 首原创配乐 / 音效均为程序化建模、绘制与实时合成
+      value: MARSZM80 原创制作：Q 版车手、赛道、天空、界面与 5 首原创配乐 / 音效均为程序化建模、绘制与实时合成，场景与车辆 3D 资产在 Kenney CC0 套件基础上二次设计并统一 Toon 材质
     - label: 视觉参考与粒子贴图
-      value: 粒子贴图、图标、3D 卡丁车模型与界面字体来自 Kenney.nl 免费 CC0 资源（Particle Pack / Game Icons / Car Kit / UI Pack）
+      value: 粒子贴图、图标、界面字体与 3D 场景 / 车辆资产来自 Kenney.nl 免费 CC0 资源（Particle Pack / Game Icons / UI Pack / Toy Car Kit / City Kit / Food Kit / Holiday Kit / Fantasy Town Kit / Racing Kit）
     - label: 站点框架
       value: Hexo 8 静态生成，首页与游戏页均由数据驱动，可快速接入后续作品

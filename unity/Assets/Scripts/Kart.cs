@@ -40,6 +40,9 @@ namespace Marszm80.StarSugarRush
         private Transform[] wheels;
         private Transform[] frontPivots;
         private Transform[] flames;
+        private KenneyLib.VehicleRig rig;
+        private float exhaustY = 0.95f, exhaustZ = -1.33f;
+        private float driverBaseY = 0f;
         private float wheelSpin;
         private float viewScale = 1f;
         private ParticleSystem smokePs, sparkPs, emberPs;
@@ -65,42 +68,63 @@ namespace Marszm80.StarSugarRush
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
 
-            // 车身 + 车手（单网格）
-            var body = new GameObject("Body");
-            body.transform.SetParent(visual, false);
-            body.AddComponent<MeshFilter>().sharedMesh = KartFactory.BuildBody(color);
-            var mr = body.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = TrackBuilder.ToonVertexMat();
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-
-            // 四个大车轮：前轮带转向枢轴
-            var wheelMesh = KartFactory.BuildWheel(color);
-            var wheelMat = TrackBuilder.ToonVertexMat();
-            float[] wx = { -0.86f, 0.86f, -0.92f, 0.92f };
-            float[] wy = { 0.416f, 0.416f, 0.5f, 0.5f };
-            float[] wz = { 0.92f, 0.92f, -0.85f, -0.85f };
-            float[] ws = { 1.08f, 1.08f, 1.3f, 1.3f };
-            wheels = new Transform[4];
-            frontPivots = new Transform[2];
-            for (int i = 0; i < 4; i++)
+            // 1) Kenney Toy Car Kit 玩具车（CC0）+ 车轮独立枢轴
+            var vd = KartFactory.VehicleAt(id);
+            Color tint = Color.Lerp(Color.white, vd.tintCol, vd.tint);
+            rig = KenneyLib.SpawnVehicle(vd.model, vd.tex, visual, tint, vd.length);
+            if (rig != null && rig.root != null)
             {
-                var pivot = new GameObject("WheelPivot_" + i).transform;
-                pivot.SetParent(visual, false);
-                pivot.localPosition = new Vector3(wx[i], wy[i], wz[i]);
-                var spin = new GameObject("Wheel_" + i).transform;
-                spin.SetParent(pivot, false);
-                spin.gameObject.AddComponent<MeshFilter>().sharedMesh = wheelMesh;
-                var wr = spin.gameObject.AddComponent<MeshRenderer>();
-                wr.sharedMaterial = wheelMat;
-                wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                wr.receiveShadows = false;
-                spin.localScale = Vector3.one * ws[i];
-                spin.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                wheels[i] = spin;
-                if (i < 2) frontPivots[i] = pivot;
+                // 2) 程序化 Q 版大头车手坐在驾驶位
+                var drv = new GameObject("Driver");
+                drv.transform.SetParent(visual, false);
+                drv.AddComponent<MeshFilter>().sharedMesh = KartFactory.BuildDriver(color);
+                var dmr = drv.AddComponent<MeshRenderer>();
+                dmr.sharedMaterial = TrackBuilder.ToonVertexMat();
+                dmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                dmr.receiveShadows = false;
+                driverBaseY = rig.height * 0.9f - 1.14f;
+                drv.transform.localPosition = new Vector3(0f, driverBaseY, 0.24f);
+                drv.transform.localScale = Vector3.one * 0.95f;
+                exhaustY = rig.height * 0.58f + 0.1f;
+                exhaustZ = -rig.length * 0.5f + 0.06f;
             }
-
+            else
+            {
+                // 回退：程序化车体 + 车轮（Kenney 资源缺失时）
+                rig = null;
+                var body = new GameObject("Body");
+                body.transform.SetParent(visual, false);
+                body.AddComponent<MeshFilter>().sharedMesh = KartFactory.BuildBody(color);
+                var mr = body.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = TrackBuilder.ToonVertexMat();
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                var wheelMesh = KartFactory.BuildWheel(color);
+                var wheelMat = TrackBuilder.ToonVertexMat();
+                float[] wx = { -0.86f, 0.86f, -0.92f, 0.92f };
+                float[] wy = { 0.416f, 0.416f, 0.5f, 0.5f };
+                float[] wz = { 0.92f, 0.92f, -0.85f, -0.85f };
+                float[] ws = { 1.08f, 1.08f, 1.3f, 1.3f };
+                wheels = new Transform[4];
+                frontPivots = new Transform[2];
+                for (int i = 0; i < 4; i++)
+                {
+                    var pivot = new GameObject("WheelPivot_" + i).transform;
+                    pivot.SetParent(visual, false);
+                    pivot.localPosition = new Vector3(wx[i], wy[i], wz[i]);
+                    var spin = new GameObject("Wheel_" + i).transform;
+                    spin.SetParent(pivot, false);
+                    spin.gameObject.AddComponent<MeshFilter>().sharedMesh = wheelMesh;
+                    var wr = spin.gameObject.AddComponent<MeshRenderer>();
+                    wr.sharedMaterial = wheelMat;
+                    wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    wr.receiveShadows = false;
+                    spin.localScale = Vector3.one * ws[i];
+                    spin.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    wheels[i] = spin;
+                    if (i < 2) frontPivots[i] = pivot;
+                }
+            }
             BuildExhaust();
         }
 
@@ -120,7 +144,7 @@ namespace Marszm80.StarSugarRush
                 r.sharedMaterial = TrackBuilder.GlowMaterial(new Color(1f, 0.62f, 0.2f));
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
-                go.transform.localPosition = new Vector3(fx, 0.95f, -1.33f);
+                go.transform.localPosition = new Vector3(fx * (rig != null ? 0.95f : 1f), exhaustY, exhaustZ);
                 go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
                 go.transform.localScale = new Vector3(0.5f, 1.3f, 0.5f);
                 go.SetActive(false);
@@ -186,6 +210,11 @@ namespace Marszm80.StarSugarRush
                 visual.localScale = Vector3.one;
             }
             if (frontPivots != null) foreach (var p in frontPivots) if (p != null) p.localRotation = Quaternion.identity;
+            if (rig != null)
+            {
+                if (rig.steer != null) foreach (var t in rig.steer) if (t != null) t.localRotation = Quaternion.identity;
+                if (rig.spin != null) foreach (var t in rig.spin) if (t != null) t.localRotation = Quaternion.identity;
+            }
             if (flames != null) foreach (var f in flames) if (f != null) f.gameObject.SetActive(false);
             SyncTransform();
         }
@@ -304,20 +333,31 @@ namespace Marszm80.StarSugarRush
 
             // 车轮滚动 + 前轮转向
             wheelSpin += speed * dt / 0.385f * Mathf.Rad2Deg;
-            if (wheels != null)
+            if (rig != null && rig.spin != null && rig.spin.Length > 0)
             {
-                for (int i = 0; i < wheels.Length; i++)
-                {
-                    if (wheels[i] == null) continue;
-                    wheels[i].localRotation = Quaternion.Euler(0f, 0f, 90f) * Quaternion.Euler(0f, wheelSpin * (i >= 2 ? 0.78f : 1f), 0f);
-                }
+                for (int i = 0; i < rig.spin.Length; i++)
+                    if (rig.spin[i] != null) rig.spin[i].localRotation = Quaternion.Euler(wheelSpin, 0f, 0f);
+                if (rig.steer != null)
+                    for (int i = 0; i < rig.steer.Length; i++)
+                        if (rig.steer[i] != null) rig.steer[i].localRotation = Quaternion.Euler(0f, steer * 26f, 0f);
             }
-            if (frontPivots != null)
+            else
             {
-                for (int i = 0; i < frontPivots.Length; i++)
+                if (wheels != null)
                 {
-                    if (frontPivots[i] == null) continue;
-                    frontPivots[i].localRotation = Quaternion.Euler(0f, steer * 24f, 0f);
+                    for (int i = 0; i < wheels.Length; i++)
+                    {
+                        if (wheels[i] == null) continue;
+                        wheels[i].localRotation = Quaternion.Euler(0f, 0f, 90f) * Quaternion.Euler(0f, wheelSpin * (i >= 2 ? 0.78f : 1f), 0f);
+                    }
+                }
+                if (frontPivots != null)
+                {
+                    for (int i = 0; i < frontPivots.Length; i++)
+                    {
+                        if (frontPivots[i] == null) continue;
+                        frontPivots[i].localRotation = Quaternion.Euler(0f, steer * 24f, 0f);
+                    }
                 }
             }
 

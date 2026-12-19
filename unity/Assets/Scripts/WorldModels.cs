@@ -214,38 +214,48 @@ namespace Marszm80.StarSugarRush
             var heart = MeshKit.Extrude("heart", MeshKit.HeartPts(28, 1f), 0.3f, 0.08f);
             var signTex = Resources.Load<Texture2D>("UI/track_neon");
 
-            // 1) 圆润的贴图高楼 + 霓虹腰线 + 圆顶 + 天线
+            // 1) Kenney City Kit (Commercial) 圆角高楼（CC0）：近排 + 远景天际线，屋顶霓虹球 / 星形招牌 + 赛道灯牌
+            string[] bModels = { "building-a", "building-e", "building-h", "building-k", "building-n", "building-b", "building-d", "building-f", "building-g",
+                "building-skyscraper-a", "building-skyscraper-c", "building-skyscraper-e", "building-skyscraper-b", "building-skyscraper-d", "building-c", "building-i", "building-j", "building-l", "building-m" };
+            string[] bTex = { "colormap.png", "variation-a.png", "variation-b.png" };
+            Color bTint = new Color(0.8f, 0.76f, 0.97f, 1f);
             int idx = 0;
-            for (int i = 2; i < tb.Count; i += 11)
+            for (int i = 2; i < tb.Count; i += 12)
             {
                 float side = (idx % 2 == 0) ? 1f : -1f;
-                int count = (idx % 3 == 0) ? 2 : 1;
-                for (int b = 0; b < count; b++)
+                for (int b = 0; b < 2; b++)
                 {
                     float sd = b == 0 ? side : -side;
-                    float rad = 2.3f + tb.R(i, 3 + b) * 1.5f;
-                    float h = 9f + tb.R(i, 5 + b) * 9f;
-                    float lat = halfW + 11.5f + tb.R(i, 7 + b) * 5f + rad;
+                    string mdl = bModels[(idx * 3 + b * 7) % bModels.Length];
+                    bool sky = mdl.Contains("skyscraper");
+                    float size = sky ? 17f + tb.R(i, 3 + b) * 12f : 10f + tb.R(i, 5 + b) * 6f;
+                    float lat = halfW + 6.0f + size * 0.27f + tb.R(i, 7 + b) * 3.2f;
                     Vector3 bp = tb.At(i, sd * lat);
-                    Quaternion rot = Quaternion.LookRotation(tb.tangents[i], Vector3.up) * Quaternion.Euler(0f, tb.R(i, 9 + b) * 40f, 0f);
-                    int pk = (idx + b) % palette.Length;
-                    Color tint = Color.Lerp(Color.white, palette[pk], 0.28f);
-                    var tex = (idx + b) % 3 == 0 ? texA : ((idx + b) % 3 == 1 ? texB : texC);
-                    Tower(parent, bp, rot, rad, h, tint, tex, "neonFac" + ((idx + b) % 3), 4.8f);
+                    Quaternion rot = Quaternion.LookRotation(-tb.rights[i] * sd, Vector3.up) * Quaternion.Euler(0f, (tb.R(i, 9 + b) - 0.5f) * 26f, 0f);
+                    var bgo = KenneyLib.Spawn("City", mdl, parent, bp, rot, size, out float bh, bTex[(idx + b) % 3], bTint, 0.32f, 0.24f);
+                    if (bgo == null) continue;
+                    Color neon = palette[(idx + b) % palette.Length];
                     var f = Frame(bp, rot);
-                    Color neon = palette[pk];
-                    P(glow, f, MeshKit.Torus(rad * 0.74f, 0.15f, 22, 8), 0f, h + 0.16f, 0f, 1f, 1f, 1f, neon);
-                    P(toon, f, MeshKit.Egg(), 0f, h + 0.5f, 0f, rad * 1.02f, rad * 0.76f, rad * 1.02f, Color.Lerp(neon, Color.white, 0.45f));
-                    P(toon, f, MeshKit.Capsule(0.11f, 1.1f, 10), 0f, h + rad * 0.38f + 0.85f, 0f, 1f, 1f, 1f, cream);
-                    P(glow, f, MeshKit.Sphere(10, 8), 0f, h + rad * 0.38f + 1.5f, 0f, 0.5f, 0.5f, 0.5f, yellow);
-                    int bands = 2 + ((idx + b) % 2);
-                    for (int k = 0; k < bands; k++)
+                    P(glow, f, MeshKit.Torus(0.8f, 0.13f, 20, 8), 0f, bh + 0.46f, 0f, 1f, 1f, 1f, neon);
+                    P(glow, f, MeshKit.Sphere(10, 8), 0f, bh + 0.96f, 0f, 0.68f, 0.68f, 0.68f, C(1f, 0.95f, 0.75f));
+                    if ((idx + b) % 3 == 0)
                     {
-                        float by = 2.8f + k * (h - 5.2f) / bands;
-                        P(glow, f, MeshKit.Torus(rad + 0.04f, 0.1f, 24, 6), 0f, by, 0f, 1f, 1f, 1f, k % 2 == 0 ? neon : C(1f, 0.95f, 0.75f));
+                        P(toon, f, MeshKit.Capsule(0.07f, 0.8f, 8), 0f, bh + 1.3f, 0f, 1f, 1f, 1f, cream);
+                        P(glow, f, star, 0f, bh + 2.25f, 0f, 1.4f, 1.4f, 1.4f, neon, 0f, idx * 23f, 0f);
                     }
                 }
-                if (idx % 4 == 2 && signTex != null)
+                // 远景天际线（每隔一组补一栋更远的楼）
+                if (idx % 2 == 0)
+                {
+                    float sd = (idx % 4 == 0) ? side : -side;
+                    string mdl2 = bModels[(idx * 5 + 3) % bModels.Length];
+                    float size2 = 20f + tb.R(i, 13) * 14f;
+                    float lat2 = halfW + 24f + size2 * 0.3f + tb.R(i, 15) * 10f;
+                    Vector3 bp2 = tb.At(i, sd * lat2);
+                    Quaternion rot2 = Quaternion.LookRotation(-tb.rights[i] * sd, Vector3.up) * Quaternion.Euler(0f, (tb.R(i, 17) - 0.5f) * 40f, 0f);
+                    KenneyLib.Spawn("City", mdl2, parent, bp2, rot2, size2, bTex[(idx + 1) % 3], new Color(0.72f, 0.68f, 0.92f, 1f), 0.3f, 0.26f);
+                }
+                if (idx % 3 == 1 && signTex != null)
                 {
                     Vector3 bp = tb.At(i, side * (halfW + 8.8f));
                     Vector3 normal = (-tb.rights[i] * side - tb.tangents[i] * 0.3f).normalized;
@@ -457,6 +467,30 @@ namespace Marszm80.StarSugarRush
                 P(toon, Frame(bp, Quaternion.LookRotation(tb.tangents[i], Vector3.up), 1f), MeshKit.Blob(), 0f, sc * 0.12f, 0f, sc * 1.5f, sc * 0.82f, sc * 1.25f, sweets[gk % sweets.Length]);
                 gk++;
             }
+            // 8) Kenney Food Kit / Holiday Kit 甜点与拐杖糖（CC0）
+            string[] foods = { "cupcake", "donut-sprinkles", "ice-cream-cne", "lollypop", "donut-chocolate", "cake-birthday", "sundae", "muffin", "popsicle", "donut", "pudding", "cupcake" };
+            int fk = 0;
+            for (int i = 10; i < tb.Count; i += 10)
+            {
+                float side = (fk % 2 == 0) ? 1f : -1f;
+                string mdl = foods[fk % foods.Length];
+                float size = mdl == "cake-birthday" ? 3.0f : (mdl == "sundae" ? 2.6f : (mdl == "popsicle" ? 2.3f : (mdl == "lollypop" ? 2.0f : 1.9f + tb.R(i, 86) * 0.6f)));
+                Vector3 bp = tb.At(i, side * (halfW + 8.8f + tb.R(i, 87) * 2.4f));
+                Quaternion rot = Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up) * Quaternion.Euler(0f, (tb.R(i, 88) - 0.5f) * 70f, 0f);
+                KenneyLib.Spawn("Food", mdl, parent, bp, rot, size, "colormap.png", null, 0.45f, 0.25f);
+                if (fk % 4 == 0)
+                {
+                    Vector3 bp2 = tb.At(i, side * (halfW + 6.4f + tb.R(i, 89) * 1.2f)) + tb.tangents[i] * 1.6f;
+                    KenneyLib.Spawn("Holiday", fk % 8 == 0 ? "candy-cane-red" : "candy-cane-green", parent, bp2,
+                        Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up) * Quaternion.Euler(0f, 18f, 0f), 2.3f, "colormap.png", null, 0.4f, 0.22f);
+                }
+                if (fk % 3 == 1)
+                {
+                    Vector3 bp3 = tb.At(i, side * (halfW + 5.8f + tb.R(i, 90) * 0.8f)) + tb.tangents[i] * 2.6f;
+                    KenneyLib.Spawn("Food", fk % 2 == 0 ? "donut-sprinkles" : "muffin", parent, bp3, Quaternion.identity, 1.4f, "colormap.png", null, 0.45f, 0.25f);
+                }
+                fk++;
+            }
             Clouds(tb, toon, 26, halfW + 34f, halfW + 64f, 25f, 39f, def.cloudColor);
 
             SpawnRoot(parent, "CandyToon", toon, TrackBuilder.ToonVertexMat());
@@ -636,6 +670,41 @@ namespace Marszm80.StarSugarRush
                 dk++;
             }
 
+            // 7) Kenney Fantasy Town / Holiday / Food 元素（CC0）：摊位、推车、宫灯、花树、喷泉与中式小吃
+            string[] townModels = { "stall-red", "stall-green", "cart-high", "lantern", "tree-high-round", "stall-red", "stall-green", "tree-high" };
+            int nk = 0;
+            for (int i = 6; i < tb.Count; i += 11)
+            {
+                float side = (nk % 2 == 0) ? 1f : -1f;
+                string mdl = townModels[nk % townModels.Length];
+                float size = mdl.StartsWith("tree") ? 5.4f : (mdl == "lantern" ? 3.8f : (mdl == "cart-high" ? 2.6f : 3.0f));
+                Vector3 bp = tb.At(i, side * (halfW + 8.8f + tb.R(i, 92) * 2.4f));
+                Quaternion rot = Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up) * Quaternion.Euler(0f, (tb.R(i, 93) - 0.5f) * 30f, 0f);
+                KenneyLib.Spawn("Town", mdl, parent, bp, rot, size, "colormap.png", new Color(1f, 0.95f, 0.9f), 0.36f, 0.24f);
+                if (mdl.StartsWith("stall"))
+                {
+                    Vector3 fp = bp - tb.rights[i] * side * 1.9f + tb.tangents[i] * (nk % 2 == 0 ? 1.2f : -1.2f);
+                    string fm = nk % 3 == 0 ? "chinese" : (nk % 3 == 1 ? "steamer" : "dim-sum");
+                    KenneyLib.Spawn("Food", fm, parent, fp, Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up), fm == "dim-sum" ? 1.0f : 1.6f, "colormap.png", null, 0.4f, 0.24f);
+                    KenneyLib.Spawn("Town", "stall-stool", parent, fp + tb.tangents[i] * 1.2f, Quaternion.identity, 0.95f, "colormap.png", null, 0.35f, 0.22f);
+                }
+                nk++;
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float s2 = (0.12f + i * 0.3f) * tb.Length;
+                if (Mathf.Abs(tb.WrapDelta(s2, 0f)) < 22f) continue;
+                Vector3 bp = tb.PointAt(s2) + tb.RightAt(s2) * ((i % 2 == 0 ? 1f : -1f) * (halfW + 6.8f));
+                KenneyLib.Spawn("Holiday", "lantern", parent, bp, Quaternion.LookRotation(tb.TangentAt(s2), Vector3.up), 4.0f, "colormap.png", null, 0.42f, 0.24f);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                float s2 = (0.14f + i * 0.46f) * tb.Length;
+                if (Mathf.Abs(tb.WrapDelta(s2, 0f)) < 18f) continue;
+                float side = i == 0 ? 1f : -1f;
+                Vector3 bp = tb.PointAt(s2) + tb.RightAt(s2) * (side * (halfW + 9.6f));
+                KenneyLib.Spawn("Town", "fountain-round", parent, bp, Quaternion.LookRotation(tb.TangentAt(s2), Vector3.up), 4.8f, "colormap.png", null, 0.4f, 0.24f);
+            }
             SpawnRoot(parent, "LanternToon", toon, TrackBuilder.ToonVertexMat());
             SpawnRoot(parent, "LanternGlow", glow, TrackBuilder.GlowVertexMat());
         }
@@ -706,30 +775,47 @@ namespace Marszm80.StarSugarRush
                 }
                 k++;
             }
-            // 2) 雪人
+            // 2) Kenney Holiday Kit 雪人 / 驯鹿 / 雪橇 / 雪松 / 礼物 / 胡桃夹子（CC0）
             int nk = 0;
-            for (int i = 8; i < tb.Count; i += 23)
+            for (int i = 8; i < tb.Count; i += 21)
             {
                 float side = (nk % 2 == 0) ? 1f : -1f;
-                var f = Frame(tb.At(i, side * (halfW + 5.8f + tb.R(i, 55) * 1.4f)), Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up), 0.95f + tb.R(i, 56) * 0.25f);
-                P(toon, f, egg, 0f, 0.72f, 0f, 1.72f, 1.6f, 1.72f, snow);
-                P(toon, f, egg, 0f, 1.86f, 0f, 1.32f, 1.26f, 1.32f, snow);
-                P(toon, f, egg, 0f, 2.76f, 0f, 1.02f, 0.96f, 1.02f, snow);
-                P(toon, f, sph, -0.17f, 2.87f, 0.46f, 0.11f, 0.14f, 0.08f, coal);
-                P(toon, f, sph, 0.17f, 2.87f, 0.46f, 0.11f, 0.14f, 0.08f, coal);
-                P(toon, f, MeshKit.Cone(10), 0f, 2.72f, 0.46f, 0.2f, 0.44f, 0.2f, orange, 90f, 0f, 0f);
-                for (int m = 0; m < 3; m++) P(toon, f, sph, -0.13f + m * 0.13f, 2.55f + Mathf.Abs(m - 1) * 0.025f, 0.47f, 0.07f, 0.07f, 0.06f, coal);
-                P(toon, f, MeshKit.Torus(0.48f, 0.13f, 20, 8), 0f, 2.3f, 0f, 1f, 1f, 1f, scarfR);
-                P(toon, f, soft, 0.38f, 1.88f, 0.36f, 0.24f, 0.86f, 0.16f, scarfR, 12f, 0f, 14f);
-                P(toon, f, sph, 0f, 1.55f, 0.6f, 0.13f, 0.13f, 0.08f, coal);
-                P(toon, f, sph, 0f, 1.05f, 0.82f, 0.14f, 0.14f, 0.09f, coal);
-                PT(toon, f, brown, 0.055f, 7, V(-0.56f, 1.9f, 0f), V(-1.15f, 2.26f, 0.1f), V(-1.52f, 2.62f, 0.15f));
-                PT(toon, f, brown, 0.055f, 7, V(0.56f, 1.9f, 0f), V(1.15f, 2.3f, 0.1f), V(1.46f, 2.72f, 0.2f));
-                P(toon, f, MeshKit.Torus(0.4f, 0.07f, 18, 8), 0f, 3.24f, 0f, 1f, 1f, 1f, navy);
-                P(toon, f, MeshKit.Lathe("snowhat", new[] { new Vector2(0.001f, 0f), new Vector2(0.34f, 0f), new Vector2(0.34f, 0.52f), new Vector2(0.001f, 0.56f) }, 14, 1), 0f, 3.27f, 0f, 1f, 1f, 1f, navy);
-                P(glow, f, MeshKit.Torus(0.36f, 0.04f, 16, 6), 0f, 3.4f, 0f, 1f, 1f, 1f, scarfR);
+                Vector3 bp = tb.At(i, side * (halfW + 7.0f + tb.R(i, 55) * 1.8f));
+                Quaternion rot = Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up) * Quaternion.Euler(0f, (tb.R(i, 56) - 0.5f) * 26f, 0f);
+                KenneyLib.Spawn("Holiday", "snowman-hat", parent, bp, rot, 3.5f + tb.R(i, 57) * 0.6f, "colormap.png", null, 0.42f, 0.25f);
+                if (nk % 2 == 0)
+                {
+                    Vector3 bp2 = bp + tb.tangents[i] * 2.6f - tb.rights[i] * side * 0.7f;
+                    KenneyLib.Spawn("Holiday", nk % 4 == 0 ? "reindeer" : "sled", parent, bp2, rot * Quaternion.Euler(0f, 30f, 0f), nk % 4 == 0 ? 2.9f : 2.0f, "colormap.png", null, 0.4f, 0.24f);
+                }
+                if (nk % 3 == 0)
+                {
+                    Vector3 bp3 = bp - tb.tangents[i] * 2.4f + tb.rights[i] * side * 0.9f;
+                    KenneyLib.Spawn("Holiday", nk % 2 == 0 ? "present-a-cube" : "present-b-round", parent, bp3, rot, 1.5f, "colormap.png", null, 0.42f, 0.25f);
+                }
                 nk++;
             }
+            string[] snowTrees = { "tree-snow-a", "tree-snow-b", "tree-snow-c", "tree-decorated-snow" };
+            int sk2 = 0;
+            for (int i = 6; i < tb.Count; i += 13)
+            {
+                float side = (sk2 % 2 == 0) ? 1f : -1f;
+                string mdl = snowTrees[sk2 % snowTrees.Length];
+                Vector3 bp = tb.At(i, side * (halfW + 8.6f + tb.R(i, 60) * 3.6f));
+                KenneyLib.Spawn("Holiday", mdl, parent, bp, Quaternion.LookRotation(tb.tangents[i], Vector3.up) * Quaternion.Euler(0f, sk2 * 37f, 0f), 5.4f + tb.R(i, 61) * 1.8f, "colormap.png", null, 0.38f, 0.24f);
+                sk2++;
+            }
+            int wk = 0;
+            for (int i = 15; i < tb.Count; i += 37)
+            {
+                float side = (wk % 2 == 0) ? 1f : -1f;
+                Vector3 bp = tb.At(i, side * (halfW + 5.8f + tb.R(i, 62) * 0.8f));
+                Quaternion wr = Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up);
+                KenneyLib.Spawn("Holiday", "nutcracker", parent, bp, wr, 2.4f, "colormap.png", null, 0.42f, 0.24f);
+                KenneyLib.Spawn("Holiday", wk % 2 == 0 ? "gingerbread-man" : "snow-pile", parent, bp + tb.tangents[i] * 1.6f, wr, wk % 2 == 0 ? 1.15f : 2.6f, "colormap.png", null, 0.4f, 0.24f);
+                wk++;
+            }
+            // 3) 企鹅家族（保留程序化圆润造型）
             // 3) 企鹅家族（2~3 只一组）
             float[] pgFr = { 0.16f, 0.4f, 0.62f, 0.86f };
             for (int gi = 0; gi < pgFr.Length; gi++)
@@ -790,6 +876,52 @@ namespace Marszm80.StarSugarRush
 
             SpawnRoot(parent, "AuroraToon", toon, TrackBuilder.ToonVertexMat());
             SpawnRoot(parent, "AuroraGlow", glow, TrackBuilder.GlowVertexMat());
+        }
+
+        // ==================== 赛道通用装饰：Kenney Racing Kit / ToyCar Kit（CC0） ====================
+        public static void BuildRacingDressing(TrackBuilder tb, Transform parent)
+        {
+            float halfW = GameData.RoadHalfWidth;
+            // 看台（发车直道两侧，面向赛道）
+            float[] gS = { 0.008f, 0.028f, 0.05f };
+            for (int gi = 0; gi < 3; gi++)
+            {
+                float s = gS[gi] * tb.Length;
+                float side = gi % 2 == 0 ? 1f : -1f;
+                Vector3 bp = tb.PointAt(s) + tb.RightAt(s) * (side * (halfW + 10.6f));
+                Quaternion rot = Quaternion.LookRotation(-tb.RightAt(s) * side, Vector3.up);
+                KenneyLib.Spawn("Racing", gi == 1 ? "grandStandCovered" : (gi == 2 ? "grandStandRound" : "grandStand"), parent, bp, rot,
+                    gi == 2 ? 9.5f : 10.5f, "colormap.png", null, 0.36f, 0.22f, -90f);
+            }
+            // 起跑区旗杆
+            for (int k = 0; k < 8; k++)
+            {
+                int i = 2 + k * 2;
+                if (i >= tb.Count) break;
+                float side = k % 2 == 0 ? 1f : -1f;
+                string mdl = k < 2 ? "flagCheckers" : (k % 4 == 0 ? "flagRed" : (k % 4 == 2 ? "flagGreen" : "flagCheckers"));
+                KenneyLib.Spawn("Racing", mdl, parent, tb.At(i, side * (halfW + 4.4f)), Quaternion.LookRotation(tb.tangents[i], Vector3.up) * Quaternion.Euler(0f, 20f, 0f), 4.4f);
+            }
+            // 旗帜塔 / 帐篷
+            int k2 = 0;
+            for (int i = 5; i < tb.Count; i += 15)
+            {
+                float side = (k2 % 2 == 0) ? 1f : -1f;
+                string mdl = (k2 % 5 == 0) ? "bannerTowerRed" : ((k2 % 5 == 1) ? "bannerTowerGreen" : ((k2 % 5 == 2) ? "tentLong" : ((k2 % 5 == 3) ? "bannerTowerRed" : "tent")));
+                float size = mdl.StartsWith("bannerTower") ? 4.6f : (mdl == "tentLong" ? 4.2f : 3.2f);
+                Vector3 bp = tb.At(i, side * (halfW + 6.8f + tb.R(i, 95) * 1.6f));
+                KenneyLib.Spawn("Racing", mdl, parent, bp, Quaternion.LookRotation(-tb.rights[i] * side, Vector3.up) * Quaternion.Euler(0f, (tb.R(i, 96) - 0.5f) * 24f, 0f), size, "colormap.png", null, 0.36f, 0.22f);
+                k2++;
+            }
+            // 雪糕筒（ToyCar item-cone）摆在内侧路肩边
+            int ck = 0;
+            for (int i = 3; i < tb.Count; i += 9)
+            {
+                float side = (ck % 2 == 0) ? 1f : -1f;
+                Vector3 bp = tb.At(i, side * (halfW + 1.15f + (ck % 3) * 0.35f));
+                KenneyLib.Spawn("ToyCar", "item-cone", parent, bp, Quaternion.LookRotation(tb.tangents[i], Vector3.up), 1.15f, "colormap.png", null, 0.45f, 0.26f);
+                ck++;
+            }
         }
     }
 }

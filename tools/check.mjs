@@ -143,6 +143,23 @@ ok(/SuperEllipsoid\(/.test(mkCs) && /Lathe\(/.test(mkCs) && /Torus\(/.test(mkCs)
 ok(exists('unity/Assets/Shaders/M80Toon.shader') && /MARSZM80\/Toon/.test(read('unity/Assets/Shaders/M80Toon.shader')) && /VFACE/.test(read('unity/Assets/Shaders/M80Toon.shader')), '卡通 Toon 着色器（双段明暗 + 高光 + 边缘光 + 雾 + 双面）');
 ok(exists('unity/Assets/Shaders/M80UnlitVertex.shader') && exists('unity/Assets/Resources/Mats/Toon.mat') && exists('unity/Assets/Resources/Mats/UnlitV.mat'), 'Toon / 发光顶点色材质资源与着色器就位');
 ok(/MeshBuilder/.test(tbCs) && /AddTube/.test(tbCs) && /ToonTexture\(/.test(tbCs), '路面 / 护栏 / 立柱 / 金币 / 布景全部走 Toon 材质与 MeshBuilder 合批');
+const k3dLib = read('unity/Assets/Scripts/KenneyLib.cs');
+ok(/SpawnVehicle\(/.test(k3dLib) && /colormap/.test(k3dLib) && /SteerPivot/.test(k3dLib), 'KenneyLib：3D 资源加载 / 材质替换 / 车轮独立枢轴');
+const k3dKits = { ToyCar: 8, Food: 10, Holiday: 10, City: 10, Town: 6, Racing: 10 };
+for (const [kit, minN] of Object.entries(k3dKits)) {
+  const dir = path.join(root, 'unity/Assets/Resources/Kenney3D', kit);
+  const fbx = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.fbx')).length : 0;
+  const lic = fs.existsSync(dir) ? fs.readdirSync(dir).some((f) => f.startsWith('LICENSE-Kenney')) : false;
+  ok(fbx >= minN && lic, `Kenney3D/${kit}：${fbx} 个 FBX 模型 + CC0 许可文件`);
+}
+ok(/KenneyLib\.Spawn\("City"/.test(wmCs) && /KenneyLib\.Spawn\("Food"/.test(wmCs) && /KenneyLib\.Spawn\("Town"/.test(wmCs) && /KenneyLib\.Spawn\("Holiday"/.test(wmCs) && /KenneyLib\.Spawn\("Racing"/.test(wmCs), '四套主题布景与赛道装饰均接入 Kenney 3D 资源');
+ok(/BuildRacingDressing\(/.test(wmCs) && /BuildRacingDressing\(this, parent\)/.test(tbCs), '赛道通用装饰：看台 / 旗帜 / 帐篷 / 雪糕筒');
+ok(/KartFactory\.VehicleAt/.test(kartCs) && /KenneyLib\.SpawnVehicle/.test(kartCs) && /KartFactory\.BuildDriver/.test(kartCs) && /VehicleDef/.test(kfCs), '卡丁车改用 Kenney Toy Car Kit 车型 + 程序化 Q 版车手 + 车轮枢轴');
+ok(/EnsureKenneyImport\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')), '构建脚本配置 Kenney FBX 导入参数');
+const gmCs2 = read('unity/Assets/Scripts/GameManager.cs');
+ok(/class ResultRow/.test(gmCs2) && /resultRows/.test(gmCs2) && /CycleMode\(int dir = 1\)/.test(gmCs2) && /CycleCharacter\(int dir = 1\)/.test(gmCs2), '结算结构化数据与可反向切换的菜单项');
+ok(/MenuRow\(bx/.test(hudCs) && /val_track_/.test(hudCs) && /val_mode_/.test(hudCs) && /val_driver_/.test(hudCs) && /val_level_/.test(hudCs) && /hint_keys/.test(hudCs), '菜单赛道 / 模式 / 车手 / 难度均以中文 PNG 显示并可左右切换');
+for (const key of ['val_track_0', 'val_mode_2', 'val_driver_5', 'val_level_1', 'hint_keys', 'hint_touch', 'arrow_l', 'arrow_r', 'name_0', 'name_5', 'you', 'hit', 'lap_2', 'lap_3', 'final_rank']) ok(exists('unity/Assets/Resources/UI/Labels/' + key + '.png'), '中文标签贴图：' + key + '.png');
 const audioCs = read('unity/Assets/Scripts/AudioHooks.cs');
 ok(/MakeSong\(/.test(audioCs) && /PlaySong\(/.test(audioCs) && /MakeEngineLoop\(/.test(audioCs) && /"finish"/.test(audioCs) && /PlayOneShot/.test(audioCs), 'Unity 全程序化音频：5 首 BGM / 引擎漂移循环 / 音效');
 ok(/"menu"/.test(audioCs) && /"neon"/.test(audioCs) && /"candy"/.test(audioCs) && /"lantern"/.test(audioCs) && /"aurora"/.test(audioCs), '5 首 BGM 曲目配置齐全（菜单 + 四条赛道）');

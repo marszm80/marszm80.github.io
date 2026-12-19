@@ -226,28 +226,17 @@ namespace Marszm80.StarSugarRush
             Sprite("UI/logo", px + 26f, py + 10f, 400f, 150f, Color.white);
             LabelSprite("menu_sub", px + 32f, py + 160f, 470f, 26f);
             Sprite("UI/track_" + def.id, px + 20f, py + 190f, 320f, 86f, Color.white);
-            // 车手色标
-            Text(px + pw - 168f, py + 206f, 150f, 22f, "DRIVER", 11, Dim, TextAnchor.MiddleRight, true);
-            string driver = GameData.KartNames[gm.selectedChar % GameData.KartNames.Length];
-            Text(px + pw - 168f, py + 224f, 150f, 28f, driver, 21, GameData.KartColors[gm.selectedChar % GameData.KartColors.Length], TextAnchor.MiddleRight, false, false);
-            Box(px + pw - 116f, py + 256f, 98f, 5f, GameData.KartColors[gm.selectedChar % GameData.KartColors.Length]);
+            // 当前车手（中文名 PNG + 车手主色条）
+            int drvIdx = gm.selectedChar % GameData.KartNames.Length;
+            LabelSprite("driver", px + pw - 150f, py + 204f, 56f, 20f, 2);
+            LabelSprite("name_" + drvIdx, px + pw - 166f, py + 228f, 110f, 32f, 2);
+            Box(px + pw - 116f, py + 262f, 98f, 5f, GameData.KartColors[drvIdx % GameData.KartColors.Length]);
 
             float bx = px + 28f, bw = pw - 56f, bh = 48f, gap = 10f, y = py + 292f;
-            string[] modeNames = { "QUICK RACE - 3 LAPS - 6 KARTS", "TIME ATTACK - 3 LAPS - SOLO", "GRAND PRIX - 2 LAPS - RUSH" };
-            string[] charNotes = { "ROCKET START", "CORNER QUEEN", "STAR DRIFT", "LUCKY SWEET", "NIGHT CRUISE", "SODA POP" };
-            string trackVal = (gm.trackIndex + 1) + "/4  " + def.name + "  (TAB)";
-            string modeVal = modeNames[gm.mode % modeNames.Length];
-            string driverVal = driver + " - " + charNotes[gm.selectedChar % charNotes.Length];
-            string levelVal = GameData.Difficulty.Names[gm.difficulty % GameData.Difficulty.Names.Length];
-
-            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleTrack();
-            DrawMenuRow(bx, y, bw, bh, "track", trackVal); y += bh + gap;
-            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleMode();
-            DrawMenuRow(bx, y, bw, bh, "mode", modeVal); y += bh + gap;
-            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleCharacter();
-            DrawMenuRow(bx, y, bw, bh, "driver", driverVal); y += bh + gap;
-            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleDifficulty();
-            DrawMenuRow(bx, y, bw, bh, "level", levelVal); y += bh + 14f;
+            MenuRow(bx, y, bw, bh, "track", "val_track_" + gm.trackIndex, () => gm.CycleTrack(-1), () => gm.CycleTrack(1)); y += bh + gap;
+            MenuRow(bx, y, bw, bh, "mode", "val_mode_" + gm.mode, () => gm.CycleMode(-1), () => gm.CycleMode(1)); y += bh + gap;
+            MenuRow(bx, y, bw, bh, "driver", "val_driver_" + drvIdx, () => gm.CycleCharacter(-1), () => gm.CycleCharacter(1)); y += bh + gap;
+            MenuRow(bx, y, bw, bh, "level", "val_level_" + gm.difficulty, () => gm.CycleDifficulty(-1), () => gm.CycleDifficulty(1)); y += bh + 14f;
 
             // 开始按钮：先画一层深色描边阴影，再画按钮本体与中文标题
             RoundBox(bx, y + 6f, bw, 74f, new Color(0.1f, 0.05f, 0.24f, 0.75f));
@@ -258,20 +247,66 @@ namespace Marszm80.StarSugarRush
             if (start) gm.StartRace();
             y += 74f + 12f;
 
-            Text(bx + 2f, y, bw, 20f, "W / UP  THROTTLE  |  A D  STEER  |  SHIFT  DRIFT  |  SPACE  N2O  |  R  RESET", 12, Dim, TextAnchor.MiddleLeft, true);
-            y += 21f;
             bool touch = input != null && input.smallScreen;
-            string hint = gm.gyroOn ? "GYRO ACTIVE: TILT TO STEER - ARROWS HIDDEN" : (touch ? "AUTO THROTTLE ON - DRIFT / N2O BUTTONS AT RIGHT" : "SMALL SCREENS WITH A GYROSCOPE SWITCH TO TILT STEERING");
-            Text(bx + 2f, y, bw, 20f, hint, 11, gm.gyroOn ? Cyan : new Color(0.72f, 0.72f, 0.9f, 0.85f), TextAnchor.MiddleLeft, true);
+            if (touch)
+            {
+                LabelSprite("hint_touch", bx + 2f, y, bw - 4f, 19f, 0, 0.95f);
+                y += 20f;
+            }
+            else
+            {
+                LabelSprite("hint_keys", bx + 2f, y, bw - 4f, 19f, 0, 0.95f);
+                y += 20f;
+            }
+            LabelSprite(gm.gyroOn ? "hint_gyro_on" : "hint_gyro_off", bx + 2f, y, bw - 4f, 19f, 0, gm.gyroOn ? 1f : 0.8f);
 
-            Text(vw - 420f, vh - 26f, 400f, 22f, "KENNEY.NL CC0 ART KIT  |  UNITY 6 WEBGL", 11, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, true);
+            Text(vw - 460f, vh - 26f, 444f, 22f, "KENNEY.NL CC0 3D + UI KIT  |  UNITY 6 WEBGL", 11, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, true);
         }
 
-        private void DrawMenuRow(float x, float y, float w, float h, string labelKey, string value)
+        /// <summary>圆形箭头小按钮（左 / 右切换项）。</summary>
+        private void ArrowIcon(float cx, float cy, float size, bool left, Color tint)
         {
-            LabelSprite(labelKey, x + 18f, y + 9f, 92f, 30f);
-            Text(x + 122f, y + 1f, w - 160f, h - 6f, value, 17, new Color(0.1f, 0.06f, 0.24f), TextAnchor.MiddleLeft, true, true, false);
-            Text(x + w - 40f, y + 1f, 28f, h - 6f, ">", 24, new Color(0.25f, 0.16f, 0.42f), TextAnchor.MiddleCenter, false, true, false);
+            var tex = Tex("UI/btn_round");
+            var old = GUI.color;
+            GUI.color = tint;
+            if (tex != null) GUI.DrawTexture(new Rect((cx - size * 0.5f) * u, (cy - size * 0.5f) * u, size * u, size * u), tex, ScaleMode.StretchToFill, true);
+            else GUI.DrawTexture(new Rect((cx - size * 0.5f) * u, (cy - size * 0.5f) * u, size * u, size * u), Texture2D.whiteTexture);
+            GUI.color = old;
+            LabelSprite(left ? "arrow_l" : "arrow_r", cx, cy - size * 0.3f, size * 0.5f, size * 0.6f, 1);
+        }
+
+        /// <summary>中文菜单行：分类标签 + ◀ 中文当前值 ▶（点击箭头左右切换，点击整行向后切换）。</summary>
+        private void MenuRow(float x, float y, float w, float h, string labelKey, string valueKey, System.Action onPrev, System.Action onNext)
+        {
+            Rect r = new Rect(x * u, y * u, w * u, h * u);
+            Rect zoneL = new Rect((x + 94f) * u, r.y, 46f * u, r.height);
+            Rect zoneR = new Rect((x + w - 52f) * u, r.y, 52f * u, r.height);
+            Event e = Event.current;
+            bool hover = r.Contains(e.mousePosition);
+            if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
+            {
+                if (zoneL.Contains(e.mousePosition)) onPrev();
+                else onNext();
+                e.Use();
+            }
+            Color bg = hover ? new Color(0.83f, 0.87f, 1f, 0.98f) : new Color(0.72f, 0.78f, 1f, 0.92f);
+            RoundBox(x, y, w, h, bg);
+            LabelSprite(labelKey, x + 16f, y + 9f, 74f, 30f);
+            Color ac = zoneL.Contains(e.mousePosition) ? new Color(0.46f, 0.38f, 1f, 1f) : new Color(0.36f, 0.34f, 0.78f, 0.95f);
+            Color ac2 = zoneR.Contains(e.mousePosition) ? new Color(0.46f, 0.38f, 1f, 1f) : new Color(0.36f, 0.34f, 0.78f, 0.95f);
+            ArrowIcon(x + 117f, y + h * 0.5f, 34f, true, ac);
+            ArrowIcon(x + w - 27f, y + h * 0.5f, 34f, false, ac2);
+            // 当前值（中文 PNG），按比例缩放到可用宽度内
+            LabelSprite(valueKey, x + 144f, y + (h - 26f) * 0.5f, w - 144f - 58f, 26f, 0);
+            // 右下角提示可切换的小圆点指示
+            string suffix = valueKey.Substring(valueKey.LastIndexOf('_') + 1);
+            int.TryParse(suffix, out int curIdx);
+            int total = valueKey.StartsWith("val_track") ? 4 : (valueKey.StartsWith("val_driver") ? 6 : 3);
+            for (int d = 0; d < total; d++)
+            {
+                float dx = x + w - 58f - (total - 1 - d) * 9f;
+                Box(dx, y + h - 9f, 5f, 5f, d == curIdx ? new Color(0.28f, 0.2f, 0.62f, 0.9f) : new Color(0.28f, 0.2f, 0.62f, 0.28f));
+            }
         }
 
         // ==================== 比赛 HUD ====================
@@ -443,21 +478,27 @@ namespace Marszm80.StarSugarRush
             string titleKey = gm.mode == 1 ? "goodrun" : (gm.playerRank == 1 ? "champion" : (gm.playerRank <= 3 ? "podium" : "goodrun"));
             LabelSprite(titleKey, x + 30f, y + 46f, 380f, 92f);
 
-            float sy = y + 142f;
-            LabelSprite("best_lap", x + 36f, sy, 78f, 22f);
-            Text(x + 122f, sy - 4f, 140f, 30f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", 18, Cyan, TextAnchor.MiddleLeft, false, false);
-            LabelSprite("coin", x + w - 170f, sy, 54f, 22f);
-            Text(x + w - 106f, sy - 4f, 80f, 30f, "x " + gm.player.coinCount, 18, Yellow, TextAnchor.MiddleLeft, false, false);
+            float sy = y + 140f;
+            LabelSprite("final_rank", x + 36f, sy + 2f, 92f, 22f);
+            Text(x + 138f, sy - 2f, 90f, 30f, gm.playerRank + " / " + (gm.mode == 1 ? 1 : gm.karts.Count), 18, Yellow, TextAnchor.MiddleLeft, false, false);
+            LabelSprite("best_lap", x + 250f, sy + 2f, 70f, 22f);
+            Text(x + 328f, sy - 2f, 130f, 30f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", 17, Cyan, TextAnchor.MiddleLeft, false, false);
+            LabelSprite("coin", x + w - 160f, sy + 2f, 48f, 22f);
+            Text(x + w - 104f, sy - 2f, 80f, 30f, "x " + gm.player.coinCount, 18, Yellow, TextAnchor.MiddleLeft, false, false);
 
-            float ry = y + 180f;
-            if (gm.results != null)
+            float ry = y + 182f;
+            if (gm.resultRows != null)
             {
-                for (int i = 0; i < gm.results.Length; i++)
+                for (int i = 0; i < gm.resultRows.Length; i++)
                 {
-                    bool me = gm.results[i].Contains("(YOU)");
+                    var row = gm.resultRows[i];
+                    bool me = row.player;
                     if (me) RoundBox(x + 28f, ry - 2f, w - 56f, 36f, new Color(1f, 0.45f, 0.68f, 0.55f));
                     else Box(x + 28f, ry - 2f, w - 56f, 36f, new Color(1f, 1f, 1f, 0.05f));
-                    Text(x + 44f, ry - 1f, w - 90f, 34f, gm.results[i], 15, me ? Color.white : Ink, TextAnchor.MiddleLeft, true, false, true);
+                    Text(x + 46f, ry - 1f, 30f, 34f, (i + 1).ToString(), 16, me ? Yellow : Ink, TextAnchor.MiddleCenter, false, false);
+                    LabelSprite("name_" + row.driver, x + 92f, ry + 5f, 72f, 26f, 0, 1f);
+                    if (me) LabelSprite("you", x + 170f, ry + 6f, 44f, 22f, 0, 1f);
+                    Text(x + w - 210f, ry - 1f, 170f, 34f, GameManager.FormatTime(row.time), 15, me ? Color.white : Ink, TextAnchor.MiddleRight, true, false, false);
                     ry += 40f;
                 }
             }

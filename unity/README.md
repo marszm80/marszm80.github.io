@@ -15,38 +15,44 @@ source/play/star-sugar-rush/unity-build/
 
 ## 已实现内容
 
-### 程序化建模与卡通渲染
-- `MeshKit.cs`：Q 版建模工具箱
-  - 基础体：`SuperEllipsoid`（e=1 球、e≈0.36 圆角方垫、e≈0.86 软蛋 / 云朵）、`Lathe` / `LatheEven`（旋转体，Catmull-Rom 母线 + 等弧长 UV）、`Torus`、`Capsule`、`Cone`（软圆锥）、`Flame`（水滴火苗）、`Gem`（切面冰晶，硬边平面法线）、`Extrude`（带倒角的多边形挤出，支持星形 / 心形 / 三角旗）
-  - 轮廓与路径：`StarPts`、`HeartPts`、`FanPts`、`CirclePts`、`SmoothClosed`、`Curve`（三维 Catmull-Rom）、`Arc`
-  - `MeshBuilder`：把任意数量的部件按矩阵 + 顶点色合并为单个网格（含法线矩阵逆变换、镜像翻面、解析法线管道 `AddTube` 平行输运扫掠、贴图 UV 平铺），每种模型 1 次 DrawCall
-- `Assets/Shaders/M80Toon.shader`（材质 `Assets/Resources/Mats/Toon.mat`）：卡通双段明暗（硬/软边界可调）+ 阈值高光斑 + 菲涅尔边缘光 + 顶点色 / 贴图开关 + 线性雾 + `Cull Off` + `VFACE` 双面法线；环境光由 `Shader.SetGlobalColor("_M80Ambient", …)` 按赛道注入
-- `Assets/Shaders/M80UnlitVertex.shader`（材质 `Assets/Resources/Mats/UnlitV.mat`）：顶点色无光照材质，用于灯球、霓虹招牌、星星金币、冰晶等发光部件
+### 建模 / 着色底座
+- `MeshKit.cs`：程序化建模工具箱 —— 超椭球（球 / 圆角方垫 / 软蛋 / 云朵）、旋转体 `Lathe` / `LatheEven`（Catmull-Rom 母线 + 等弧长 UV）、`Torus`、`Capsule`、软 `Cone`、`Flame`、切面 `Gem`、带倒角多边形挤出 `Extrude`（星形 / 心形 / 三角旗）；`MeshBuilder` 按矩阵 + 顶点色把大量部件合并为单网格（含解析法线管道 `AddTube`）。
+- `Assets/Shaders/M80Toon.shader`（`Mats/Toon.mat`）：卡通双段明暗 + 阈值高光斑 + 菲涅尔边缘光 + 贴图 / 顶点色开关 + 雾 + `Cull Off` + `VFACE`；环境光由 `Shader.SetGlobalColor("_M80Ambient", …)` 按赛道注入。`M80UnlitVertex.shader`（`Mats/UnlitV.mat`）用于发光件。
+- `KenneyLib.cs`：Kenney CC0 3D 资源加载器 —— `Resources.Load` 模型、按最长边归一化、落地对齐、材质统一替换为 Toon（调色板贴图套件用 `ToonTexture`；多材质套件按材质名从颜色表取色再用 `ToonMaterial`）、车辆自动建立 `SteerPivot → SpinPivot` 车轮枢轴。
+- `Assets/Resources/Kenney3D/`：6 套 Kenney 3D 资源（保留 `LICENSE-Kenney-*.txt`）
+  - `ToyCar/`：vehicle-racer / speedster / racer-low / drag-racer / vintage-racer / monster-truck / suv / truck、item-cone、item-box、gate-finish、tree-pine + colormap / variation-a / variation-b
+  - `City/`：building-a…n（14 栋）+ building-skyscraper-a…e（5 栋）+ 3 套调色板贴图
+  - `Food/`：cupcake、donut、donut-chocolate、donut-sprinkles、ice-cream-cne、ice-cream-cup、scoop-chocolate / mint、lollypop、candy-bar、cake-birthday、sundae、muffin、pudding、chinese、dim-sum、cup-tea、steamer、popsicle、whipped-cream
+  - `Holiday/`：snowman、snowman-hat、candy-cane-red / green、lantern、lantern-hanging、lights-colored、tree-snow-a / b / c、tree-decorated-snow、tree、snow-pile、sled、reindeer、gingerbread-man、present-a-cube、present-b-round、nutcracker
+  - `Town/`：stall-red / green、stall、stall-stool、cart-high、fountain-round、lantern、tree-high、tree-high-round、tree、tree-crooked
+  - `Racing/`：grandStand、grandStandCovered、grandStandRound、flagCheckers / Red / Green、bannerTowerRed / Green、tent、tentLong、barrierRed / White / Wall、lightPostLarge / Modern、pylon、overheadLights、treeLarge / Small（多材质按名取色）
 
-### 角色与车辆（`KartFactory.cs` + `Kart.cs`）
-- **Q 版卡丁车**：低矮宽体圆润车壳（超椭球拼装）+ 前鼻锥 + 引擎盖拉花与星星徽章 + 圆管前后保险杠 + 侧箱 + 轮拱 + 尾翼（翼片 / 端板 / 双撑杆）+ 镀铬双排气管 + 车尾星徽与尾灯 + 带高光的大灯
-- **外露大车轮**：独立网格（圆润轮胎 + 奶油色轮辋 + 车手色轮毂 + 5 颗螺栓），前轮 0.42m / 后轮 0.5m，随速度滚动、前轮随转向偏转 ±24°
-- **大头 Q 版车手**：大脑袋 + 头盔（只盖头顶与后脑，脸部完整露出）+ 帽檐 + 鸡冠饰条 + 额头护目镜 + 深色大眼（双高光）+ 眉毛 + 腮红 + 微笑 + 耳机 + 天线圆球 + 小围巾与飘带 + 赛车服身体 + 手臂与手套
-- **动画与特效**：行驶弹跳、转弯 / 漂移侧倾、双尾焰（小喷橙色 / 氮气青蓝，水滴造型）、漂移白烟 + 分级火花 + 尾焰余烬（Kenney Particle Pack）；被超车 AI 卡丁车贴近镜头时自动缩小
-- 街机物理不变：完美起步、漂移集气（黄 / 粉两档）、涡轮小喷、3 秒氮气、出界减速、复位、加速带与金币充能
+### 角色与车辆（`Kart.cs` + `KartFactory.cs`）
+- 车体：Kenney Toy Car Kit 玩具赛车，按车手主色对应车型与调色板：
+  小焰 → 橙色 drag-racer · 薄荷 → 青绿 racer · 星野 → 紫色 vintage-racer · 团子 → 奶黄 truck（variation-a）· 黑酷 → 蓝紫 speedster（variation-a）· 蜜桃 → 粉红 SUV（variation-b 叠加粉色染色）
+- 车轮：独立枢轴，随速度滚动、前轮随转向偏转 ±26°
+- 车手：`KartFactory.BuildDriver` 程序化 Q 版大头车手（头盔 / 帽檐 / 护目镜 / 大眼双高光 / 腮红 / 微笑 / 耳机 / 天线 / 围巾 / 赛车服），放在驾驶位
+- 侧倾、弹跳、双尾焰（水滴造型；小喷橙 / 氮气青蓝）、漂移粒子；近镜头被超车辆自动缩小；Kenney 资源缺失时回退到程序化车体 `KartFactory.BuildBody`
 
 ### Q 版世界模型（`WorldModels.cs` + `TrackBuilder.cs`）
-- **起跑门楼**：圆润立柱（旋转体）+ 奶油 / 强调色圆环 + 金色圆球 + 气球束（三只气球 + 细绳）+ 拱形圆管横梁 + 悬挂彩灯 + 圆角横幅 + 三角彩旗 + 中文 Logo 面片
+- **起跑门楼**：程序化圆润立柱 + 圆环 + 气球束 + 拱形圆管横梁 + 彩灯 + 圆角横幅 + 三角彩旗 + 中文 Logo 面片
 - **星糖金币**：带倒角的五角星挤出体 + 内层亮星，旋转浮动
-- **霓虹环城**：贴图圆顶高楼（旋转体 + 霓虹窗贴图，不同高度 / 半径 / 配色）+ 霓虹腰线 + 圆顶 + 天线圆球；天鹅颈弧形街灯 + 灯罩 + 发光大灯球；星星 / 爱心霓虹招牌与底座；圆球糖果树；气球束；软云
-- **蜜糖森林**：红白条纹拐杖糖（分段变色圆管）；带蝴蝶结的大圆盘棒棒糖；纸杯蛋糕小屋（旋转体纸杯 + 三层奶油 + 火焰奶尖 + 樱桃梗 + 圆角门 / 拱门 + 发光圆窗 + 糖针）；甜甜圈堆（圆环 + 糖霜 + 糖针）；蘑菇（旋转体菌盖 + 白点）；超大豆淇淋甜筒（蛋筒 + 双球 + 樱桃）；半埋软糖丘；软云
-- **云上灯会**：宫灯灯杆（弯臂 + 大灯笼 + 金箍 + 流苏）；横跨赛道的灯笼拱（圆管拱 + 金脊 + 垂挂灯笼串 + 立柱）；三层飞檐楼阁（旋转体屋檐 + 发光窗 + 金色檐角 + 塔刹 + 挂灯）；弯干花树（多团花簇）；**玉兔灯**（垂耳、腮红、围巾、小灯笼）；大鼓；天空绘制暖色圆月与月晕
-- **极光冰原**：三层奶油状雪松（部分挂星星）；雪人（礼帽、围巾、胡萝卜鼻、树枝手、纽扣）；**企鹅家族**（白肚皮、橙嘴、腮红、鳍、围巾）；冰屋（旋转体穹顶 + 拱门）；切面冰晶簇与冰星雕塑；雪堆；软云；天空绘制极光光幕与星点
-- **赛道本体**：闭环生成（总转角修正到 360° + smoothstep 闭合首尾）；Toon 贴图路面（车道虚线 / 边线 / 噪点）与主题地面；彩色路肩；**圆管护栏（上下双管）+ 圆球立柱**（顶点色合批）；5 条加速带；黑白格起跑线；小地图折线数据；天空穹顶
+- **霓虹环城**：Kenney City 高楼（近排 2 栋 + 远景天际线，屋顶霓虹球 / 星形招牌，赛道灯牌）+ 程序化天鹅颈街灯、星星 / 爱心霓虹招牌、圆球糖果树、气球束、软云
+- **蜜糖森林**：Kenney Food 甜点与 Holiday 拐杖糖（近路肩）+ 程序化大拐杖糖、大圆盘棒棒糖、纸杯蛋糕小屋、甜甜圈堆、蘑菇、超大豆淇淋甜筒、半埋软糖丘、软云
+- **云上灯会**：Kenney Town 集市摊位 / 推车 / 花树 / 喷泉 / 宫灯 + Holiday 宫灯 + Food 中式点心 + 程序化宫灯灯杆、灯笼拱、三层飞檐楼阁、花树、**玉兔灯**、大鼓；天空暖色圆月
+- **极光冰原**：Kenney Holiday 雪人 / 驯鹿 / 雪橇 / 覆雪松树 / 装饰圣诞树 / 礼物 / 胡桃夹子 / 姜饼人 + 程序化奶油雪松、**企鹅家族**、冰屋、切面冰晶簇、冰星雕塑、雪堆、软云；天空极光光幕与星点
+- **赛道通用装饰**（`WorldModels.BuildRacingDressing`）：Kenney Racing 看台 ×3（发车直道两侧）、起跑区旗杆、旗塔 / 帐篷、ToyCar 雪糕筒沿路肩
+- **赛道本体**：闭环生成（总转角修正到 360° + smoothstep 闭合首尾）；Toon 贴图路面 / 主题地面；彩色路肩；圆管护栏 + 圆球立柱（顶点色合批）；5 条加速带；黑白格起跑线；小地图折线数据；天空穹顶
 
-### 玩法 / 相机 / 音频 / 界面
-- `GameManager.cs`：菜单 / 倒计时 / 比赛 / 结算状态机；AI 对手（内线走位、避让、难度系数、轻度追赶）；碰撞、圈数名次；**追尾相机**（当前切线 + 前方 15m 切线混合、入弯前提前转向、漂移侧倾、氮气后拉 + FOV、切图直接就位）；加速带与金币拾取；每帧注入 `_M80Ambient` 并调度音频
-- `AudioHooks.cs`：全程序化音频 —— 自研迷你合成器（正弦 / 三角 / 软方波 / 软锯齿 / Pluck / FM 钟声 + 鼓组），5 首 BGM（`menu` / `neon` / `candy` / `lantern` / `aurora`），引擎 / 漂移胎噪 / 风噪循环，17 个音效，首次点击自动解锁 AudioContext
-- `HudUI.cs`：Q 版中文界面（Logo 与 35 张中文标签 PNG + Kenney Future / Narrow 字体、圆角九宫格面板与按钮、名次 / 圈数 / 计时、实时小地图、弧形码表、N2O 条、中文横幅、结算面板、圆形触控键；**体感激活时隐藏左右键**，无陀螺仪小屏回退圆形左右键）
-- `InputManager.cs` + `Assets/Plugins/WebGL/M80Gyro.jslib`：键盘 / 体感 / 触控统一输入；横屏 `beta`、竖屏 `gamma`、中位值校准 + 3.2° 死区 + 19° 满舵、iOS `requestPermission()`
-- `Assets/WebGLTemplates/Portal/index.html`：自定义全屏 WebGL 加载模板
-- `Assets/Editor/BuildWebGL.cs`：`MARSZM80 → Build WebGL` 一键构建；自动创建 `Mats/Toon.mat`、`Mats/UnlitV.mat` 等材质资源，补全 `UI/` 贴图导入设置，清空输出目录后导出 Gzip + Decompression Fallback 构建
-- `Assets/Resources/`：`UI/`（Logo、四张赛道名、九宫格与圆形按钮贴图、`Labels/` 35 张中文标签）、`Fonts/`（Kenney UI Pack 字体与许可证）、`Mats/`（Toon / UnlitV / UnlitTex / UnlitColor / Sprite / Lit）、`Kenney/`（Particle Pack 贴图；CarKit 模型保留备用）
+### 玩法 / 相机 / 音频 / 中文界面
+- `GameManager.cs`：状态机、AI、碰撞、名次、追尾相机（切线混合预判 / 切图直接就位 / 漂移侧倾 / 氮气 FOV）、加速带与金币、`_M80Ambient` 注入、音频调度、结构化结算 `ResultRow[]`、可反向切换的 `Cycle*(int dir = 1)`
+- `AudioHooks.cs`：全程序化音频（5 首 BGM + 引擎 / 漂移 / 风噪循环 + 17 个音效）
+- `HudUI.cs`：Q 版中文界面
+  - 菜单四行（赛道 / 模式 / 车手 / 难度）均以中文 PNG 显示当前值（霓虹环城 / 极速竞速 · 3 圈 6 人 / 小焰 · 火箭起步 / 标准 · 势均力敌 …），左侧 ◀ 右侧 ▶ 圆形箭头按钮 + 圆点指示：点击箭头左右切换，点击整行向后切换；顶部车手色标也改为中文名 PNG；底部两行中文提示按设备切换（键盘 / 触屏 / 体感）
+  - HUD 名次 / 圈数 / 计时 / 小地图 / 弧形码表 / N2O / 中文横幅（完美起步！第 2 圈 最后一圈！撞车！冲线！）/ 结算（最终名次 + 中文车手名 +（你）+ 成绩）
+  - 圆形触控键；体感激活时隐藏左右键，无陀螺仪小屏显示圆形左 / 右键
+  - 标签贴图位于 `Assets/Resources/UI/Labels/`（约 70 张：按钮 / 横幅 / 选项值 val_* / 车手名 name_* / 提示 hint_* / 箭头 arrow_* 等）
+- `InputManager.cs` + `M80Gyro.jslib`：键盘 / 体感 / 触控统一输入；`Assets/WebGLTemplates/Portal/index.html` 自定义加载模板；`Assets/Editor/BuildWebGL.cs` 一键构建（自动补全 `Mats/`、`UI/` 导入设置与 Kenney FBX 导入参数）
 
 ## 重新构建
 
@@ -62,18 +68,18 @@ npm run build && npm run check
 git add -A && git commit -m "feat: rebuild Unity WebGL" && git push
 ```
 
-也可以在 Unity Hub 打开 `unity/` 项目，点击 Play 试玩，再通过菜单 **MARSZM80 → Build WebGL** 构建。键位：`W/↑` 油门、`S/↓` 刹车、`A D / ← →` 转向、`Shift` 漂移、`Space` 氮气、`R` 复位、`Tab` 切赛道、`Enter` 开始、`Esc` 返回菜单。
+键位：`W/↑` 油门、`S/↓` 刹车、`A D / ← →` 转向、`Shift` 漂移、`Space` 氮气、`R` 复位、`Tab` 切赛道、`Enter` 开始、`Esc` 返回菜单。
 
 ## 已验证（无头 Chrome + SwiftShader，1440×900 与 844×390 触屏模拟）
 
-- 构建成功（总计约 9.3 MB），着色器无编译错误，运行期控制台 0 报错。
-- 四张赛道菜单 / 倒计时 / 比赛截图核对：Toon 明暗与高光正常；霓虹高楼与天鹅颈街灯、糖果拐杖糖 / 纸杯蛋糕 / 蘑菇 / 甜甜圈 / 冰淇淋甜筒、灯会花树 / 宫灯 / 玉兔 / 楼阁 / 圆月、极光雪松 / 雪人 / 企鹅 / 冰屋 / 冰晶均正确渲染。
-- Q 版卡丁车：四轮外露且深色轮胎 + 奶油轮辋 + 车手色轮毂清晰可辨，车手头盔 / 耳机 / 天线 / 护目镜 / 大眼高光 / 腮红 / 围巾正常；漂移侧倾、车轮滚动、前轮转向与尾焰生效。
-- 844×390 触屏 + 合成 `deviceorientation`：体感激活、左右键隐藏、圆形触控键正常；音频探针确认点击后 `AudioContext.state === 'running'` 且持续播放音源。
+- 构建成功（约 10 MB），着色器无编译错误，运行期控制台 0 报错。
+- 菜单：四行中文选项值 + ◀ ▶ 切换（赛道 / 模式 / 车手 / 难度分别点击验证）；6 位车手逐一核对车型与主色（橙 / 青绿 / 紫 / 黄 / 蓝 / 粉）；提示文案按设备切换。
+- 比赛：四张赛道倒计时 / 起步 / 行驶截图核对 —— Kenney 城市天际线、甜点与拐杖糖、集市与宫灯、雪景与驯鹿、看台与旗帜、雪糕筒全部正常渲染；玩具赛车 + 大头车手清晰可辨，车轮滚动 / 前轮转向 / 漂移 / 尾焰正常。
+- 844×390 触屏 + 合成 `deviceorientation`：体感激活、左右键隐藏、圆形触控键正常；音频探针确认点击后 `AudioContext.state === 'running'`。
 
 ## 资源许可
 
+- `Assets/Resources/Kenney3D/`：Kenney **Toy Car Kit / City Kit (Commercial) / Food Kit / Holiday Kit / Fantasy Town Kit / Racing Kit**（全部 CC0），许可证原文见各目录 `LICENSE-Kenney-*.txt`。
 - `Assets/Resources/Kenney/Particles/`：Kenney **Particle Pack**（CC0）。
-- `Assets/Resources/Kenney/CarKit/`：Kenney **Car Kit**（CC0，模型保留备用，当前卡丁车为全程序化建模）。
+- `Assets/Resources/Kenney/CarKit/`：Kenney **Car Kit**（CC0，模型保留备用）。
 - `Assets/Resources/Fonts/`：Kenney **UI Pack** 字体（CC0）。
-- 许可证原文见 `Assets/Resources/Kenney/LICENSE-*.txt` 与 `Assets/Resources/Fonts/LICENSE-Kenney-Fonts.txt`。

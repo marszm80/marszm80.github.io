@@ -28,6 +28,8 @@ namespace Marszm80.StarSugarRush
         public string bannerKey = "";
         public float bannerTime;
         public string[] results;
+        public class ResultRow { public int rank; public int driver; public bool player; public float time; }
+        public ResultRow[] resultRows;
         public float bestLap;
         public bool gyroOn => input != null && input.smallScreen && input.gyroActive;
 
@@ -179,23 +181,23 @@ namespace Marszm80.StarSugarRush
             camFov = 60f;
         }
 
-        public void CycleMode()
+        public void CycleMode(int dir = 1)
         {
             AudioHooks.Sfx("ui");
-            mode = (mode + 1) % 3;
+            mode = (mode + dir + 3) % 3;
             SpawnKarts();
         }
 
-        public void CycleDifficulty()
+        public void CycleDifficulty(int dir = 1)
         {
             AudioHooks.Sfx("ui");
-            difficulty = (difficulty + 1) % 3;
+            difficulty = (difficulty + dir + 3) % 3;
         }
 
-        public void CycleCharacter()
+        public void CycleCharacter(int dir = 1)
         {
             AudioHooks.Sfx("ui");
-            selectedChar = (selectedChar + 1) % GameData.KartNames.Length;
+            selectedChar = (selectedChar + dir + GameData.KartNames.Length) % GameData.KartNames.Length;
             SpawnKarts();
         }
 
@@ -203,7 +205,7 @@ namespace Marszm80.StarSugarRush
         {
             AudioHooks.Sfx("ui");
             phase = Phase.Menu;
-            results = null;
+            results = null; resultRows = null;
             bannerText = ""; bannerKey = ""; bannerTime = 0f;
             PlaceOnGrid();
             camFov = 62f;
@@ -219,7 +221,7 @@ namespace Marszm80.StarSugarRush
             PlaceOnGrid();
             countdown = 3.25f;
             raceTime = 0f; lapStart = 0f; bestLap = 0f; hitCooldown = 0f;
-            lastBeep = 99; bannerText = ""; bannerKey = ""; bannerTime = 0f; results = null;
+            lastBeep = 99; bannerText = ""; bannerKey = ""; bannerTime = 0f; results = null; resultRows = null;
             prevDrifting = false; prevTier = 0f; prevBoost = 0f;
             phase = Phase.Countdown;
         }
@@ -373,7 +375,7 @@ namespace Marszm80.StarSugarRush
                     player.speed *= nitro ? 0.96f : 0.88f;
                     ai.speed *= 0.9f;
                     hitCooldown = 0.5f;
-                    bannerText = "HIT!"; bannerKey = ""; bannerTime = 0.7f;
+                    ShowBanner("HIT!", "hit", 0.7f);
                     AudioHooks.Sfx("hit");
                     break;
                 }
@@ -399,7 +401,7 @@ namespace Marszm80.StarSugarRush
                     float lapTime = raceTime - lapStart; lapStart = raceTime;
                     if (bestLap <= 0f || lapTime < bestLap) bestLap = lapTime;
                     bool final = k.lap >= TotalLaps;
-                    ShowBanner(final ? "FINAL LAP" : "LAP " + k.lap, final ? "final_lap" : "", 1.7f);
+                    ShowBanner(final ? "FINAL LAP" : "LAP " + k.lap, final ? "final_lap" : "lap_" + k.lap, 1.7f);
                     AudioHooks.Sfx(final ? "final" : "lap");
                 }
             }
@@ -417,12 +419,14 @@ namespace Marszm80.StarSugarRush
                 return b.s.CompareTo(a.s);
             });
             results = new string[order.Count];
+            resultRows = new ResultRow[order.Count];
             for (int i = 0; i < order.Count; i++)
             {
                 var k = order[i];
                 float t = k.finished ? k.finishTime : raceTime + Mathf.Max(0.4f, (TotalLaps * trackBuilder.Length - k.s) / (GameData.MaxSpeed * 0.85f));
                 if (k == player) playerRank = i + 1;
                 results[i] = (i + 1) + "   " + k.driverName + (k == player ? "  (YOU)" : "") + "    " + FormatTime(t);
+                resultRows[i] = new ResultRow { rank = i + 1, driver = k.id % GameData.KartNames.Length, player = k == player, time = t };
             }
             ShowBanner("FINISH", "finish", 2.2f);
             AudioHooks.Sfx("finish");

@@ -462,6 +462,7 @@ namespace Marszm80.StarSugarRush
             BuildPads(def, parent);
             BuildCoins(def, parent);
             WorldModels.BuildGantry(this, parent);
+            WorldModels.BuildRacingDressing(this, parent);
             BuildProps(def, parent);
             BuildSky(def, parent);
         }

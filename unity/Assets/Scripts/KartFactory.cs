@@ -21,6 +21,97 @@ namespace Marszm80.StarSugarRush
             mb.AddTube(MeshKit.Curve(pts, 4), new[] { radius }, seg, col, true);
         }
 
+        public struct VehicleDef { public string model; public string tex; public float length; public Color tintCol; public float tint; }
+
+        private static Color VC(float r, float g, float b) => new Color(r, g, b, 1f);
+
+        // 车手 → Kenney Toy Car Kit 车型 + 调色板变体（colormap / variation-a / variation-b），颜色与车手主色对应
+        private static readonly VehicleDef[] Vehicles =
+        {
+            new VehicleDef { model = "vehicle-drag-racer", tex = "colormap.png", length = 2.8f, tintCol = VC(1f, 0.55f, 0.35f), tint = 0.08f },     // 小焰：橙色火箭赛车
+            new VehicleDef { model = "vehicle-racer", tex = "colormap.png", length = 2.55f, tintCol = VC(0.2f, 0.85f, 0.68f), tint = 0.10f },       // 薄荷：青绿赛车
+            new VehicleDef { model = "vehicle-vintage-racer", tex = "colormap.png", length = 2.55f, tintCol = VC(0.55f, 0.42f, 1f), tint = 0.08f }, // 星野：紫色复古赛车
+            new VehicleDef { model = "vehicle-truck", tex = "variation-a.png", length = 2.55f, tintCol = VC(1f, 0.85f, 0.35f), tint = 0.10f },      // 团子：奶黄小货车
+            new VehicleDef { model = "vehicle-speedster", tex = "variation-a.png", length = 2.55f, tintCol = VC(0.3f, 0.36f, 0.62f), tint = 0.15f }, // 黑酷：蓝紫跑车
+            new VehicleDef { model = "vehicle-suv", tex = "variation-b.png", length = 2.55f, tintCol = VC(1f, 0.6f, 0.78f), tint = 0.78f },         // 蜜桃：粉红 SUV
+        };
+
+        public static VehicleDef VehicleAt(int id)
+        {
+            int n = Vehicles.Length;
+            return Vehicles[((id % n) + n) % n];
+        }
+
+        /// <summary>Q 版车手（不含车身 / 车轮）：放在 Kenney 玩具车驾驶位，或作为程序化卡丁车的驾驶者。</summary>
+        public static Mesh BuildDriver(Color team)
+        {
+            var mb = new MeshBuilder();
+            Color cream = C(1f, 0.965f, 0.9f);
+            Color light = Color.Lerp(team, Color.white, 0.55f);
+            Color deep = Color.Lerp(team, C(0.18f, 0.13f, 0.4f), 0.5f);
+            Color skin = C(1f, 0.86f, 0.74f);
+            Color yellow = C(1f, 0.86f, 0.36f);
+            Color pink = C(1f, 0.62f, 0.7f);
+            Color brown = C(0.44f, 0.29f, 0.22f);
+            Color eye = C(0.11f, 0.09f, 0.2f);
+            Mesh egg = MeshKit.Egg(), soft = MeshKit.SoftBox(), sph = MeshKit.Sphere();
+            Mesh star = MeshKit.Extrude("star", MeshKit.StarPts(5, 0.5f, 0.24f, 3), 0.26f, 0.07f);
+            Vector3 head = new Vector3(0f, 1.94f, -0.32f);
+            // 身体（赛车服）+ 胸徽
+            P(mb, egg, 0f, 1.22f, -0.42f, 0.66f, 0.68f, 0.58f, deep);
+            P(mb, star, 0f, 1.32f, -0.12f, 0.2f, 0.2f, 0.2f, yellow);
+            // 手臂 + 手套
+            T(mb, team, 0.1f, 8, V(-0.28f, 1.4f, -0.4f), V(-0.37f, 1.32f, -0.06f), V(-0.2f, 1.24f, 0.16f));
+            T(mb, team, 0.1f, 8, V(0.28f, 1.4f, -0.4f), V(0.37f, 1.32f, -0.06f), V(0.2f, 1.24f, 0.16f));
+            P(mb, sph, -0.19f, 1.22f, 0.24f, 0.21f, 0.21f, 0.21f, cream);
+            P(mb, sph, 0.19f, 1.22f, 0.24f, 0.21f, 0.21f, 0.21f, cream);
+            // 小围巾 + 飘带
+            P(mb, MeshKit.Torus(0.28f, 0.085f, 20, 8), 0f, 1.56f, -0.38f, 1f, 1f, 1f, yellow, 6f, 0f, 0f);
+            T(mb, yellow, 0.085f, 8, V(0.18f, 1.54f, -0.58f), V(0.42f, 1.62f, -0.86f), V(0.56f, 1.52f, -1.16f));
+            T(mb, yellow, 0.07f, 8, V(0.06f, 1.5f, -0.6f), V(0.22f, 1.42f, -0.88f), V(0.28f, 1.3f, -1.08f));
+            // 头 + 耳朵
+            P(mb, MeshKit.Egg(), head.x, head.y, head.z, 0.98f, 0.95f, 0.95f, skin);
+            P(mb, sph, -0.47f, head.y - 0.04f, head.z - 0.04f, 0.2f, 0.22f, 0.2f, skin);
+            P(mb, sph, 0.47f, head.y - 0.04f, head.z - 0.04f, 0.2f, 0.22f, 0.2f, skin);
+            // 头盔（只盖头顶与后脑）+ 帽檐 + 鸡冠饰条
+            P(mb, MeshKit.Egg(), head.x, head.y + 0.15f, head.z - 0.13f, 1.06f, 0.94f, 1.02f, team);
+            P(mb, soft, 0f, 2.33f, 0.08f, 0.74f, 0.09f, 0.34f, light, 18f, 0f, 0f);
+            T(mb, light, 0.095f, 10, V(0f, 2.42f, 0f), V(0f, 2.54f, -0.26f), V(0f, 2.5f, -0.56f), V(0f, 2.32f, -0.78f));
+            // 耳机 + 天线
+            P(mb, MeshKit.Egg(), -0.56f, head.y + 0.02f, head.z - 0.1f, 0.26f, 0.36f, 0.34f, cream);
+            P(mb, MeshKit.Egg(), 0.56f, head.y + 0.02f, head.z - 0.1f, 0.26f, 0.36f, 0.34f, cream);
+            P(mb, sph, -0.64f, head.y + 0.02f, head.z - 0.1f, 0.18f, 0.22f, 0.2f, team);
+            P(mb, sph, 0.64f, head.y + 0.02f, head.z - 0.1f, 0.18f, 0.22f, 0.2f, team);
+            T(mb, cream, 0.04f, 8, V(0.14f, 2.44f, -0.5f), V(0.3f, 2.66f, -0.6f), V(0.4f, 2.84f, -0.64f));
+            P(mb, sph, 0.42f, 2.9f, -0.65f, 0.2f, 0.2f, 0.2f, pink);
+            // 额头护目镜
+            P(mb, MeshKit.Torus(0.13f, 0.042f, 18, 8), -0.17f, 2.28f, head.z + 0.34f, 1f, 1f, 1f, light, 62f, -12f, 0f);
+            P(mb, MeshKit.Torus(0.13f, 0.042f, 18, 8), 0.17f, 2.28f, head.z + 0.34f, 1f, 1f, 1f, light, 62f, 12f, 0f);
+            P(mb, MeshKit.Egg(), -0.17f, 2.28f, head.z + 0.34f, 0.22f, 0.22f, 0.12f, C(0.55f, 0.9f, 1f), 62f, -12f, 0f);
+            P(mb, MeshKit.Egg(), 0.17f, 2.28f, head.z + 0.34f, 0.22f, 0.22f, 0.12f, C(0.55f, 0.9f, 1f), 62f, 12f, 0f);
+            // 大眼睛 + 眉毛 + 腮红
+            foreach (float sgn in new[] { -1f, 1f })
+            {
+                Vector3 dir = new Vector3(sgn * 0.34f, 0.05f, 0.94f).normalized;
+                Vector3 ep = head + dir * 0.47f;
+                Quaternion er = Quaternion.LookRotation(dir);
+                mb.AddRaw(egg, Matrix4x4.TRS(ep, er, new Vector3(0.25f, 0.31f, 0.12f)), eye);
+                mb.AddRaw(sph, Matrix4x4.TRS(ep + er * new Vector3(sgn * -0.045f, 0.09f, 0.07f), er, Vector3.one * 0.095f), Color.white);
+                mb.AddRaw(sph, Matrix4x4.TRS(ep + er * new Vector3(sgn * 0.06f, -0.07f, 0.075f), er, Vector3.one * 0.045f), Color.white);
+                mb.AddRaw(soft, Matrix4x4.TRS(ep + er * new Vector3(0f, 0.23f, 0.02f), er * Quaternion.Euler(0f, 0f, sgn * -14f), new Vector3(0.19f, 0.05f, 0.06f)), brown);
+                Vector3 bdir = new Vector3(sgn * 0.74f, -0.2f, 0.64f).normalized;
+                mb.AddRaw(egg, Matrix4x4.TRS(head + bdir * 0.445f, Quaternion.LookRotation(bdir), new Vector3(0.21f, 0.12f, 0.07f)), pink);
+            }
+            // 微笑
+            {
+                Vector3 mdir = new Vector3(0f, -0.22f, 0.975f).normalized;
+                Quaternion mr = Quaternion.LookRotation(mdir);
+                mb.AddRaw(egg, Matrix4x4.TRS(head + mdir * 0.46f, mr, new Vector3(0.18f, 0.12f, 0.07f)), C(0.72f, 0.24f, 0.3f));
+                mb.AddRaw(egg, Matrix4x4.TRS(head + mdir * 0.475f + mr * new Vector3(0f, -0.028f, 0f), mr, new Vector3(0.1f, 0.06f, 0.05f)), C(1f, 0.55f, 0.6f));
+            }
+            return mb.Build("KartDriver");
+        }
+
         /// <summary>车身 + 车手（不含车轮 / 尾焰）。局部坐标：+Z 前进，车轮着地面 y=0。</summary>
         public static Mesh BuildBody(Color team)
         {

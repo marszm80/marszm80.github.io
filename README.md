@@ -43,25 +43,31 @@
   Unity 版：`unity/Assets/Plugins/WebGL/M80Gyro.jslib` + `InputManager.cs` + `HudUI.cs`（`gm.gyroOn` 时跳过左右按钮绘制）。
 
 ### 4. Unity 实现（WebGL，已构建上线）
-已使用 **Unity 6000.7.1f1 + WebGL Build Support** 在批处理模式下成功编译并导出 WebGL（IL2CPP → WASM，Gzip 压缩，总计约 9 MB），产物位于 `source/play/star-sugar-rush/unity-build/`。  
+已使用 **Unity 6000.7.1f1 + WebGL Build Support** 在批处理模式下成功编译并导出 WebGL（IL2CPP → WASM，Gzip 压缩，总计约 9.3 MB），产物位于 `source/play/star-sugar-rush/unity-build/`。  
 **线上游戏页目前嵌入的就是 Unity WebGL 版**（`playUrl: /play/star-sugar-rush/unity-build/index.html`），原 Web 预览构建保留在 `/play/star-sugar-rush/` 作为回退。构建详情与复现命令见 [`unity/README.md`](unity/README.md)。
 
 Unity 工程包含：
-- **Q 版主题赛道**：四条**真正闭环**的赛道（总转角自动修正到 360° 并平滑闭合首尾），每条都有专属贴图路面（车道虚线 / 边线 / 磨损噪点）、主题地面、彩色路肩与发光护栏、起跑门楼（中文 Logo 招牌 + 灯泡）、黑白格起跑线、5 条加速带、星糖金币、小地图数据与程序化天空穹顶（极光、星空、地平线霞光）
-- **四套主题布景**：霓虹都市（带霓虹窗贴图的楼宇、街灯、灯牌、云朵）、糖果乐园（棒棒糖树、大棒棒糖、纸杯蛋糕小屋、蘑菇、云朵）、云上灯会（宫灯灯杆、花树、三层楼阁、横跨赛道的灯笼拱）、极光雪原（雪松、冰晶、雪人、冰屋、雪地纹路）
-- **Q 版卡丁车**：Kenney Car Kit `kart-*.fbx` 车体 + 程序化大头车手（头盔、护目镜、大眼睛、腮红、耳机、天线、围巾与赛车服），过弯 / 漂移侧倾、行驶弹跳、双尾焰（小喷橙色、氮气青蓝）与 Kenney Particle Pack 粒子；贴近镜头的被超车辆会自动缩小，不再挡镜头
+- **程序化 3D 建模工具箱**（`MeshKit.cs`）：超椭球（圆角方垫 / 软蛋 / 云朵）、旋转体（带 Catmull-Rom 平滑母线与等弧长 UV）、圆环、胶囊、软圆锥、水滴火苗、切面宝石 / 冰晶、带倒角多边形挤出（星形 / 心形 / 三角旗）与平行输运管道扫掠；`MeshBuilder` 把成百上千个部件按顶点色与矩阵合并为单个网格，一次 DrawCall 渲染整辆卡丁车 / 整片布景
+- **卡通 Toon 着色器**（`Assets/Shaders/M80Toon.shader`）：双段明暗 + 硬边高光斑 + 边缘光 + 环境色全局参数 + 雾 + 双面渲染（VFACE），支持顶点色与贴图两种模式；另有 `M80UnlitVertex.shader` 负责发光部件（灯球、霓虹招牌、星星金币、冰晶）
+- **Q 版主题赛道**：四条**真正闭环**的赛道（总转角自动修正到 360° 并平滑闭合首尾），每条都有专属 Toon 贴图路面（车道虚线 / 边线 / 磨损噪点）、主题地面、彩色路肩、**圆管护栏 + 圆球立柱**（顶点色合批）、起跑门楼（圆润立柱 / 拱形横梁 / 气球束 / 三角彩旗 / 中文 Logo 招牌）、黑白格起跑线、5 条加速带、**立体星形金币**、小地图数据与程序化天空穹顶（极光光幕、灯会圆月、星空、地平线霞光）
+- **四套主题建模布景**（`WorldModels.cs`，全部由圆润几何体拼装）：
+  - 霓虹环城：贴图圆顶高楼（旋转体 + 霓虹窗贴图）配霓虹腰线 / 圆顶 / 天线球，天鹅颈弧形街灯，星星 / 爱心霓虹招牌，圆球糖果树，气球束，云朵
+  - 蜜糖森林：红白条纹拐杖糖（分段变色管道），带蝴蝶结的大圆盘棒棒糖，纸杯蛋糕小屋（旋转体纸杯 + 三层奶油 + 樱桃 + 糖针），甜甜圈堆，蘑菇，超大豆淇淋甜筒，半埋软糖丘，云朵
+  - 云上灯会：宫灯灯杆，横跨赛道的灯笼拱与垂挂灯笼串，三层飞檐楼阁（旋转体屋檐 + 发光窗 + 金色塔刹），弯干花树，**玉兔灯**，大鼓；天空绘制圆月
+  - 极光冰原：三层奶油状雪松（部分挂星星），雪人（礼帽 / 围巾 / 胡萝卜鼻 / 树枝手），**企鹅家族**（白肚皮 / 橙嘴 / 围巾 / 鳍），冰屋，切面冰晶簇与冰星雕塑，雪堆，云朵
+- **Q 版卡丁车**（`KartFactory.cs`）：低矮宽体圆润车壳 + 前鼻锥 + 圆管保险杠 + 侧箱 + 轮拱 + 尾翼 + 镀铬双排气管 + 车尾星徽 + 大灯；**四个外露大车轮**（独立轮胎 / 轮辋 / 轮毂 / 螺栓，随速度滚动、前轮随转向偏转）；大头车手（头盔 + 帽檐 + 鸡冠饰条 + 额头护目镜 + 深色大眼与双高光 + 腮红 + 微笑 + 耳机 + 天线 + 围巾 + 赛车服）；过弯 / 漂移侧倾、行驶弹跳、双尾焰（小喷橙色、氮气青蓝）与 Kenney Particle Pack 粒子；贴近镜头的被超车辆会自动缩小，不再挡镜头
 - **卡丁车街机物理**：完美起步、漂移集气（黄 / 粉两档）、涡轮小喷、3 秒氮气、加速带、星糖金币、出界减速、复位；AI 对手（内线走位、避让、橡皮筋、三档难度）
 - **追尾相机**：根据「当前切线 + 前方 15m 切线」提前转向，入弯时卡丁车与前方赛道始终留在画面中央；加速时后拉 + FOV 拉伸，漂移有轻微侧倾；切换赛道 / 回到菜单时镜头直接就位，不再穿过布景
 - **全程序化音频**：5 首原创 BGM（菜单 + 4 条赛道专属曲目，含贝斯、琶音、主旋律、铺底与鼓组）、随速度变调的引擎循环、漂移胎噪循环与风噪循环；倒计时、起步、完美起步、漂移、集气升级、小喷、氮气、加速带、金币、受击、单圈、最后一圈、冲线与界面点击音效全部由 C# 实时合成（`AudioClip.Create`），首次点击 / 按键自动解锁 WebGL 音频
 - **Q 版中文 HUD**：中文渐变标题贴图（星糖飞车 Logo、四张赛道名、按钮 / 横幅 / 触控键文案）+ Kenney Future 字体；圆角面板、名次 / 圈数 / 计时、速度弧线码表、N2O 条、实时小地图（赛道折线 + 车手光点）、中文横幅（完美起步！/ 最后一圈！/ 冲线！）、结算面板；**体感激活时隐藏左右键**，圆形漂移 / 氮气 / 刹车按钮，无陀螺仪时回退为左右触控键
-- `Assets/Resources/UI/`：透明 PNG 标题与 35 张中文标签贴图；`Assets/Resources/Fonts/`：Kenney UI Pack 字体；`Assets/Resources/Mats/`：内置着色器材质（Legacy Diffuse / Unlit / Sprites），保证 WebGL 裁剪后材质可用
+- `Assets/Resources/UI/`：透明 PNG 标题与 35 张中文标签贴图；`Assets/Resources/Fonts/`：Kenney UI Pack 字体；`Assets/Resources/Mats/`：着色器材质资源（MARSZM80/Toon、MARSZM80/UnlitVertex 及内置 Unlit / Sprites），保证 WebGL 裁剪后材质可用
 - `Assets/WebGLTemplates/Portal/index.html`：自定义全屏加载模板（铺满 iframe、无 Unity 页脚）
 - `Assets/Editor/BuildWebGL.cs`：`MARSZM80 → Build WebGL` 一键构建，自动补全材质与 UI 贴图导入设置，清空并重新输出到 `source/play/star-sugar-rush/unity-build/`
 
 ### 5. Kenney.nl 免费 CC0 资源
 - **Particle Pack**：`source/play/star-sugar-rush/assets/kenney/particles/`（25 张贴图，用于漂移白烟、火花、星糖爆裂、尾焰余烬的着色粒子）
 - **Game Icons**：站点特性 / 功能图标
-- **Car Kit**：Unity 工程中的 `kart-oobi / oodi / ooli / oopi / oozi / race` 模型与贴图
+- **Car Kit**：`kart-oobi / oodi / ooli / oopi / oozi / race` 模型与贴图（保留在 Unity 工程 `Assets/Resources/Kenney/CarKit/`；当前卡丁车已改为全程序化 Q 版建模）
 - **UI Pack**：Unity 工程中的 `KenneyFuture.ttf` / `KenneyFutureNarrow.ttf` 界面字体
 - 以上均为 CC0，许可证原文已随资源一同存放；页脚与 README 均已致谢。
 

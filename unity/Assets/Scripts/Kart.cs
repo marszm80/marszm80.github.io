@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Marszm80.StarSugarRush
 {
-    /// <summary>一辆 Q 版卡丁车：Kenney 车体 + 大头 Q 版车手、街机物理（漂移 / 小喷 / 氮气）、尾焰与粒子。</summary>
+    /// <summary>一辆 Q 版卡丁车：KartFactory 生成的圆润车体 + 大头车手、可转动车轮、尾焰、街机物理与粒子。</summary>
     public class Kart : MonoBehaviour
     {
         public int id;
@@ -37,12 +37,16 @@ namespace Marszm80.StarSugarRush
 
         private TrackBuilder track;
         private Transform visual;
+        private Transform[] wheels;
+        private Transform[] frontPivots;
         private Transform[] flames;
+        private float wheelSpin;
+        private float viewScale = 1f;
         private ParticleSystem smokePs, sparkPs, emberPs;
         private float smokeAcc, sparkAcc, emberAcc;
         private float bounceT;
-        private float viewScale = 1f;
         private bool prevDriftHeld;
+        private int lastFlameState = 99;
 
         public void Setup(GameManager gm, TrackBuilder trk, int index, bool player)
         {
@@ -55,127 +59,73 @@ namespace Marszm80.StarSugarRush
             aiWobble = index * 1.7f;
         }
 
-        private static GameObject Part(PrimitiveType type, Transform parent, Vector3 localPos, Vector3 localScale, Color color, Quaternion? localRot = null, bool glow = false)
-        {
-            var go = TrackBuilder.MakePrimitive(type, "Part", parent, parent.TransformPoint(localPos), localScale, color, null, glow);
-            go.transform.localPosition = localPos;
-            go.transform.localRotation = localRot ?? Quaternion.identity;
-            go.transform.localScale = localScale;
-            return go;
-        }
-
+        // ==================== 模型 ====================
         private void BuildVisual()
         {
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
-            string modelName = GameData.KartModels[id % GameData.KartModels.Length];
-            GameObject prefab = Resources.Load<GameObject>("Kenney/CarKit/" + modelName);
-            GameObject model = null;
-            float bodyTop = 1.05f;
-            if (prefab != null)
+
+            // 车身 + 车手（单网格）
+            var body = new GameObject("Body");
+            body.transform.SetParent(visual, false);
+            body.AddComponent<MeshFilter>().sharedMesh = KartFactory.BuildBody(color);
+            var mr = body.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = TrackBuilder.ToonVertexMat();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+
+            // 四个大车轮：前轮带转向枢轴
+            var wheelMesh = KartFactory.BuildWheel(color);
+            var wheelMat = TrackBuilder.ToonVertexMat();
+            float[] wx = { -0.86f, 0.86f, -0.92f, 0.92f };
+            float[] wy = { 0.416f, 0.416f, 0.5f, 0.5f };
+            float[] wz = { 0.92f, 0.92f, -0.85f, -0.85f };
+            float[] ws = { 1.08f, 1.08f, 1.3f, 1.3f };
+            wheels = new Transform[4];
+            frontPivots = new Transform[2];
+            for (int i = 0; i < 4; i++)
             {
-                model = Instantiate(prefab, visual);
-                // 自动归一化尺寸并让车轮落在原点平面（兼容不同 FBX 导出比例）
-                var rends = model.GetComponentsInChildren<Renderer>();
-                if (rends.Length > 0)
-                {
-                    Bounds b = rends[0].bounds;
-                    foreach (var r in rends) b.Encapsulate(r.bounds);
-                    float longest = Mathf.Max(b.size.z, b.size.x, 0.05f);
-                    float sc = 2.5f / longest;
-                    model.transform.localScale = Vector3.one * sc;
-                    model.transform.localPosition = new Vector3(-b.center.x * sc, -b.min.y * sc, -b.center.z * sc);
-                    model.transform.localRotation = Quaternion.identity;
-                    bodyTop = Mathf.Max(0.85f, (b.max.y - b.min.y) * sc);
-                    // 重新绑定 Kenney colormap 贴图（Resources 加载 FBX 时外部贴图不会自动关联）
-                    var colorMap = Resources.Load<Texture2D>("Kenney/CarKit/Textures/colormap");
-                    if (colorMap != null)
-                    {
-                        foreach (var r in rends)
-                        {
-                            var mat = r.material;
-                            if (mat.HasProperty("_MainTex")) mat.mainTexture = colorMap;
-                            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", colorMap);
-                        }
-                    }
-                    // 用角色主色轻轻染色：保留 Kenney 贴图细节，同时让 6 位车手一眼可辨
-                    Color tint = Color.Lerp(Color.white, color, 0.46f);
-                    tint.a = 1f;
-                    foreach (var r in rends)
-                    {
-                        var mat = r.material;
-                        if (mat.HasProperty("_Color")) mat.color = tint;
-                        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", tint);
-                    }
-                }
+                var pivot = new GameObject("WheelPivot_" + i).transform;
+                pivot.SetParent(visual, false);
+                pivot.localPosition = new Vector3(wx[i], wy[i], wz[i]);
+                var spin = new GameObject("Wheel_" + i).transform;
+                spin.SetParent(pivot, false);
+                spin.gameObject.AddComponent<MeshFilter>().sharedMesh = wheelMesh;
+                var wr = spin.gameObject.AddComponent<MeshRenderer>();
+                wr.sharedMaterial = wheelMat;
+                wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                wr.receiveShadows = false;
+                spin.localScale = Vector3.one * ws[i];
+                spin.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wheels[i] = spin;
+                if (i < 2) frontPivots[i] = pivot;
             }
-            if (model == null)
-            {
-                BuildFallbackKart();
-                bodyTop = 0.85f;
-            }
-            BuildDriver(bodyTop);
-            BuildExhaust(bodyTop);
+
+            BuildExhaust();
         }
 
-        private void BuildDriver(float bodyTop)
-        {
-            float hy = Mathf.Max(bodyTop * 0.86f, 0.7f) + 0.44f;
-            var d = new GameObject("Driver").transform;
-            d.SetParent(visual, false);
-            d.localPosition = new Vector3(0f, hy, -0.08f);
-            d.localScale = Vector3.one * 0.92f;
-            Color skin = new Color(1f, 0.84f, 0.72f);
-            Color helmet = color;
-            Color accent = Color.Lerp(color, Color.white, 0.6f);
-            // 大脑袋 + 头盔（后上方扣住，露出脸部）+ 赛车服身体 + 耳机
-            Part(PrimitiveType.Sphere, d, new Vector3(0f, 0f, 0.02f), new Vector3(0.96f, 0.92f, 0.92f), skin);
-            Part(PrimitiveType.Sphere, d, new Vector3(0f, 0.1f, -0.17f), new Vector3(1.1f, 1.04f, 1.08f), helmet);
-            Part(PrimitiveType.Sphere, d, new Vector3(0f, 0.2f, -0.1f), new Vector3(0.5f, 0.34f, 0.9f), accent);
-            Part(PrimitiveType.Sphere, d, new Vector3(0f, -0.52f, -0.12f), new Vector3(0.9f, 0.66f, 0.66f), Color.Lerp(color, new Color(0.24f, 0.18f, 0.42f), 0.45f));
-            Part(PrimitiveType.Sphere, d, new Vector3(-0.54f, 0.04f, -0.06f), new Vector3(0.3f, 0.34f, 0.34f), accent);
-            Part(PrimitiveType.Sphere, d, new Vector3(0.54f, 0.04f, -0.06f), new Vector3(0.3f, 0.34f, 0.34f), accent);
-            // 护目镜 / 帽檐
-            Part(PrimitiveType.Cube, d, new Vector3(0f, 0.44f, 0.3f), new Vector3(0.92f, 0.13f, 0.34f), accent, Quaternion.Euler(-16f, 0f, 0f));
-            // 眼睛 + 高光 + 腮红
-            foreach (float ex in new[] { -0.2f, 0.2f })
-            {
-                Part(PrimitiveType.Sphere, d, new Vector3(ex, 0.03f, 0.44f), new Vector3(0.19f, 0.24f, 0.14f), new Color(0.1f, 0.08f, 0.2f));
-                Part(PrimitiveType.Sphere, d, new Vector3(ex + (ex < 0f ? 0.035f : -0.035f), 0.1f, 0.48f), Vector3.one * 0.075f, Color.white);
-                Part(PrimitiveType.Sphere, d, new Vector3(ex * 1.72f, -0.15f, 0.37f), new Vector3(0.17f, 0.11f, 0.08f), new Color(1f, 0.58f, 0.66f));
-            }
-            // 天线 & 围巾
-            Part(PrimitiveType.Cylinder, d, new Vector3(0f, 0.78f, -0.16f), new Vector3(0.06f, 0.2f, 0.06f), accent);
-            Part(PrimitiveType.Sphere, d, new Vector3(0f, 1.02f, -0.16f), Vector3.one * 0.22f, accent, null, true);
-            Part(PrimitiveType.Sphere, d, new Vector3(0f, -0.46f, -0.26f), new Vector3(0.86f, 0.34f, 0.56f), accent);
-        }
-
-        private void BuildExhaust(float bodyTop)
+        private void BuildExhaust()
         {
             var holder = new GameObject("Exhaust").transform;
             holder.SetParent(visual, false);
-            float fy = Mathf.Max(bodyTop * 0.42f, 0.36f);
+            var flameMesh = KartFactory.BuildFlame();
             flames = new Transform[2];
             for (int i = 0; i < 2; i++)
             {
-                float fx = i == 0 ? -0.36f : 0.36f;
-                var outer = TrackBuilder.Cone(holder, visual.TransformPoint(new Vector3(fx, fy, -1.12f)), new Vector3(0.44f, 1.2f, 0.44f), new Color(1f, 0.62f, 0.2f), Quaternion.Euler(-90f, 0f, 0f), true);
-                outer.transform.localPosition = new Vector3(fx, fy, -1.12f);
-                outer.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-                outer.transform.localScale = new Vector3(0.44f, 1.2f, 0.44f);
-                outer.SetActive(false);
-                flames[i] = outer.transform;
+                float fx = i == 0 ? -0.27f : 0.27f;
+                var go = new GameObject("Flame_" + i);
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = flameMesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = TrackBuilder.GlowMaterial(new Color(1f, 0.62f, 0.2f));
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                go.transform.localPosition = new Vector3(fx, 0.95f, -1.33f);
+                go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                go.transform.localScale = new Vector3(0.5f, 1.3f, 0.5f);
+                go.SetActive(false);
+                flames[i] = go.transform;
             }
-        }
-
-        private void BuildFallbackKart()
-        {
-            Part(PrimitiveType.Cube, visual, new Vector3(0f, 0.55f, 0f), new Vector3(1.5f, 0.55f, 2.5f), color);
-            Part(PrimitiveType.Cube, visual, new Vector3(0f, 0.48f, 1.3f), new Vector3(1.35f, 0.3f, 0.34f), Color.Lerp(color, Color.white, 0.5f));
-            Part(PrimitiveType.Sphere, visual, new Vector3(0f, 0.95f, -0.7f), new Vector3(0.7f, 0.36f, 0.9f), Color.Lerp(color, Color.white, 0.35f));
-            foreach (float wx in new[] { -0.88f, 0.88f })
-                foreach (float wz in new[] { -0.82f, 0.82f })
-                    Part(PrimitiveType.Cylinder, visual, new Vector3(wx, 0.36f, wz), new Vector3(0.72f, 0.18f, 0.72f), new Color(0.1f, 0.09f, 0.18f), Quaternion.Euler(0f, 0f, 90f));
         }
 
         private ParticleSystem MakeParticle(string tex, Color tint, float size, float life, int max)
@@ -217,6 +167,7 @@ namespace Marszm80.StarSugarRush
             ps.Emit(ep, 1);
         }
 
+        // ==================== 状态 ====================
         public void ResetToGrid(int slot, int totalLaps)
         {
             s = -(slot + 1) * 4.6f;
@@ -227,8 +178,14 @@ namespace Marszm80.StarSugarRush
             lap = 1; nextLapMark = track.Length; finished = false; finishTime = 0f; driftYaw = 0f;
             prevDriftHeld = false; smokeAcc = sparkAcc = emberAcc = 0f;
             lastPad = -1; coinCount = 0;
-            if (visual != null) { visual.localRotation = Quaternion.identity; visual.localPosition = Vector3.zero; visual.localScale = Vector3.one; }
-            cameraScale = 1f; viewScale = 1f;
+            cameraScale = 1f; viewScale = 1f; wheelSpin = 0f; lastFlameState = 99;
+            if (visual != null)
+            {
+                visual.localRotation = Quaternion.identity;
+                visual.localPosition = Vector3.zero;
+                visual.localScale = Vector3.one;
+            }
+            if (frontPivots != null) foreach (var p in frontPivots) if (p != null) p.localRotation = Quaternion.identity;
             if (flames != null) foreach (var f in flames) if (f != null) f.gameObject.SetActive(false);
             SyncTransform();
         }
@@ -337,32 +294,56 @@ namespace Marszm80.StarSugarRush
             if (visual == null) return;
             float spd = Mathf.Clamp01(speed / GameData.MaxSpeed);
             // 转弯 / 漂移时车身侧倾，Q 版卡丁车过弯更有弹性
-            float lean = (-steer * 7f - (drifting ? driftDir * 5f : 0f)) * Mathf.Clamp01(0.25f + spd * 1.1f);
+            float lean = (-steer * 7f - (drifting ? driftDir * 4.5f : 0f)) * Mathf.Clamp01(0.25f + spd * 1.1f);
             bounceT += dt * (6f + spd * 26f);
-            float bob = Mathf.Sin(bounceT) * 0.028f * spd;
+            float bob = Mathf.Sin(bounceT) * 0.026f * spd;
             viewScale = Mathf.MoveTowards(viewScale, cameraScale, dt * 7f);
             visual.localScale = Vector3.one * viewScale;
             visual.localPosition = new Vector3(0f, bob, 0f);
-            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(spd * -1.5f, 0f, lean), 1f - Mathf.Exp(-dt * 10f));
+            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(spd * -1.2f, 0f, lean), 1f - Mathf.Exp(-dt * 10f));
+
+            // 车轮滚动 + 前轮转向
+            wheelSpin += speed * dt / 0.385f * Mathf.Rad2Deg;
+            if (wheels != null)
+            {
+                for (int i = 0; i < wheels.Length; i++)
+                {
+                    if (wheels[i] == null) continue;
+                    wheels[i].localRotation = Quaternion.Euler(0f, 0f, 90f) * Quaternion.Euler(0f, wheelSpin * (i >= 2 ? 0.78f : 1f), 0f);
+                }
+            }
+            if (frontPivots != null)
+            {
+                for (int i = 0; i < frontPivots.Length; i++)
+                {
+                    if (frontPivots[i] == null) continue;
+                    frontPivots[i].localRotation = Quaternion.Euler(0f, steer * 24f, 0f);
+                }
+            }
+
+            // 尾焰
             if (flames != null)
             {
-                bool boosting = boostTime > 0f;
-                bool cyan = boostPower > 1.3f;
-                Color fc = cyan ? new Color(0.45f, 0.92f, 1f) : new Color(1f, 0.62f, 0.2f);
-                var fm = TrackBuilder.GlowMaterial(fc);
+                int state = boostTime > 0f ? (boostPower > 1.3f ? 2 : 1) : 0;
                 for (int i = 0; i < flames.Length; i++)
                 {
                     var f = flames[i];
                     if (f == null) continue;
-                    if (f.gameObject.activeSelf != boosting) f.gameObject.SetActive(boosting);
-                    if (!boosting) continue;
-                    float pulse = 0.82f + 0.34f * Mathf.Sin(Time.time * 38f + i * 1.7f);
-                    float len = (cyan ? 1.95f : 1.3f) * pulse;
-                    float wid = cyan ? 0.52f : 0.44f;
+                    bool on = state != 0;
+                    if (f.gameObject.activeSelf != on) f.gameObject.SetActive(on);
+                    if (!on) continue;
+                    if (state != lastFlameState)
+                    {
+                        Color fc = state == 2 ? new Color(0.45f, 0.92f, 1f) : new Color(1f, 0.62f, 0.2f);
+                        var mr = f.GetComponent<MeshRenderer>();
+                        mr.sharedMaterial = TrackBuilder.GlowMaterial(fc);
+                    }
+                    float pulse = 0.82f + 0.3f * Mathf.Sin(Time.time * 38f + i * 1.7f);
+                    float len = (state == 2 ? 2.05f : 1.35f) * pulse;
+                    float wid = state == 2 ? 0.6f : 0.5f;
                     f.localScale = new Vector3(wid, len, wid);
-                    var mr = f.GetComponent<MeshRenderer>();
-                    if (mr.sharedMaterial != fm) mr.sharedMaterial = fm;
                 }
+                lastFlameState = state;
             }
         }
 

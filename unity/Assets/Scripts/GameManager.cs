@@ -74,6 +74,7 @@ namespace Marszm80.StarSugarRush
             RenderSettings.fogEndDistance = 330f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.62f, 0.6f, 0.72f);
+            Shader.SetGlobalColor("_M80Ambient", RenderSettings.ambientLight);
             if (FindLight() == null)
             {
                 var lg = new GameObject("Sun");
@@ -101,6 +102,7 @@ namespace Marszm80.StarSugarRush
             RenderSettings.fogColor = Color.Lerp(def.skyGround, horizon, 0.88f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = Color.Lerp(new Color(0.74f, 0.72f, 0.84f), def.skyTint, 0.32f) * 0.9f;
+            Shader.SetGlobalColor("_M80Ambient", RenderSettings.ambientLight);
             if (cam != null) cam.backgroundColor = Color.Lerp(def.sky, def.skyTint, 0.22f);
             if (sunLight == null) sunLight = FindLight();
             if (sunLight != null)

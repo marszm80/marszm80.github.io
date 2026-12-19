@@ -26,6 +26,8 @@ namespace Marszm80.StarSugarRush.EditorTools
         {
             const string dir = "Assets/Resources/Mats";
             Directory.CreateDirectory(dir);
+            EnsureMat(dir + "/Toon.mat", "MARSZM80/Toon");
+            EnsureMat(dir + "/UnlitV.mat", "MARSZM80/UnlitVertex");
             EnsureMat(dir + "/Lit.mat", "Legacy Shaders/Diffuse");
             EnsureMat(dir + "/UnlitTex.mat", "Unlit/Texture");
             EnsureMat(dir + "/UnlitColor.mat", "Unlit/Color");

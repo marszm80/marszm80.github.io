@@ -124,7 +124,23 @@ const karts = fs.readdirSync(path.join(root, 'unity/Assets/Resources/Kenney/CarK
 ok(karts.length >= 5, `Kenney Car Kit 模型 ${karts.length} 个`);
 const upng = fs.readdirSync(path.join(root, 'unity/Assets/Resources/Kenney/Particles')).filter((f) => f.endsWith('.png'));
 ok(upng.length >= 8, `Unity 侧 Kenney 粒子贴图 ${upng.length} 张`);
-
+const tbCs = read('unity/Assets/Scripts/TrackBuilder.cs');
+ok(/SkyTexture\(/.test(tbCs) && /BuildPads\(/.test(tbCs) && /BuildCoins\(/.test(tbCs) && /BuildRails\(/.test(tbCs), 'Unity 赛道含天空穹顶 / 护栏 / 加速带 / 金币');
+ok(/BuildNeonProps\(/.test(tbCs) && /BuildCandyProps\(/.test(tbCs) && /BuildLanternProps\(/.test(tbCs) && /BuildAuroraProps\(/.test(tbCs), '四条主题赛道各有专属布景生成器');
+ok(/targetTurn/.test(tbCs) && /extraStep/.test(tbCs), 'Unity 赛道自动修正总转角并平滑闭合为闭环');
+const gmCs = read('unity/Assets/Scripts/GameManager.cs');
+ok(/snapCam/.test(gmCs) && /camRight/.test(gmCs) && /UpdatePickups\(/.test(gmCs) && /AudioHooks\.Tick/.test(gmCs), 'Unity 追尾相机随弯道预判 / 切图直接就位，并接入道具与音频调度');
+const kartCs = read('unity/Assets/Scripts/Kart.cs');
+ok(/BuildDriver\(/.test(kartCs) && /cameraScale/.test(kartCs) && /BuildExhaust\(/.test(kartCs), 'Unity Q 版车手 / 双尾焰 / 近镜头缩放');
+const audioCs = read('unity/Assets/Scripts/AudioHooks.cs');
+ok(/MakeSong\(/.test(audioCs) && /PlaySong\(/.test(audioCs) && /MakeEngineLoop\(/.test(audioCs) && /"finish"/.test(audioCs) && /PlayOneShot/.test(audioCs), 'Unity 全程序化音频：5 首 BGM / 引擎漂移循环 / 音效');
+ok(/"menu"/.test(audioCs) && /"neon"/.test(audioCs) && /"candy"/.test(audioCs) && /"lantern"/.test(audioCs) && /"aurora"/.test(audioCs), '5 首 BGM 曲目配置齐全（菜单 + 四条赛道）');
+ok(/KenneyFuture/.test(hudCs) && /Labels\//.test(hudCs) && /HoldCircle\(/.test(hudCs) && /DrawMinimap\(/.test(hudCs) && /DrawSpeedArc\(/.test(hudCs), 'Unity HUD：中文贴图标题 / Kenney 字体 / 小地图 / 码表弧线 / 圆形触控键');
+ok(exists('unity/Assets/Resources/Fonts/KenneyFuture.ttf') && exists('unity/Assets/Resources/Fonts/LICENSE-Kenney-Fonts.txt'), 'Kenney UI Pack 字体（CC0）与许可证随工程存放');
+const uiLabels = fs.readdirSync(path.join(root, 'unity/Assets/Resources/UI/Labels')).filter((f) => f.endsWith('.png'));
+ok(uiLabels.length >= 30 && exists('unity/Assets/Resources/UI/logo.png'), `中文标题 / 标签贴图 ${uiLabels.length} 张 + 游戏 Logo`);
+for (const f of ['unity/Assets/Resources/Mats/Lit.mat', 'unity/Assets/Resources/Mats/UnlitTex.mat', 'unity/Assets/Resources/Mats/UnlitColor.mat', 'unity/Assets/Resources/Mats/Sprite.mat']) ok(exists(f), `内置着色器材质资源：${f.split('/').pop()}`);
+ok(/EnsureUiImport\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')) && /EnsureMats\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')), '构建脚本自动补全材质与 UI 贴图导入设置');
 console.log('\n[7/7] 文档与部署');
 ok(exists('.nojekyll'), '.nojekyll 已就位');
 const readme = read('README.md');

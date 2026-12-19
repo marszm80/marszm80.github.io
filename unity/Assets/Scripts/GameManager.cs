@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Marszm80.StarSugarRush
 {
-    /// <summary>比赛主控：菜单状态、发车、玩家 / AI 更新、相机、结算。</summary>
+    /// <summary>比赛主控：菜单状态、发车、玩家 / AI 更新、追尾相机、道具拾取、音频与结算。</summary>
     public class GameManager : MonoBehaviour
     {
         public enum Phase { Menu, Countdown, Racing, Finished }
@@ -25,6 +25,7 @@ namespace Marszm80.StarSugarRush
         public float raceTime;
         public int playerRank = 1;
         public string bannerText = "";
+        public string bannerKey = "";
         public float bannerTime;
         public string[] results;
         public float bestLap;
@@ -34,15 +35,22 @@ namespace Marszm80.StarSugarRush
         private float hitCooldown;
         private float lapStart;
         private float camFov = 60f;
+        private Light sunLight;
+        private bool snapCam = true;
+        private bool prevDrifting;
+        private float prevTier;
+        private float prevBoost;
 
         private void Awake()
         {
             Application.targetFrameRate = 60;
             SetupCameraAndLight();
+            AudioHooks.Init(gameObject);
             input = gameObject.AddComponent<InputManager>();
             gameObject.AddComponent<HudUI>();
             RebuildTrack();
             SpawnKarts();
+            AudioHooks.PlaySong("menu");
         }
 
         private void SetupCameraAndLight()
@@ -57,28 +65,67 @@ namespace Marszm80.StarSugarRush
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = GameData.Tracks[0].sky;
-            cam.fieldOfView = 60f;
-            cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 420f;
+            cam.fieldOfView = 62f;
+            cam.nearClipPlane = 0.25f;
+            cam.farClipPlane = 430f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogStartDistance = 70f;
-            RenderSettings.fogEndDistance = 280f;
+            RenderSettings.fogStartDistance = 80f;
+            RenderSettings.fogEndDistance = 330f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.62f, 0.6f, 0.72f);
             if (FindLight() == null)
             {
                 var lg = new GameObject("Sun");
+                lg.transform.position = new Vector3(0f, 30f, 0f);
                 var l = lg.AddComponent<Light>();
-                l.type = LightType.Directional; l.intensity = 1.15f; l.color = new Color(1f, 0.95f, 0.88f);
-                lg.transform.rotation = Quaternion.Euler(42f, -28f, 0f);
+                l.type = LightType.Directional; l.intensity = 0.8f; l.color = new Color(1f, 0.95f, 0.88f);
+                lg.transform.rotation = Quaternion.Euler(44f, -32f, 0f);
             }
+            sunLight = FindLight();
         }
 
         private static Light FindLight()
         {
             foreach (var l in FindObjectsOfType<Light>()) return l;
             return null;
+        }
+
+        private void ApplyTheme(GameData.TrackDef def)
+        {
+            Color horizon = Color.Lerp(def.skyGround, def.skyTint, 0.72f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 78f;
+            RenderSettings.fogEndDistance = 330f;
+            RenderSettings.fogColor = Color.Lerp(def.skyGround, horizon, 0.88f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = Color.Lerp(new Color(0.74f, 0.72f, 0.84f), def.skyTint, 0.32f) * 0.9f;
+            if (cam != null) cam.backgroundColor = Color.Lerp(def.sky, def.skyTint, 0.22f);
+            if (sunLight == null) sunLight = FindLight();
+            if (sunLight != null)
+            {
+                float exp = Mathf.Clamp(def.exposure, 0.9f, 1.3f);
+                bool cold = def.id == "aurora";
+                sunLight.intensity = (cold ? 0.62f : 0.8f) * exp;
+                sunLight.color = cold ? new Color(0.82f, 0.92f, 1f) : Color.Lerp(new Color(1f, 0.96f, 0.9f), def.cloudColor, 0.28f);
+                sunLight.transform.rotation = Quaternion.Euler(cold ? 40f : 46f, -34f + trackIndex * 26f, 0f);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (cam == null) return;
+            if (trackBuilder != null && trackBuilder.skyDome != null)
+                trackBuilder.skyDome.position = cam.transform.position;
+            // 被超车的 AI 卡丁车贴近镜头时缩小，避免大头挡镜头
+            for (int i = 0; i < karts.Count; i++)
+            {
+                var k = karts[i];
+                if (k == null || k == player || !k.gameObject.activeSelf) continue;
+                float d = Vector3.Distance(cam.transform.position, k.transform.position);
+                k.cameraScale = d >= 6.8f ? 1f : Mathf.Lerp(0.3f, 1f, Mathf.Clamp01((d - 2.4f) / 4.4f));
+            }
         }
 
         public void RebuildTrack()
@@ -89,8 +136,9 @@ namespace Marszm80.StarSugarRush
             trackRoot = rootGo.transform;
             trackBuilder = rootGo.AddComponent<TrackBuilder>();
             trackBuilder.Build(def, trackRoot);
-            RenderSettings.fogColor = def.sky;
-            if (cam != null) cam.backgroundColor = def.sky;
+            ApplyTheme(def);
+            snapCam = true;
+            AudioHooks.PlaySong(phase == Phase.Menu ? "menu" : def.id);
         }
 
         public void SpawnKarts()
@@ -122,6 +170,7 @@ namespace Marszm80.StarSugarRush
 
         public void CycleTrack(int dir = 1)
         {
+            AudioHooks.Sfx("ui");
             trackIndex = (trackIndex + dir + GameData.Tracks.Length) % GameData.Tracks.Length;
             RebuildTrack();
             SpawnKarts();
@@ -130,40 +179,71 @@ namespace Marszm80.StarSugarRush
 
         public void CycleMode()
         {
+            AudioHooks.Sfx("ui");
             mode = (mode + 1) % 3;
             SpawnKarts();
         }
 
-        public void CycleDifficulty() { difficulty = (difficulty + 1) % 3; }
+        public void CycleDifficulty()
+        {
+            AudioHooks.Sfx("ui");
+            difficulty = (difficulty + 1) % 3;
+        }
 
         public void CycleCharacter()
         {
+            AudioHooks.Sfx("ui");
             selectedChar = (selectedChar + 1) % GameData.KartNames.Length;
             SpawnKarts();
         }
 
         public void BackToMenu()
         {
+            AudioHooks.Sfx("ui");
             phase = Phase.Menu;
             results = null;
-            bannerText = ""; bannerTime = 0f;
+            bannerText = ""; bannerKey = ""; bannerTime = 0f;
             PlaceOnGrid();
             camFov = 62f;
+            snapCam = true;
+            AudioHooks.PlaySong("menu");
         }
 
         public void StartRace()
         {
+            AudioHooks.Sfx("ui");
+            AudioHooks.PlaySong(GameData.Tracks[Mathf.Clamp(trackIndex, 0, GameData.Tracks.Length - 1)].id);
+            if (trackBuilder != null) trackBuilder.ResetCoins();
             PlaceOnGrid();
             countdown = 3.25f;
             raceTime = 0f; lapStart = 0f; bestLap = 0f; hitCooldown = 0f;
-            lastBeep = 99; bannerText = ""; bannerTime = 0f; results = null;
+            lastBeep = 99; bannerText = ""; bannerKey = ""; bannerTime = 0f; results = null;
+            prevDrifting = false; prevTier = 0f; prevBoost = 0f;
             phase = Phase.Countdown;
+        }
+
+        private void ShowBanner(string text, string key, float time)
+        {
+            bannerText = text; bannerKey = key ?? ""; bannerTime = time;
         }
 
         private void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
-            if (bannerTime > 0f) { bannerTime -= dt; if (bannerTime <= 0f) bannerText = ""; }
+            if (bannerTime > 0f)
+            {
+                bannerTime -= dt;
+                if (bannerTime <= 0f) { bannerText = ""; bannerKey = ""; }
+            }
+            if (Input.anyKeyDown || Input.GetMouseButtonDown(0)) AudioHooks.Nudge();
+
+            bool silentAudio = phase == Phase.Menu || phase == Phase.Countdown;
+            AudioHooks.Tick(dt,
+                player != null ? player.speed / GameData.MaxSpeed : 0f,
+                player != null && player.boostTime > 0f,
+                player != null && player.drifting,
+                player != null ? player.driftTier : 0f,
+                silentAudio);
 
             if (phase == Phase.Menu)
             {
@@ -192,18 +272,19 @@ namespace Marszm80.StarSugarRush
             {
                 countdown -= dt;
                 int n = Mathf.CeilToInt(countdown);
-                if (n != lastBeep) { lastBeep = n; if (n > 0) AudioHooks.Beep(520f, 0.09f); }
+                if (n != lastBeep) { lastBeep = n; if (n > 0) AudioHooks.Sfx("count"); }
                 if (countdown <= 0f)
                 {
                     phase = Phase.Racing; raceTime = 0f; lapStart = 0f;
-                    AudioHooks.Beep(1040f, 0.2f);
+                    AudioHooks.Sfx("go");
                     if (input.throttle > 0.1f)
                     {
                         float dur = (selectedChar == 0) ? 1.2f : 0.85f;
                         player.StartBoost(dur, 1.22f);
                         player.speed = GameData.MaxSpeed * 0.5f;
-                        bannerText = "PERFECT START!"; bannerTime = 1.5f;
-                        AudioHooks.Beep(1320f, 0.18f);
+                        ShowBanner("PERFECT START", "perfect", 1.6f);
+                        AudioHooks.Sfx("perfect");
+                        prevBoost = player.boostTime;
                     }
                     foreach (var k in karts) if (k != player) k.speed = GameData.MaxSpeed * 0.34f * k.skill;
                 }
@@ -215,12 +296,41 @@ namespace Marszm80.StarSugarRush
             raceTime += dt;
             hitCooldown = Mathf.Max(0f, hitCooldown - dt);
             player.Tick(dt, input.steer, input.throttle, input.brake, input.driftHeld, input.nitroPressed, input.resetPressed, 1f);
+            if (player.drifting && !prevDrifting) AudioHooks.Sfx("drift");
+            if (player.driftTier > prevTier + 0.5f) AudioHooks.Sfx(player.driftTier >= 2f ? "tier2" : "tier1");
+            if (player.boostTime > prevBoost + 0.2f) AudioHooks.Sfx(player.boostPower > 1.3f ? "nitro" : "boost");
+            prevDrifting = player.drifting; prevTier = player.driftTier; prevBoost = player.boostTime;
             UpdateAI(dt);
+            UpdatePickups();
             UpdateCollisions(dt);
             CheckLaps(player);
             foreach (var k in karts) if (k != player && k.gameObject.activeSelf) CheckLaps(k);
             UpdateCamera(dt, false);
             UpdateRank();
+        }
+
+        private void UpdatePickups()
+        {
+            if (trackBuilder == null) return;
+            for (int i = 0; i < karts.Count; i++)
+            {
+                var k = karts[i];
+                if (k == null || !k.gameObject.activeSelf) continue;
+                int pad = trackBuilder.PadIndexAt(k.s, k.x);
+                if (pad >= 0 && pad != k.lastPad && !k.finished)
+                {
+                    k.StartBoost(1.05f, 1.24f);
+                    if (k == player) AudioHooks.Sfx("pad");
+                }
+                k.lastPad = pad;
+            }
+            int got = trackBuilder.CollectCoins(player.s, player.x);
+            if (got > 0)
+            {
+                player.energy = Mathf.Min(100f, player.energy + 4f * got);
+                player.coinCount += got;
+                AudioHooks.Sfx("coin");
+            }
         }
 
         private void UpdateAI(float dt)
@@ -261,8 +371,8 @@ namespace Marszm80.StarSugarRush
                     player.speed *= nitro ? 0.96f : 0.88f;
                     ai.speed *= 0.9f;
                     hitCooldown = 0.5f;
-                    bannerText = "HIT!"; bannerTime = 0.7f;
-                    AudioHooks.Beep(140f, 0.12f);
+                    bannerText = "HIT!"; bannerKey = ""; bannerTime = 0.7f;
+                    AudioHooks.Sfx("hit");
                     break;
                 }
             }
@@ -286,9 +396,9 @@ namespace Marszm80.StarSugarRush
                 {
                     float lapTime = raceTime - lapStart; lapStart = raceTime;
                     if (bestLap <= 0f || lapTime < bestLap) bestLap = lapTime;
-                    bannerText = (k.lap >= TotalLaps) ? "FINAL LAP!" : "LAP " + k.lap;
-                    bannerTime = 1.6f;
-                    AudioHooks.Beep(880f, 0.14f);
+                    bool final = k.lap >= TotalLaps;
+                    ShowBanner(final ? "FINAL LAP" : "LAP " + k.lap, final ? "final_lap" : "", 1.7f);
+                    AudioHooks.Sfx(final ? "final" : "lap");
                 }
             }
         }
@@ -312,8 +422,8 @@ namespace Marszm80.StarSugarRush
                 if (k == player) playerRank = i + 1;
                 results[i] = (i + 1) + "   " + k.driverName + (k == player ? "  (YOU)" : "") + "    " + FormatTime(t);
             }
-            bannerText = "FINISH!"; bannerTime = 2f;
-            AudioHooks.Beep(1240f, 0.45f);
+            ShowBanner("FINISH", "finish", 2.2f);
+            AudioHooks.Sfx("finish");
         }
 
         private void UpdateRank()
@@ -331,17 +441,48 @@ namespace Marszm80.StarSugarRush
         private void UpdateCamera(float dt, bool intro)
         {
             if (player == null || trackBuilder == null || cam == null) return;
-            float back = intro ? 13.8f : 12.6f;
-            float height = intro ? 6.0f : 5.7f;
-            float orbit = intro ? Mathf.Sin(Time.time * 0.45f) * 2.2f : 0f;
-            Vector3 wantPos = trackBuilder.PosAt(player.s - back, player.x * 0.6f + orbit * 0.12f, height);
-            Vector3 lookAt = trackBuilder.PosAt(player.s + 10f, player.x * 0.85f, 1.05f);
-            // 比赛时相机紧贴目标位置，避免加速时被甩开导致落后车辆挤进镜头前景
-            float k = 1f - Mathf.Exp(-dt * (intro ? 5f : 22f));
-            cam.transform.position = Vector3.Lerp(cam.transform.position, wantPos, k);
-            Quaternion wantRot = Quaternion.LookRotation((lookAt - cam.transform.position).normalized, Vector3.up);
-            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, wantRot, 1f - Mathf.Exp(-dt * (intro ? 5f : 18f)));
-            float wantFov = player.boostTime > 0f ? 68f : 60f;
+            float spd = Mathf.Clamp01(player.speed / GameData.MaxSpeed);
+            // 相机抬高并后拉：被超越的 AI 车手只会从画面下方经过，不会挡住镜头
+            float back = intro ? 9.6f : 7.9f + spd * 0.6f + (player.boostTime > 0f ? 0.5f : 0f);
+            float height = intro ? 4.8f : 4.8f + spd * 0.2f;
+            // 追尾方向 = 当前切线 与 前方切线 的混合：入弯前相机提前转向，卡丁车始终留在画面中央
+            Vector3 fwd = trackBuilder.TangentAt(player.s);
+            Vector3 aheadDir = trackBuilder.TangentAt(player.s + 15f);
+            Vector3 dir = Vector3.Slerp(fwd, aheadDir, 0.55f);
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 1e-4f) dir = fwd;
+            dir.Normalize();
+            if (intro)
+            {
+                float orbit = Mathf.Sin(Time.time * 0.4f) * 24f;
+                dir = Quaternion.Euler(0f, orbit, 0f) * dir;
+            }
+            Vector3 anchor = trackBuilder.PosAt(player.s, player.x * 0.82f, 0f);
+            Vector3 wantPos = anchor - dir * back + Vector3.up * height;
+            // 菜单 / 倒计时镜头把卡丁车放在画面右侧，左侧留给菜单面板
+            Vector3 camRight = Vector3.Cross(Vector3.up, dir).normalized;
+            Vector3 lookAt = intro ? anchor + Vector3.up * 0.85f - camRight * 2.7f : anchor + dir * 10.5f + Vector3.up * 0.9f;
+            float kp = 1f - Mathf.Exp(-dt * (intro ? 3.2f : 15f));
+            Vector3 nextPos = Vector3.Lerp(cam.transform.position, wantPos, kp);
+            Vector3 toLook = lookAt - nextPos;
+            if (toLook.sqrMagnitude < 0.01f) toLook = dir;
+            Quaternion wantRot = Quaternion.LookRotation(toLook.normalized, Vector3.up);
+            float curve = trackBuilder.CurveAt(player.s + 8f);
+            float roll = intro ? 0f : Mathf.Clamp(-input.steer * 2.0f - curve * 1.8f - (player.drifting ? player.driftDir * 2.0f : 0f), -6f, 6f);
+            wantRot *= Quaternion.Euler(0f, 0f, roll);
+            float wantFov = intro ? 62f : (player.boostTime > 0f ? 70f : 62f + spd * 3f);
+            if (snapCam)
+            {
+                // 切换赛道 / 回到菜单时镜头直接就位，避免从上一张地图“飞”过来穿过布景
+                snapCam = false;
+                cam.transform.position = wantPos;
+                cam.transform.rotation = wantRot;
+                camFov = wantFov;
+                cam.fieldOfView = camFov;
+                return;
+            }
+            cam.transform.position = nextPos;
+            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, wantRot, 1f - Mathf.Exp(-dt * (intro ? 3.2f : 8.5f)));
             camFov = Mathf.Lerp(camFov, wantFov, 1f - Mathf.Exp(-dt * 4f));
             cam.fieldOfView = camFov;
         }

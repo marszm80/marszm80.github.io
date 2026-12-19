@@ -28,15 +28,19 @@ namespace Marszm80.StarSugarRush
 
         public class TrackDef
         {
-            public string name; public Block[] blocks;
+            public string id; public string name; public Block[] blocks;
             public Color sky, road, roadAlt, ground, groundAlt, curbA, curbB, propA, propB;
+            public Color accent, accent2, accent3, skyTint, skyGround, cloudColor, railColor;
+            public float atmosphere = 1f, exposure = 1.15f;
+            public string skyboxFallback = "neon";
         }
 
         public static readonly TrackDef[] Tracks =
         {
             new TrackDef
             {
-                name = "NEON LOOP",
+                id = "neon", name = "NEON LOOP", accent = new Color(1f, 0.36f, 0.64f), accent2 = new Color(0.25f, 0.91f, 1f), accent3 = new Color(1f, 0.89f, 0.43f),
+                skyTint = new Color(0.62f, 0.32f, 0.72f), skyGround = new Color(0.20f, 0.12f, 0.32f), cloudColor = new Color(1f, 0.74f, 0.88f), railColor = new Color(1f, 0.36f, 0.64f), atmosphere = 1.25f, exposure = 1.15f,
                 sky = new Color(0.10f, 0.06f, 0.24f), road = new Color(0.14f, 0.11f, 0.28f), roadAlt = new Color(0.12f, 0.10f, 0.25f),
                 ground = new Color(0.16f, 0.10f, 0.34f), groundAlt = new Color(0.19f, 0.12f, 0.40f),
                 curbA = new Color(1.00f, 0.31f, 0.64f), curbB = new Color(1.00f, 0.95f, 0.98f),
@@ -51,7 +55,8 @@ namespace Marszm80.StarSugarRush
             },
             new TrackDef
             {
-                name = "HONEYWOOD",
+                id = "candy", name = "HONEYWOOD", accent = new Color(1f, 0.36f, 0.64f), accent2 = new Color(1f, 0.89f, 0.43f), accent3 = new Color(0.44f, 0.9f, 0.77f),
+                skyTint = new Color(0.42f, 0.78f, 0.95f), skyGround = new Color(0.78f, 0.93f, 0.82f), cloudColor = new Color(1f, 0.98f, 0.94f), railColor = new Color(1f, 0.45f, 0.66f), atmosphere = 0.82f, exposure = 1.25f,
                 sky = new Color(0.35f, 0.72f, 0.83f), road = new Color(0.39f, 0.31f, 0.49f), roadAlt = new Color(0.36f, 0.29f, 0.46f),
                 ground = new Color(0.36f, 0.78f, 0.54f), groundAlt = new Color(0.31f, 0.72f, 0.48f),
                 curbA = new Color(1.00f, 0.47f, 0.67f), curbB = new Color(1.00f, 0.95f, 0.89f),
@@ -66,7 +71,8 @@ namespace Marszm80.StarSugarRush
             },
             new TrackDef
             {
-                name = "LANTERN FAIR",
+                id = "lantern", name = "LANTERN FAIR", accent = new Color(1f, 0.30f, 0.24f), accent2 = new Color(1f, 0.82f, 0.40f), accent3 = new Color(1f, 0.62f, 0.36f),
+                skyTint = new Color(0.52f, 0.28f, 0.62f), skyGround = new Color(0.24f, 0.11f, 0.2f), cloudColor = new Color(1f, 0.58f, 0.46f), railColor = new Color(1f, 0.78f, 0.34f), atmosphere = 1.35f, exposure = 1.12f,
                 sky = new Color(0.12f, 0.07f, 0.22f), road = new Color(0.22f, 0.18f, 0.34f), roadAlt = new Color(0.20f, 0.16f, 0.31f),
                 ground = new Color(0.15f, 0.12f, 0.28f), groundAlt = new Color(0.18f, 0.14f, 0.32f),
                 curbA = new Color(0.90f, 0.23f, 0.22f), curbB = new Color(1.00f, 0.84f, 0.43f),
@@ -82,7 +88,8 @@ namespace Marszm80.StarSugarRush
             },
             new TrackDef
             {
-                name = "AURORA ICEWAY",
+                id = "aurora", name = "AURORA ICEWAY", accent = new Color(0.35f, 0.9f, 1f), accent2 = new Color(0.55f, 1f, 0.8f), accent3 = new Color(0.66f, 0.56f, 1f),
+                skyTint = new Color(0.22f, 0.55f, 0.78f), skyGround = new Color(0.08f, 0.18f, 0.28f), cloudColor = new Color(0.72f, 0.92f, 1f), railColor = new Color(0.45f, 0.9f, 1f), atmosphere = 1.45f, exposure = 1.08f,
                 sky = new Color(0.03f, 0.08f, 0.17f), road = new Color(0.22f, 0.33f, 0.46f), roadAlt = new Color(0.20f, 0.31f, 0.43f),
                 ground = new Color(0.76f, 0.89f, 0.98f), groundAlt = new Color(0.60f, 0.77f, 0.90f),
                 curbA = new Color(0.22f, 0.82f, 1.00f), curbB = new Color(0.94f, 0.99f, 1.00f),

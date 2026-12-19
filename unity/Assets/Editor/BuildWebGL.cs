@@ -8,9 +8,61 @@ namespace Marszm80.StarSugarRush.EditorTools
     /// <summary>菜单 MARSZM80/Build WebGL：自动创建引导场景并构建 WebGL 产物到 source/play/star-sugar-rush/unity-build。</summary>
     public static class BuildWebGL
     {
+        static void EnsureMat(string path, string shaderName)
+        {
+            if (File.Exists(path)) return;
+            var sh = Shader.Find(shaderName);
+            if (sh == null)
+            {
+                Debug.LogWarning("[MARSZM80] built-in shader not found: " + shaderName);
+                return;
+            }
+            var m = new Material(sh) { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+            AssetDatabase.CreateAsset(m, path);
+            Debug.Log("[MARSZM80] created material " + path + " (" + shaderName + ")");
+        }
+
+        static void EnsureMats()
+        {
+            const string dir = "Assets/Resources/Mats";
+            Directory.CreateDirectory(dir);
+            EnsureMat(dir + "/Lit.mat", "Legacy Shaders/Diffuse");
+            EnsureMat(dir + "/UnlitTex.mat", "Unlit/Texture");
+            EnsureMat(dir + "/UnlitColor.mat", "Unlit/Color");
+            EnsureMat(dir + "/Sprite.mat", "Sprites/Default");
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        static void EnsureUiImport()
+        {
+            const string dir = "Assets/Resources/UI";
+            if (!Directory.Exists(dir)) return;
+            foreach (var file in Directory.GetFiles(dir, "*.png", SearchOption.AllDirectories))
+            {
+                string path = file.Replace('\\', '/');
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (imp == null) continue;
+                bool changed = false;
+                if (!imp.alphaIsTransparency) { imp.alphaIsTransparency = true; changed = true; }
+                if (imp.mipmapEnabled) { imp.mipmapEnabled = false; changed = true; }
+                if (imp.wrapMode != TextureWrapMode.Clamp) { imp.wrapMode = TextureWrapMode.Clamp; changed = true; }
+                if (imp.npotScale != TextureImporterNPOTScale.None) { imp.npotScale = TextureImporterNPOTScale.None; changed = true; }
+                if (imp.textureCompression != TextureImporterCompression.Uncompressed) { imp.textureCompression = TextureImporterCompression.Uncompressed; changed = true; }
+                if (imp.maxTextureSize != 2048) { imp.maxTextureSize = 2048; changed = true; }
+                if (changed)
+                {
+                    imp.SaveAndReimport();
+                    Debug.Log("[MARSZM80] ui import updated " + path);
+                }
+            }
+        }
+
         [MenuItem("MARSZM80/Build WebGL")]
         public static void Build()
         {
+            EnsureUiImport();
+            EnsureMats();
             const string sceneDir = "Assets/Scenes";
             const string scenePath = "Assets/Scenes/Main.unity";
             Directory.CreateDirectory(sceneDir);

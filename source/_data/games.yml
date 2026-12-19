@@ -23,19 +23,20 @@
   reel: /videos/sugar-rush-reel.mp4
   playUrl: /play/star-sugar-rush/unity-build/index.html
   summary: >-
-    落日霓虹、糖果森林、云上灯会与极光冰原——四条原创主题赛道，四位性格鲜明的 Q 版车手。
-    漂移集气、涡轮小喷、全速氮气，在弯道里把对手甩成一道尾灯。
+    落日霓虹、糖果森林、云上灯会与极光冰原——四条原创闭环主题赛道，六位大头 Q 版车手。
+    漂移集气、涡轮小喷、全速氮气，再吃满加速带与星糖金币，在弯道里把对手甩成一道尾灯。
   description: >-
     星糖飞车是一场把街机漂移的快感装进糖果色世界的竞速冒险。六辆卡丁车同场发车，
     你需要在倒计时里抢下完美起步，在弯心按住漂移把能量一点点攒满，再用一记涡轮小喷或三秒氮气完成超车。
-    四条赛道拥有完全不同的光影、道具、音乐与节奏：从霓虹环城的落日天际线，到极光冰原的冰面长弯，
-    每一站都值得反复刷圈。小屏设备检测到陀螺仪后会自动切换为体感转向，并隐藏左右方向键——
-    握紧手机，倾斜，然后冲线。
+    四条赛道拥有完全不同的光影、贴图、布景与**各自专属的原创电子配乐**：从霓虹环城的落日天际线，
+    到极光冰原的雪原长弯，每一站都值得反复刷圈。引擎、漂移、氮气、金币、冲线全部为程序化实时合成。
+    小屏设备检测到陀螺仪后会自动切换为体感转向，并隐藏左右方向键——握紧手机，倾斜，然后冲线。
   badges:
     - 原创 IP
     - 4 大主题赛道
-    - 4 位可选车手
+    - 6 位 Q 版车手
     - 漂移 + 氮气
+    - 5 首原创配乐
     - 陀螺仪体感
   meta:
     - label: 类型
@@ -62,11 +63,15 @@
     - en: N2O BOOST
       title: 全速氮气
       icon: /images/kenney/icons/target.png
-      desc: 漂移、星糖与加速带都会充能。能量满 100 后一键释放，三秒极速狂飙，表头直冲 330+ km/h。
+      desc: 漂移集气、拾取星糖金币、压过路面加速带都会充能。能量满 100 后一键释放，三秒极速狂飙，表头直冲 330+ km/h。
     - en: PERFECT LINE
       title: 弯道艺术
       icon: /images/kenney/icons/gamepad.png
-      desc: 漂移会大幅抵消离心力。压到草地或雪地会明显掉速，学会在弯心贴住内侧，才能把每一秒都留在赛道上。
+      desc: 漂移会大幅抵消离心力，追尾相机还会提前看向弯心。压上宽阔的糖果色缓冲区会掉速，学会贴住内侧才能把每一秒都留在赛道上。
+    - en: Q-STYLE WORLD
+      title: Q 版主题世界
+      icon: /images/kenney/icons/star.png
+      desc: 大头车手、耳机与天线头盔、两团喷射尾焰；霓虹都市、糖果乐园、国风灯会、极光雪原各自拥有专属贴图路面、地标布景与天空穹顶。
   tracks:
     - index: "01"
       name: 霓虹环城
@@ -75,7 +80,7 @@
       desc: 落日把天际线染成粉紫色，霓虹灯牌在路旁一路亮起。宽阔的街道与流畅的弯道，最适合第一次踩下油门。
       image: /images/games/star-sugar-rush/neon.jpg
       difficulty: 2
-      chips: [宽阔流畅, 新手友好, 单圈约 44 秒]
+      chips: [宽阔街道, 霓虹夜景, 新手友好]
     - index: "02"
       name: 蜜糖森林
       en: HONEYWOOD
@@ -83,7 +88,7 @@
       desc: 棒棒糖比树还高，纸杯蛋糕盖成了小屋。连续的小 S 弯像太妃糖一样拉长，记得用漂移把甜味甩出来。
       image: /images/games/star-sugar-rush/candy.jpg
       difficulty: 3
-      chips: [连续 S 弯, 节奏轻快, 单圈约 45 秒]
+      chips: [连续 S 弯, 糖果乐园, 节奏轻快]
     - index: "03"
       name: 云上灯会
       en: LANTERN FAIR
@@ -91,7 +96,7 @@
       desc: 暮色里的牌坊与层叠楼阁，红灯笼一路挂到天上。发卡弯和连续变向弯众多，是一张考验节奏的技术型赛道。
       image: /images/games/star-sugar-rush/lantern.jpg
       difficulty: 4
-      chips: [发卡弯, 国风灯会, 集气 +5%]
+      chips: [国风灯会, 连续变向, 节奏考验]
     - index: "04"
       name: 极光冰原
       en: AURORA ICEWAY
@@ -99,7 +104,7 @@
       desc: 欧若拉在雪峰上空流动，冰晶与雪松在路旁闪光。高速长弯接连续变向，冰面让漂移集气更快，是车神的终极试炼。
       image: /images/games/star-sugar-rush/aurora.jpg
       difficulty: 5
-      chips: [高速长弯, 冰面集气 +25%, 终极试炼]
+      chips: [高速长弯, 极光雪原, 终极试炼]
   modes:
     - index: "A"
       en: QUICK RACE
@@ -109,8 +114,8 @@
     - index: "B"
       en: GRAND PRIX
       title: 星糖大奖赛
-      desc: 四站连赛，每站 2 圈，按 10 / 7 / 5 / 3 / 2 / 1 累计积分，可自选发车站，总分最高者捧起金糖杯。
-      meta: 4 站 × 2 圈 · 积分制
+      desc: 每站 2 圈的短程冲刺，6 车同场、节奏更紧凑，适合在熟悉的赛道上连续刷出更快的圈速。
+      meta: 2 圈 · 6 车 · 快节奏
     - index: "C"
       en: TIME ATTACK
       title: 计时挑战
@@ -157,8 +162,8 @@
         - { k: "漂移", v: 按住 + 倾斜入弯 }
   credits:
     - label: 策划 / 程序 / 美术 / 音频
-      value: MARSZM80 原创制作，全部角色、赛道与界面均为程序化绘制与合成
+      value: MARSZM80 原创制作，全部角色、赛道、贴图、界面与 5 首原创配乐 / 音效均为程序化绘制与实时合成
     - label: 视觉参考与粒子贴图
-      value: 粒子贴图与图标来自 Kenney.nl 免费 CC0 资源（Particle Pack / Game Icons / Car Kit）
+      value: 粒子贴图、图标、3D 卡丁车模型与界面字体来自 Kenney.nl 免费 CC0 资源（Particle Pack / Game Icons / Car Kit / UI Pack）
     - label: 站点框架
       value: Hexo 8 静态生成，首页与游戏页均由数据驱动，可快速接入后续作品

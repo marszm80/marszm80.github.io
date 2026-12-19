@@ -1,21 +1,30 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Marszm80.StarSugarRush
 {
-    /// <summary>即时模式 HUD / 菜单 / 触控按钮（英文界面，避免 WebGL 字体缺字问题）。</summary>
+    /// <summary>Q 版即时模式 HUD：中文标题贴图 + Kenney 英文字体、圆角面板、小地图、码表弧线；无陀螺仪小屏才显示左右键。</summary>
     public class HudUI : MonoBehaviour
     {
         private GameManager gm;
         private InputManager input;
         private float u = 1f;
-        private float vw = 1280f;
+        private float vw = 1280f, vh = 720f;
+        private float styledU = -1f;
 
-        private static readonly Color Pink = new Color(1.00f, 0.37f, 0.64f);
-        private static readonly Color Cyan = new Color(0.37f, 0.91f, 1.00f);
-        private static readonly Color Yellow = new Color(1.00f, 0.89f, 0.43f);
-        private static readonly Color Ink = new Color(1.00f, 0.97f, 0.93f);
-        private static readonly Color Dim = new Color(0.72f, 0.69f, 0.86f);
-        private static readonly Color Panel = new Color(0.04f, 0.03f, 0.11f, 0.82f);
+        private Font fontWide, fontNarrow;
+        private GUIStyle panelSt, btnSt, btnCoolSt;
+        private readonly Dictionary<string, GUIStyle> textStyles = new Dictionary<string, GUIStyle>();
+        private readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+        private bool stylesReady;
+
+        private static readonly Color Ink = new Color(1f, 0.97f, 0.94f);
+        private static readonly Color Yellow = new Color(1f, 0.88f, 0.42f);
+        private static readonly Color Cyan = new Color(0.42f, 0.92f, 1f);
+        private static readonly Color Pink = new Color(1f, 0.43f, 0.68f);
+        private static readonly Color Dim = new Color(0.78f, 0.76f, 0.92f);
+        private static readonly Color PanelDark = new Color(0.07f, 0.055f, 0.19f, 0.84f);
+        private static readonly Color PanelSoft = new Color(0.09f, 0.07f, 0.22f, 0.72f);
 
         private void Awake()
         {
@@ -23,6 +32,75 @@ namespace Marszm80.StarSugarRush
             if (gm != null) input = gm.input;
         }
 
+        // ==================== 资源与样式 ====================
+        private Texture2D Tex(string path)
+        {
+            if (texCache.TryGetValue(path, out var t)) return t;
+            t = Resources.Load<Texture2D>(path);
+            texCache[path] = t;
+            return t;
+        }
+
+        private static Texture2D MakeSolid(Color c)
+        {
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            t.SetPixels(new[] { c, c, c, c });
+            t.Apply();
+            return t;
+        }
+
+        private void EnsureStyles()
+        {
+            if (stylesReady) return;
+            stylesReady = true;
+            fontWide = Resources.Load<Font>("Fonts/KenneyFuture");
+            fontNarrow = Resources.Load<Font>("Fonts/KenneyFutureNarrow");
+            if (fontWide == null) fontWide = GUI.skin.font;
+            if (fontNarrow == null) fontNarrow = fontWide;
+
+            var panelTex = Tex("UI/ui_panel") ?? MakeSolid(Color.white);
+            panelSt = new GUIStyle
+            {
+                border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0),
+                stretchWidth = true, stretchHeight = true
+            };
+            panelSt.normal.background = panelTex;
+
+            btnSt = MakeButtonStyle(Tex("UI/ui_btn") ?? MakeSolid(Color.white));
+            btnCoolSt = MakeButtonStyle(Tex("UI/ui_btn_cool") ?? MakeSolid(Color.white));
+        }
+
+        private GUIStyle MakeButtonStyle(Texture2D tex)
+        {
+            var st = new GUIStyle
+            {
+                border = new RectOffset(24, 24, 24, 24), font = fontWide, alignment = TextAnchor.MiddleCenter,
+                richText = false, wordWrap = false, clipping = TextClipping.Clip,
+                padding = new RectOffset(10, 10, 4, 10), margin = new RectOffset(0, 0, 0, 0)
+            };
+            st.normal.background = tex; st.hover.background = tex; st.active.background = tex; st.focused.background = tex;
+            st.normal.textColor = new Color(0.16f, 0.08f, 0.3f);
+            st.hover.textColor = st.normal.textColor; st.active.textColor = st.normal.textColor; st.focused.textColor = st.normal.textColor;
+            return st;
+        }
+
+        private GUIStyle TextSt(int size, TextAnchor anchor, bool narrow, bool bold)
+        {
+            string key = size + "|" + (int)anchor + "|" + (narrow ? 1 : 0) + "|" + (bold ? 1 : 0);
+            if (textStyles.TryGetValue(key, out var st)) return st;
+            st = new GUIStyle(GUI.skin.label)
+            {
+                font = narrow ? fontNarrow : fontWide,
+                fontSize = Mathf.Max(8, Mathf.RoundToInt(size * u)),
+                fontStyle = bold ? FontStyle.Bold : FontStyle.Normal,
+                alignment = anchor, wordWrap = false, richText = false, clipping = TextClipping.Overflow,
+                padding = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0)
+            };
+            textStyles[key] = st;
+            return st;
+        }
+
+        // ==================== 绘制辅助 ====================
         private void Box(float x, float y, float w, float h, Color c)
         {
             var old = GUI.color; GUI.color = c;
@@ -30,62 +108,102 @@ namespace Marszm80.StarSugarRush
             GUI.color = old;
         }
 
-        private void Label(float x, float y, float w, float h, string text, int size, Color c, FontStyle fs = FontStyle.Normal, TextAnchor anchor = TextAnchor.MiddleLeft, bool shadow = true)
+        private void DrawTex(string path, float x, float y, float w, float h)
         {
-            var st = new GUIStyle(GUI.skin.label)
+            var t = Tex(path);
+            if (t != null) GUI.DrawTexture(new Rect(x * u, y * u, w * u, h * u), t, ScaleMode.StretchToFill, true);
+        }
+
+        /// <summary>按原始宽高比绘制 PNG（对齐：0 左 1 中 2 右），垂直方向在 [y, y+maxH] 内居中。</summary>
+        private void Sprite(string path, float x, float y, float maxW, float maxH, Color tint, int align = 0, float alpha = 1f)
+        {
+            var t = Tex(path);
+            if (t == null) return;
+            float aspect = t.width / (float)t.height;
+            float w = maxW, h = w / aspect;
+            if (h > maxH) { h = maxH; w = h * aspect; }
+            float px = align == 1 ? x - w * 0.5f : align == 2 ? x - w : x;
+            float py = y + (maxH - h) * 0.5f;
+            var old = GUI.color; var c = tint; c.a = alpha; GUI.color = c;
+            GUI.DrawTexture(new Rect(px * u, py * u, w * u, h * u), t, ScaleMode.StretchToFill, true);
+            GUI.color = old;
+        }
+
+        private void LabelSprite(string key, float x, float y, float maxW, float maxH, int align = 0, float alpha = 1f)
+        {
+            Sprite("UI/Labels/" + key, x, y, maxW, maxH, Color.white, align, alpha);
+        }
+
+        private void RoundBox(float x, float y, float w, float h, Color tint)
+        {
+            var old = GUI.backgroundColor; GUI.backgroundColor = tint;
+            GUI.Box(new Rect(x * u, y * u, w * u, h * u), GUIContent.none, panelSt);
+            GUI.backgroundColor = old;
+        }
+
+        private bool RoundButton(float x, float y, float w, float h, Color tint, string text = "", int fontSize = 20, Color? textColor = null, bool cool = false)
+        {
+            Rect r = new Rect(x * u, y * u, w * u, h * u);
+            bool hover = r.Contains(Event.current.mousePosition) && !input.smallScreen;
+            var oldBg = GUI.backgroundColor; var oldCt = GUI.contentColor;
+            Color bg = hover ? Color.Lerp(tint, Color.white, 0.22f) : tint;
+            GUI.backgroundColor = bg;
+            if (textColor.HasValue) GUI.contentColor = textColor.Value;
+            var st = cool ? btnCoolSt : btnSt;
+            if (fontSize > 0)
             {
-                fontSize = Mathf.Max(8, Mathf.RoundToInt(size * u)), fontStyle = fs, alignment = anchor,
-                wordWrap = false, richText = false, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, 0, 0)
-            };
+                int keySize = Mathf.Max(9, Mathf.RoundToInt(fontSize * u));
+                if (st.fontSize != keySize) st.fontSize = keySize;
+            }
+            bool hit = GUI.Button(r, text, st);
+            GUI.backgroundColor = oldBg; GUI.contentColor = oldCt;
+            return hit;
+        }
+
+        private void Text(float x, float y, float w, float h, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, bool narrow = false, bool bold = false, bool shadow = true)
+        {
+            var st = TextSt(size, anchor, narrow, bold);
             var r = new Rect(x * u, y * u, w * u, h * u);
-            if (shadow) { st.normal.textColor = new Color(0f, 0f, 0f, 0.55f); GUI.Label(new Rect(r.x + 2f * u, r.y + 2f * u, r.width, r.height), text, st); }
-            st.normal.textColor = c;
+            if (shadow)
+            {
+                Color sc = new Color(0.05f, 0.03f, 0.14f, 0.75f * color.a);
+                st.normal.textColor = sc;
+                GUI.Label(new Rect(r.x + 2f * u, r.y + 2.5f * u, r.width, r.height), text, st);
+            }
+            st.normal.textColor = color;
             GUI.Label(r, text, st);
         }
 
-        private bool Button(float x, float y, float w, float h, string text, Color bg, Color fg, int fontSize = 18)
+        /// <summary>在像素坐标系里画一条可旋转线段（用 1x1 贴图）。</summary>
+        private void DrawSegment(Vector2 a, Vector2 b, float thicknessPx, Color c)
         {
-            var r = new Rect(x * u, y * u, w * u, h * u);
-            var st = new GUIStyle(GUI.skin.button)
-            {
-                fontSize = Mathf.Max(9, Mathf.RoundToInt(fontSize * u)), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter,
-                border = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0), padding = new RectOffset(4, 4, 2, 2)
-            };
-            st.normal.background = MakeTex(bg);
-            st.hover.background = MakeTex(bg * 1.12f + new Color(0.04f, 0.04f, 0.04f, 0f));
-            st.active.background = MakeTex(bg * 0.86f);
-            st.normal.textColor = fg; st.hover.textColor = fg; st.active.textColor = fg;
-            return GUI.Button(r, text, st);
+            Vector2 d = b - a;
+            float len = d.magnitude;
+            if (len < 0.5f) return;
+            Vector2 mid = (a + b) * 0.5f;
+            float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            var m = GUI.matrix; var old = GUI.color;
+            GUIUtility.RotateAroundPivot(ang, mid);
+            GUI.color = c;
+            GUI.DrawTexture(new Rect(mid.x - len * 0.5f, mid.y - thicknessPx * 0.5f, len, thicknessPx), Texture2D.whiteTexture);
+            GUI.color = old;
+            GUI.matrix = m;
         }
 
-        private static Texture2D MakeTex(Color c)
-        {
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            t.SetPixels(new[] { c, c, c, c }); t.Apply();
-            return t;
-        }
-
-        /// <summary>可按住不放的触控按钮（WebGL 中触摸会映射为鼠标按下）。</summary>
-        private bool Hold(float x, float y, float size, string label, bool held, Color col)
-        {
-            Rect r = new Rect(x * u, y * u, size * u, size * u);
-            Event e = Event.current;
-            if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { held = true; e.Use(); }
-            if (held && !Input.GetMouseButton(0)) held = false;
-            Box(x, y, size, size, held ? col * 1.25f + new Color(0.08f, 0.08f, 0.08f, 0f) : new Color(col.r, col.g, col.b, 0.55f));
-            Box(x + 2f, y + 2f, size - 4f, 2f, new Color(1f, 1f, 1f, 0.22f));
-            Label(x, y - 1f, size, size, label, Mathf.RoundToInt(size * 0.34f), Color.white, FontStyle.Bold, TextAnchor.MiddleCenter, true);
-            return held;
-        }
-
-        private static Color WithA(Color c, float a) { c.a = a; return c; }
-
+        // ==================== 主入口 ====================
         private void OnGUI()
         {
             if (gm == null) { gm = GetComponent<GameManager>(); if (gm == null) return; input = gm.input; }
             if (input == null) input = gm.input;
             u = Mathf.Max(0.45f, Screen.height / 720f);
             vw = Screen.width / u;
+            vh = Screen.height / u;
+            if (!Mathf.Approximately(styledU, u))
+            {
+                styledU = u;
+                textStyles.Clear();
+            }
+            EnsureStyles();
 
             if (gm.phase == GameManager.Phase.Menu) { DrawMenu(); return; }
             DrawHud();
@@ -94,142 +212,311 @@ namespace Marszm80.StarSugarRush
             else DrawTouch();
         }
 
+        // ==================== 菜单 ====================
         private void DrawMenu()
         {
-            float pw = Mathf.Min(590f, vw - 36f);
-            float ph = Mathf.Min(600f, 720f / u - 30f);
-            Box(22, 46, pw, ph, Panel);
-            Box(22, 46, 5, ph, Pink);
-            Label(52, 64, pw - 60, 24, "MARSZM80 GAMES  ·  UNITY WEBGL EDITION", 12, Cyan, FontStyle.Bold);
-            Label(50, 88, pw - 50, 76, "STAR SUGAR RUSH", 58, Yellow, FontStyle.Bold);
-            Label(52, 158, pw - 60, 30, "A cute arcade kart racer - drift, boost & tilt to win!", 17, Ink);
-            Label(52, 188, pw - 60, 24, "4 worlds  /  6 karts  /  drift charge  /  N2O boost", 13, Dim);
+            var def = GameData.Tracks[Mathf.Clamp(gm.trackIndex, 0, GameData.Tracks.Length - 1)];
+            float pw = Mathf.Min(560f, vw - 36f);
+            float ph = Mathf.Min(676f, vh - 30f);
+            float px = 26f, py = 22f;
+            RoundBox(px, py, pw, ph, new Color(0.07f, 0.05f, 0.18f, 0.86f));
+            // 顶部霓虹条
+            Box(px + 24f, py + ph - 6f, pw - 48f, 3f, new Color(1f, 0.43f, 0.68f, 0.8f));
 
-            float y = 232f; float bw = pw - 76f; float bh = 44f; float gap = 10f;
-            TrackBuilder tb = gm.trackBuilder;
-            string trackName = tb != null ? GameData.Tracks[gm.trackIndex].name : "";
-            string[] modeNames = { "QUICK RACE  (3 laps, 6 karts)", "TIME ATTACK  (3 laps, solo)", "GRAND PRIX  (2 laps, points rush)" };
-            string[] charNames = { "YAN - Rocket Start", "MINT - Corner Queen", "HOSHI - Star Drift", "TUANZI - Lucky Sweet", "KURO - Night Cruise", "PEACH - Soda Pop" };
-            if (Button(52, y, bw, bh, "TRACK   " + trackName + "   (Tab)", new Color(0.16f, 0.12f, 0.34f, 0.95f), Ink)) gm.CycleTrack(); y += bh + gap;
-            if (Button(52, y, bw, bh, "MODE    " + modeNames[gm.mode], new Color(0.16f, 0.12f, 0.34f, 0.95f), Ink)) gm.CycleMode(); y += bh + gap;
-            if (Button(52, y, bw, bh, "DRIVER  " + charNames[gm.selectedChar % charNames.Length], new Color(0.16f, 0.12f, 0.34f, 0.95f), Ink)) gm.CycleCharacter(); y += bh + gap;
-            if (Button(52, y, bw, bh, "LEVEL   " + GameData.Difficulty.Names[gm.difficulty], new Color(0.16f, 0.12f, 0.34f, 0.95f), Ink)) gm.CycleDifficulty(); y += bh + 18f;
-            if (Button(52, y, bw, 62f, "START RACE  ▶", Yellow, new Color(0.13f, 0.06f, 0.24f), 25)) gm.StartRace(); y += 76f;
-            Label(52, y, pw - 70, 22, "W/↑ throttle · A D steer · Shift drift · Space nitro · R reset", 12, Dim);
-            y += 24f;
-            Label(52, y, pw - 70, 22, gm.gyroOn ? "GYRO ACTIVE: tilt your phone to steer (arrow keys hidden)" : "Small screens with a gyroscope switch to tilt steering automatically", 12, gm.gyroOn ? Cyan : Dim);
-            Label(vw - 430, 26, 400, 22, "Kenney.nl CC0 art kit · procedural levels", 11, WithA(Ink, 0.55f), FontStyle.Normal, TextAnchor.MiddleRight);
+            Sprite("UI/logo", px + 26f, py + 10f, 400f, 150f, Color.white);
+            LabelSprite("menu_sub", px + 32f, py + 160f, 470f, 26f);
+            Sprite("UI/track_" + def.id, px + 20f, py + 190f, 320f, 86f, Color.white);
+            // 车手色标
+            Text(px + pw - 168f, py + 206f, 150f, 22f, "DRIVER", 11, Dim, TextAnchor.MiddleRight, true);
+            string driver = GameData.KartNames[gm.selectedChar % GameData.KartNames.Length];
+            Text(px + pw - 168f, py + 224f, 150f, 28f, driver, 21, GameData.KartColors[gm.selectedChar % GameData.KartColors.Length], TextAnchor.MiddleRight, false, false);
+            Box(px + pw - 116f, py + 256f, 98f, 5f, GameData.KartColors[gm.selectedChar % GameData.KartColors.Length]);
+
+            float bx = px + 28f, bw = pw - 56f, bh = 48f, gap = 10f, y = py + 292f;
+            string[] modeNames = { "QUICK RACE - 3 LAPS - 6 KARTS", "TIME ATTACK - 3 LAPS - SOLO", "GRAND PRIX - 2 LAPS - RUSH" };
+            string[] charNotes = { "ROCKET START", "CORNER QUEEN", "STAR DRIFT", "LUCKY SWEET", "NIGHT CRUISE", "SODA POP" };
+            string trackVal = (gm.trackIndex + 1) + "/4  " + def.name + "  (TAB)";
+            string modeVal = modeNames[gm.mode % modeNames.Length];
+            string driverVal = driver + " - " + charNotes[gm.selectedChar % charNotes.Length];
+            string levelVal = GameData.Difficulty.Names[gm.difficulty % GameData.Difficulty.Names.Length];
+
+            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleTrack();
+            DrawMenuRow(bx, y, bw, bh, "track", trackVal); y += bh + gap;
+            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleMode();
+            DrawMenuRow(bx, y, bw, bh, "mode", modeVal); y += bh + gap;
+            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleCharacter();
+            DrawMenuRow(bx, y, bw, bh, "driver", driverVal); y += bh + gap;
+            if (RoundButton(bx, y, bw, bh, new Color(0.72f, 0.78f, 1f, 0.92f), "", 0, null, true)) gm.CycleDifficulty();
+            DrawMenuRow(bx, y, bw, bh, "level", levelVal); y += bh + 14f;
+
+            // 开始按钮：先画一层深色描边阴影，再画按钮本体与中文标题
+            RoundBox(bx, y + 6f, bw, 74f, new Color(0.1f, 0.05f, 0.24f, 0.75f));
+            float pulse = 0.9f + 0.1f * Mathf.Sin(Time.unscaledTime * 4.5f);
+            bool start = RoundButton(bx, y, bw, 74f, new Color(1f, 0.86f * pulse + 0.12f, 0.5f, 1f), "", 0);
+            LabelSprite("start", bx + bw * 0.5f, y + 10f, 232f, 50f, 1);
+            Text(bx + bw - 64f, y + 12f, 52f, 50f, ">>", 20, new Color(0.3f, 0.12f, 0.3f), TextAnchor.MiddleRight);
+            if (start) gm.StartRace();
+            y += 74f + 12f;
+
+            Text(bx + 2f, y, bw, 20f, "W / UP  THROTTLE  |  A D  STEER  |  SHIFT  DRIFT  |  SPACE  N2O  |  R  RESET", 12, Dim, TextAnchor.MiddleLeft, true);
+            y += 21f;
+            bool touch = input != null && input.smallScreen;
+            string hint = gm.gyroOn ? "GYRO ACTIVE: TILT TO STEER - ARROWS HIDDEN" : (touch ? "AUTO THROTTLE ON - DRIFT / N2O BUTTONS AT RIGHT" : "SMALL SCREENS WITH A GYROSCOPE SWITCH TO TILT STEERING");
+            Text(bx + 2f, y, bw, 20f, hint, 11, gm.gyroOn ? Cyan : new Color(0.72f, 0.72f, 0.9f, 0.85f), TextAnchor.MiddleLeft, true);
+
+            Text(vw - 420f, vh - 26f, 400f, 22f, "KENNEY.NL CC0 ART KIT  |  UNITY 6 WEBGL", 11, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, true);
         }
 
+        private void DrawMenuRow(float x, float y, float w, float h, string labelKey, string value)
+        {
+            LabelSprite(labelKey, x + 18f, y + 9f, 92f, 30f);
+            Text(x + 122f, y + 1f, w - 160f, h - 6f, value, 17, new Color(0.1f, 0.06f, 0.24f), TextAnchor.MiddleLeft, true, true, false);
+            Text(x + w - 40f, y + 1f, 28f, h - 6f, ">", 24, new Color(0.25f, 0.16f, 0.42f), TextAnchor.MiddleCenter, false, true, false);
+        }
+
+        // ==================== 比赛 HUD ====================
         private void DrawHud()
         {
-            float margin = 22f;
-            Box(margin, margin, 190, 78, Panel);
-            Box(margin, margin, 5, 78, Yellow);
-            Label(margin + 16, margin + 4, 60, 20, "POS", 11, Yellow, FontStyle.Bold);
-            Label(margin + 14, margin + 20, 120, 52, gm.playerRank.ToString(), 48, Ink, FontStyle.Bold);
-            Label(margin + 74, margin + 42, 100, 24, "/ " + gm.karts.Count, 16, Dim);
+            var p = gm.player;
+            if (p == null) return;
+            float m = 16f;
 
-            Box(margin, margin + 88, 110, 44, Panel);
-            Label(margin + 10, margin + 94, 90, 14, "LAP", 9, Dim, FontStyle.Bold);
-            Label(margin + 10, margin + 106, 92, 24, Mathf.Min(gm.player.lap, gm.TotalLaps) + "/" + gm.TotalLaps, 17, Ink, FontStyle.Bold);
-            Box(margin + 118, margin + 88, 150, 44, Panel);
-            Label(margin + 128, margin + 94, 130, 14, "TIME", 9, Dim, FontStyle.Bold);
-            Label(margin + 128, margin + 106, 134, 24, GameManager.FormatTime(gm.raceTime), 17, Ink, FontStyle.Bold);
+            // 左上：名次
+            RoundBox(m, m, 164f, 88f, PanelDark);
+            LabelSprite("pos", m + 14f, m + 8f, 58f, 22f);
+            Text(m + 12f, m + 24f, 96f, 58f, gm.playerRank.ToString(), 48, Yellow, TextAnchor.MiddleLeft, false, false);
+            Text(m + 78f, m + 44f, 80f, 30f, "/ " + (gm.mode == 1 ? 1 : gm.karts.Count), 17, Dim, TextAnchor.MiddleLeft, true);
 
-            // 右上：速度 + 氮气
-            float rw = 224f, rx = vw - rw - margin;
-            Box(rx, margin, rw, 78, Panel);
-            Label(rx + 14, margin + 6, rw - 20, 14, "SPEED  km/h", 9, Dim, FontStyle.Bold);
-            Label(rx + 12, margin + 14, rw - 20, 54, Mathf.RoundToInt(gm.player.speed * GameData.DisplaySpeedScale).ToString(), 42, gm.player.boostTime > 0f ? Cyan : Ink, FontStyle.Bold, TextAnchor.MiddleRight);
-            Box(rx, margin + 88, rw, 42, Panel);
-            Label(rx + 14, margin + 92, 120, 14, "N2O  " + Mathf.RoundToInt(gm.player.energy) + "%", 10, Yellow, FontStyle.Bold);
-            Box(rx + 14, margin + 112, rw - 28, 10, new Color(1f, 1f, 1f, 0.14f));
-            Box(rx + 14, margin + 112, (rw - 28) * Mathf.Clamp01(gm.player.energy / 100f), 10, gm.player.energy >= 100f ? Yellow : Cyan);
+            // 圈数 / 时间
+            RoundBox(m, m + 96f, 120f, 46f, PanelSoft);
+            LabelSprite("lap", m + 12f, m + 106f, 44f, 20f);
+            Text(m + 58f, m + 102f, 60f, 34f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, 20, Ink, TextAnchor.MiddleLeft, false, false);
+            RoundBox(m + 128f, m + 96f, 156f, 46f, PanelSoft);
+            LabelSprite("time", m + 138f, m + 106f, 44f, 20f);
+            Text(m + 184f, m + 102f, 96f, 34f, GameManager.FormatTime(gm.raceTime), 16, Ink, TextAnchor.MiddleLeft, true, false);
 
-            // 顶部中央提示
+            // 小地图
+            DrawMinimap(m, m + 150f, 148f, 114f);
+
+            // 右上：码表
+            float rx = vw - 246f;
+            RoundBox(rx, m, 230f, 92f, PanelDark);
+            LabelSprite("speed", rx + 14f, m + 9f, 54f, 20f);
+            int kmh = Mathf.RoundToInt(p.speed * GameData.DisplaySpeedScale);
+            Color spCol = p.boostTime > 0f ? Cyan : Ink;
+            Text(rx + 56f, m + 14f, 162f, 62f, kmh.ToString(), 46, spCol, TextAnchor.MiddleRight, false, false);
+            Text(rx + 18f, m + 66f, 100f, 18f, "KM/H", 12, Dim, TextAnchor.MiddleLeft, true);
+            // 弧形刻度（放在氮气条下方，避免重叠）
+            float acx = rx + 115f, acy = m + 214f, arad = 58f;
+            DrawSpeedArc(acx, acy, arad, Mathf.Clamp01(p.speed / (GameData.MaxSpeed * 1.36f)));
+            // 氮气条
+            float nx = rx, ny = m + 98f, nw = 230f, nh = 42f;
+            RoundBox(nx, ny, nw, nh, PanelSoft);
+            Text(nx + 14f, ny + 5f, 100f, 18f, "N2O", 13, Yellow, TextAnchor.MiddleLeft, false, false);
+            Text(nx + nw - 66f, ny + 5f, 54f, 18f, Mathf.RoundToInt(p.energy) + "%", 13, p.energy >= 100f ? Yellow : Cyan, TextAnchor.MiddleRight, true);
+            Box(nx + 14f, ny + 26f, nw - 28f, 10f, new Color(1f, 1f, 1f, 0.14f));
+            float fill = (nw - 28f) * Mathf.Clamp01(p.energy / 100f);
+            if (p.energy >= 100f)
+            {
+                float pl = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 9f);
+                Box(nx + 14f, ny + 24f, fill, 14f, new Color(1f, 0.9f, 0.4f, 0.35f * pl));
+                Box(nx + 14f, ny + 26f, fill, 10f, Yellow);
+            }
+            else Box(nx + 14f, ny + 26f, fill, 10f, Cyan);
+
+            // 顶部中央横幅
             if (!string.IsNullOrEmpty(gm.bannerText))
             {
-                float bw = Mathf.Max(260f, gm.bannerText.Length * 15f + 60f);
-                Box(vw * 0.5f - bw * 0.5f, 112, bw, 52, Panel);
-                Box(vw * 0.5f - bw * 0.5f, 160, bw, 4, Pink);
-                Label(vw * 0.5f - bw * 0.5f, 112, bw, 50, gm.bannerText, 27, Yellow, FontStyle.Bold, TextAnchor.MiddleCenter);
+                if (!string.IsNullOrEmpty(gm.bannerKey))
+                {
+                    LabelSprite(gm.bannerKey, vw * 0.5f, 96f, 540f, 110f, 1);
+                }
+                else
+                {
+                    float bw = Mathf.Max(240f, gm.bannerText.Length * 22f + 70f);
+                    RoundBox(vw * 0.5f - bw * 0.5f, 112f, bw, 56f, new Color(0.07f, 0.05f, 0.2f, 0.82f));
+                    Box(vw * 0.5f - bw * 0.5f + 24f, 164f, bw - 48f, 4f, Pink);
+                    Text(vw * 0.5f - bw * 0.5f, 110f, bw, 54f, gm.bannerText, 26, Yellow, TextAnchor.MiddleCenter, false, false);
+                }
             }
 
-            // 左下提示 / 体感状态
+            // 左下提示
             if (gm.gyroOn)
             {
-                Box(margin, 720 - 78, 300, 52, new Color(0.05f, 0.12f, 0.24f, 0.86f));
-                Box(margin, 720 - 78, 5, 52, Cyan);
-                Label(margin + 16, 720 - 74, 270, 20, "GYRO STEERING ACTIVE", 13, Cyan, FontStyle.Bold);
-                float mid = margin + 16 + 135f;
-                Box(margin + 16, 720 - 46, 270, 10, new Color(1f, 1f, 1f, 0.16f));
-                float bar = Mathf.Clamp01(input.steer * 0.5f + 0.5f) * 270f;
-                Box(margin + 16, 720 - 46, bar, 10, Cyan);
-                Box(mid, 720 - 48, 2, 14, new Color(0.04f, 0.05f, 0.12f, 0.9f));
+                float gx = m, gy = vh - 114f;
+                RoundBox(gx, gy, 300f, 74f, new Color(0.06f, 0.14f, 0.28f, 0.86f));
+                LabelSprite("gyro_tip", gx + 16f, gy + 9f, 110f, 24f);
+                float bx0 = gx + 16f, bwid = 268f, by = gy + 44f;
+                Box(bx0, by, bwid, 10f, new Color(1f, 1f, 1f, 0.16f));
+                float bar = Mathf.Clamp01(input.steer * 0.5f + 0.5f) * bwid;
+                Box(bx0, by, bar, 10f, Cyan);
+                Box(bx0 + bwid * 0.5f - 1f, by - 3f, 2f, 16f, new Color(0.04f, 0.05f, 0.12f, 0.95f));
+                LabelSprite("gyro_tip2", gx, gy + 78f, 320f, 18f, 0, 0.9f);
             }
-            else
+            else if (!input.smallScreen)
             {
-                Box(margin, 720 - 60, 410, 36, Panel);
-                Label(margin + 14, 720 - 56, 390, 28, gm.player.drifting ? "DRIFTING - release to mini boost!" : "Hold SHIFT + steer to drift & charge N2O", 13, gm.player.drifting ? Yellow : Dim);
+                float gx = m, gy = vh - 56f;
+                RoundBox(gx, gy, 420f, 40f, PanelDark);
+                if (p.drifting) LabelSprite("drift_tip2", gx + 16f, gy + 6f, 150f, 28f);
+                else LabelSprite("drift_tip", gx + 16f, gy + 8f, 300f, 24f);
             }
+        }
 
-            // 小屏上显示体感校准提示
-            if (gm.gyroOn)
+        private void DrawSpeedArc(float cx, float cy, float radius, float pct)
+        {
+            const int ticks = 23;
+            for (int i = 0; i < ticks; i++)
             {
-                Label(margin, 720 - 104, 360, 22, "Tilt to steer · press C to re-center", 11, WithA(Cyan, 0.85f), FontStyle.Normal, TextAnchor.MiddleLeft);
+                float t = i / (float)(ticks - 1);
+                float ang = Mathf.Lerp(148f, 392f, t) * Mathf.Deg2Rad;
+                float dx = Mathf.Cos(ang), dy = Mathf.Sin(ang);
+                bool lit = t <= pct + 0.001f;
+                Color c = t < 0.55f ? new Color(0.35f, 0.9f, 1f) : (t < 0.82f ? new Color(1f, 0.88f, 0.35f) : new Color(1f, 0.42f, 0.66f));
+                if (!lit) c = new Color(1f, 1f, 1f, 0.18f);
+                float r1 = radius - 2f;
+                float r0 = radius - (lit ? 15f : 9f);
+                Vector2 a = new Vector2(cx + dx * r0, cy + dy * r0) * u;
+                Vector2 b = new Vector2(cx + dx * r1, cy + dy * r1) * u;
+                DrawSegment(a, b, 6.5f * u, c);
+            }
+        }
+
+        private void DrawMinimap(float x, float y, float w, float h)
+        {
+            var tb = gm.trackBuilder;
+            if (tb == null || tb.minimap == null || tb.minimap.Length < 2) return;
+            RoundBox(x, y, w, h, new Color(0.06f, 0.05f, 0.16f, 0.74f));
+            float pad = 13f;
+            float iw = w - pad * 2f, ih = h - pad * 2f;
+            var pts = tb.minimap;
+            Color roadCol = new Color(1f, 1f, 1f, 0.82f);
+            for (int i = 0; i < pts.Length; i++)
+            {
+                Vector2 a = pts[i], b = pts[(i + 1) % pts.Length];
+                Vector2 pa = new Vector2(x + pad + a.x * iw, y + pad + a.y * ih) * u;
+                Vector2 pb = new Vector2(x + pad + b.x * iw, y + pad + b.y * ih) * u;
+                DrawSegment(pa, pb, 3.4f * u, roadCol);
+            }
+            for (int i = 0; i < gm.karts.Count; i++)
+            {
+                var k = gm.karts[i];
+                if (k == null || !k.gameObject.activeSelf) continue;
+                Vector2 mp = tb.MinimapPos(k.s);
+                float px = (x + pad + mp.x * iw) * u, py = (y + pad + mp.y * ih) * u;
+                float r = (k == gm.player ? 6.5f : 4.2f) * u;
+                var dot = Tex("UI/glow_dot");
+                var old = GUI.color;
+                GUI.color = k == gm.player ? new Color(1f, 0.9f, 0.3f) : k.color;
+                if (dot != null) GUI.DrawTexture(new Rect(px - r, py - r, r * 2f, r * 2f), dot, ScaleMode.StretchToFill, true);
+                else GUI.DrawTexture(new Rect(px - r * 0.5f, py - r * 0.5f, r, r), Texture2D.whiteTexture);
+                GUI.color = old;
             }
         }
 
         private void DrawCountdown()
         {
             int n = Mathf.CeilToInt(gm.countdown);
-            string t = n > 0 ? n.ToString() : "GO!";
-            Box(vw * 0.5f - 120, 190, 240, 150, new Color(0.03f, 0.02f, 0.08f, 0.55f));
-            Label(vw * 0.5f - 140, 190, 280, 150, t, 118, n > 0 ? Ink : Yellow, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label(vw * 0.5f - 300, 350, 600, 26, gm.gyroOn ? "Tilt your phone to steer - hold DRIFT to charge" : (input.smallScreen ? "Auto throttle on - tap DRIFT / NITRO at the bottom right" : "Hold W / Up during countdown for a PERFECT START"), 15, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
+            if (n > 0)
+            {
+                float pop = 1f + Mathf.Clamp01((gm.countdown - (n - 1)) - 0.72f) * 0.55f;
+                RoundBox(vw * 0.5f - 86f, 176f, 172f, 150f, new Color(0.05f, 0.035f, 0.15f, 0.55f));
+                Text(vw * 0.5f - 100f, 168f, 200f, 156f, n.ToString(), Mathf.RoundToInt(112f * pop), Ink, TextAnchor.MiddleCenter, false, false);
+            }
+            else LabelSprite("go", vw * 0.5f, 168f, 320f, 150f, 1);
+
+            string hintKey = gm.gyroOn ? "gyro_count" : (input.smallScreen ? "touch_hint" : "perfect_hint");
+            float hw = Mathf.Min(620f, vw - 30f);
+            LabelSprite(hintKey, vw * 0.5f, 346f, Mathf.Min(460f, hw), 34f, 1);
         }
 
+        // ==================== 结算 ====================
         private void DrawResults()
         {
-            float w = Mathf.Min(700f, vw - 40f);
-            float x = (vw - w) * 0.5f, y = 110f, h = 500f;
-            Box(0, 0, vw, 720, new Color(0.02f, 0.015f, 0.06f, 0.72f));
-            Box(x, y, w, h, new Color(0.05f, 0.035f, 0.14f, 0.96f));
-            Box(x, y, w, 6, Pink);
-            Label(x + 34, y + 24, w - 68, 24, "RACE COMPLETE", 13, Yellow, FontStyle.Bold);
-            string title = gm.playerRank == 1 ? "CHAMPION!" : gm.playerRank <= 3 ? "ON THE PODIUM!" : "GOOD RUN!";
-            Label(x + 32, y + 46, w - 60, 60, title, 46, Ink, FontStyle.Bold);
-            Label(x + 36, y + 108, w - 70, 24, "You finished P" + gm.playerRank + "  ·  Best lap " + (gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--"), 15, Cyan);
-            float ry = y + 148f;
+            float w = Mathf.Min(690f, vw - 30f);
+            float h = Mathf.Min(548f, vh - 24f);
+            float x = (vw - w) * 0.5f, y = (vh - h) * 0.5f;
+            Box(0f, 0f, vw, vh, new Color(0.02f, 0.015f, 0.06f, 0.72f));
+            RoundBox(x, y, w, h, new Color(0.07f, 0.05f, 0.18f, 0.97f));
+            Box(x + 28f, y + h - 6f, w - 56f, 3f, new Color(1f, 0.43f, 0.68f, 0.85f));
+            LabelSprite("result_title", x + 34f, y + 22f, 140f, 24f);
+
+            string titleKey = gm.mode == 1 ? "goodrun" : (gm.playerRank == 1 ? "champion" : (gm.playerRank <= 3 ? "podium" : "goodrun"));
+            LabelSprite(titleKey, x + 30f, y + 46f, 380f, 92f);
+
+            float sy = y + 142f;
+            LabelSprite("best_lap", x + 36f, sy, 78f, 22f);
+            Text(x + 122f, sy - 4f, 140f, 30f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", 18, Cyan, TextAnchor.MiddleLeft, false, false);
+            LabelSprite("coin", x + w - 170f, sy, 54f, 22f);
+            Text(x + w - 106f, sy - 4f, 80f, 30f, "x " + gm.player.coinCount, 18, Yellow, TextAnchor.MiddleLeft, false, false);
+
+            float ry = y + 180f;
             if (gm.results != null)
             {
                 for (int i = 0; i < gm.results.Length; i++)
                 {
                     bool me = gm.results[i].Contains("(YOU)");
-                    Box(x + 30, ry - 2, w - 60, 36, me ? new Color(1f, 0.37f, 0.64f, 0.24f) : new Color(1f, 1f, 1f, 0.045f));
-                    Label(x + 44, ry, w - 90, 32, gm.results[i], 16, me ? Yellow : Ink, me ? FontStyle.Bold : FontStyle.Normal);
-                    ry += 42f;
+                    if (me) RoundBox(x + 28f, ry - 2f, w - 56f, 36f, new Color(1f, 0.45f, 0.68f, 0.55f));
+                    else Box(x + 28f, ry - 2f, w - 56f, 36f, new Color(1f, 1f, 1f, 0.05f));
+                    Text(x + 44f, ry - 1f, w - 90f, 34f, gm.results[i], 15, me ? Color.white : Ink, TextAnchor.MiddleLeft, true, false, true);
+                    ry += 40f;
                 }
             }
-            if (Button(x + 34, y + h - 74, 270, 46, "RACE AGAIN  (Enter)", Yellow, new Color(0.13f, 0.06f, 0.24f), 18)) gm.StartRace();
-            if (Button(x + 320, y + h - 74, 250, 46, "BACK TO MENU  (Esc)", new Color(0.18f, 0.14f, 0.36f, 0.95f), Ink, 18)) gm.BackToMenu();
+            float by = y + h - 74f;
+            bool again = RoundButton(x + 34f, by, 286f, 52f, new Color(1f, 0.86f, 0.5f, 1f), "", 0);
+            LabelSprite("again", x + 34f + 143f, by + 9f, 150f, 34f, 1);
+            if (again) gm.StartRace();
+            bool menu = RoundButton(x + 336f, by, 286f, 52f, new Color(0.74f, 0.8f, 1f, 0.94f), "", 0, null, true);
+            LabelSprite("menu", x + 336f + 143f, by + 9f, 150f, 34f, 1);
+            if (menu) gm.BackToMenu();
+        }
+
+        // ==================== 触控按钮 ====================
+        private bool HoldCircle(float cx, float cy, float size, string labelKey, ref bool held, Color tint, bool pulse = false)
+        {
+            float half = size * 0.5f;
+            Rect r = new Rect((cx - half) * u, (cy - half) * u, size * u, size * u);
+            Event e = Event.current;
+            if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { held = true; e.Use(); }
+            if (held && !Input.GetMouseButton(0)) held = false;
+
+            if (pulse)
+            {
+                var og = GUI.color;
+                float gs = size * (1.34f + 0.08f * Mathf.Sin(Time.unscaledTime * 9f));
+                GUI.color = new Color(1f, 0.93f, 0.45f, 0.85f);
+                var gt = Tex("UI/glow_dot");
+                if (gt != null) GUI.DrawTexture(new Rect((cx - gs * 0.5f) * u, (cy - gs * 0.5f) * u, gs * u, gs * u), gt, ScaleMode.StretchToFill, true);
+                GUI.color = og;
+            }
+            float press = held ? 2.5f : 0f;
+            var tex = Tex("UI/btn_round");
+            var old = GUI.color;
+            GUI.color = held ? Color.Lerp(tint, Color.white, 0.4f) : tint;
+            if (tex != null) GUI.DrawTexture(new Rect(r.x, r.y + press * u, r.width, r.height), tex, ScaleMode.StretchToFill, true);
+            else
+            {
+                GUI.color = new Color(tint.r, tint.g, tint.b, 0.72f);
+                GUI.DrawTexture(new Rect(r.x, r.y + press * u, r.width, r.height), Texture2D.whiteTexture);
+            }
+            GUI.color = old;
+            float lw = size * 0.56f, lh = size * 0.36f;
+            LabelSprite(labelKey, cx, cy - lh * 0.5f + press, lw, lh, 1);
+            return held;
         }
 
         private void DrawTouch()
         {
-            if (!input.smallScreen) return;
-            // 右下：氮气 / 漂移 / 刹车
-            float baseY = 720f - 128f;
+            if (input == null || !input.smallScreen) return;
+            float baseY = vh - 74f;
             if (!gm.gyroOn)
             {
-                // 只有没有陀螺仪时才显示左右方向键
-                input.btnLeft = Hold(24, baseY, 104, "<", input.btnLeft, new Color(0.12f, 0.09f, 0.28f));
-                input.btnRight = Hold(140, baseY, 104, ">", input.btnRight, new Color(0.12f, 0.09f, 0.28f));
+                input.btnLeft = HoldCircle(78f, baseY, 112f, "left", ref input.btnLeft, new Color(0.72f, 0.72f, 1f, 1f));
+                input.btnRight = HoldCircle(206f, baseY, 112f, "right", ref input.btnRight, new Color(0.72f, 0.72f, 1f, 1f));
             }
-            input.btnNitro = Hold(vw - 300, baseY + 14, 88, "N2O", input.btnNitro, new Color(0.18f, 0.32f, 0.52f));
-            input.btnBrake = Hold(vw - 204, baseY + 26, 74, "BRK", input.btnBrake, new Color(0.16f, 0.14f, 0.30f));
-            input.btnDrift = Hold(vw - 120, baseY, 104, "DRIFT", input.btnDrift, new Color(0.62f, 0.22f, 0.46f));
+            bool ready = gm.player != null && gm.player.energy >= 100f;
+            input.btnBrake = HoldCircle(vw - 292f, baseY - 12f, 86f, "brake", ref input.btnBrake, new Color(0.66f, 0.62f, 0.88f, 1f));
+            input.btnNitro = HoldCircle(vw - 196f, baseY - 44f, 104f, "nitro", ref input.btnNitro, new Color(0.42f, 0.74f, 1f, 1f), ready);
+            input.btnDrift = HoldCircle(vw - 86f, baseY - 6f, 126f, "drift", ref input.btnDrift, new Color(1f, 0.44f, 0.64f, 1f));
         }
     }
 }

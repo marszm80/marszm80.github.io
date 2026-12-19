@@ -222,6 +222,9 @@
     const fsBtn = $('#btnFullscreen');
     if (fsBtn) {
       const label = fsBtn.innerHTML;
+      // iPhone Safari 不支持对 div 请求全屏：隐藏无效按钮，避免用户反复点按无反应
+      const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || shell.requestFullscreen || shell.webkitRequestFullscreen);
+      if (!fsSupported) fsBtn.style.display = 'none';
       const onFsChange = () => {
         const on = document.fullscreenElement === shell || document.fullscreenElement === frame;
         fsBtn.innerHTML = on ? '<span class="fs-ico" aria-hidden="true">⛶</span> 退出全屏' : label;

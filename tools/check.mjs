@@ -171,6 +171,14 @@ ok(/hud\.Flash\(/.test(gmCs2) && /hud\.Transition\(/.test(gmCs2) && /hud\.PulseN
 ok(/Pop\(/.test(kartCs) && /Burst\(/.test(kartCs) && /starPs/.test(kartCs) && /driverT/.test(kartCs) && /次要动作/.test(kartCs), '卡丁车拾取弹性放大 / 星屑爆发粒子 / 车手随动（点头 / 侧倾 / 甩头）');
 ok(/Ease\.OutBack/.test(hudCs) && /Ease\.Pulse/.test(hudCs) && /DrawGo\(/.test(hudCs) && /nitroPopT/.test(hudCs) && /rankPopT/.test(hudCs) && /bannerDur/.test(hudCs) && /DrawFloatingTexts\(/.test(hudCs) && /Clamp\(Mathf\.CeilToInt\(gm\.countdown\), 1, 3\)/.test(hudCs), 'HUD 动画：横幅 OutBack 弹出 / 名次与圈数弹跳 / 氮气槽平滑与充满提示 / 3-2-1 倒计时');
 ok(/nitrofull/.test(audioCs0) && /sfx\.pitch/.test(audioCs0), '音效细节：氮气充满三连音 + 音效音高微扰');
+ok(/bool compact = vw < 860f/.test(hudCs) && /紧凑竖屏 HUD/.test(hudCs) && /DrawPauseExitButtons\(/.test(hudCs) && /bool tight = compact/.test(hudCs) && /yResume/.test(hudCs), '移动端 HUD 响应式：窄竖屏分区布局 / 顶部三卡一排 / 右下弧形按键互不遮挡');
+const tplCs = read('unity/Assets/WebGLTemplates/Portal/index.html');
+ok(/Object\.defineProperty\(WebAssembly, 'promising'/.test(tplCs) && /UUM-164207/.test(tplCs) && /pageshow/.test(tplCs), 'WebGL 模板：绕过 Unity 6000.7 JSPI 触控 SuspendError + bfcache 自动重载');
+ok(/safe-area-inset/.test(tplCs) && !/rotate-note/.test(tplCs), 'WebGL 模板：刘海安全区留白，移除压在触控键上的旧悬浮提示');
+const themeCss = read('themes/portal/source/css/portal.css');
+const gameEjs = read('themes/portal/layout/game.ejs');
+const portalJs = read('themes/portal/source/js/portal.js');
+ok(/stage-rotate-tip/.test(themeCss) && /stage-rotate-tip/.test(gameEjs) && /orientation: portrait\) and \(pointer: coarse\)/.test(themeCss) && /fsSupported/.test(portalJs), '游戏页竖屏提示条移至画面上方不遮挡 + iOS 隐藏不可用全屏按钮');
 ok(/DrawMenuRow\(rx/.test(hudCs) && /val_track_/.test(hudCs) && /val_mode_/.test(hudCs) && /val_driver_/.test(hudCs) && /val_level_/.test(hudCs) && /hint_keys/.test(hudCs), '菜单赛道 / 模式 / 车手 / 难度均以中文 PNG 显示并可左右切换');
 const lobbyCs = read('unity/Assets/Scripts/LobbyScene.cs');
 ok(/BlossomTree\(/.test(lobbyCs) && /BuildPetals\(/.test(lobbyCs) && /RefreshActor\(/.test(lobbyCs) && /UpdateCamera\(/.test(lobbyCs), '明亮樱花大厅：樱花树 / 花瓣粒子 / 角色与卡丁车刷新 / 镜头');

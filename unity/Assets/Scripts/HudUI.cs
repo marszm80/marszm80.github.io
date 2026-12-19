@@ -354,14 +354,16 @@ namespace Marszm80.StarSugarRush
         private void DrawMenu()
         {
             int drv = SelectedDriver;
-            // ---- 顶部左：品牌卡 + 副标题 ----
-            Card(18f, 16f, 338f, 86f);
-            Sprite("UI/logo", 18f + 22f, 16f + 14f, 294f, 58f, Color.white, 0);
-            Card(18f, 110f, 436f, 44f, new Color(1.05f, 1.12f, 1.25f, 1f));
-            LabelSprite("menu_sub", 18f + 16f, 110f + 11f, 404f, 23f, 0, 0.96f);
+            float chipW = 148f, chipX = vw - 18f - chipW;
+            // ---- 顶部左：品牌卡 + 副标题（窄竖屏自动收窄，不与右侧信息胶囊重叠） ----
+            float logoW = Mathf.Max(200f, Mathf.Min(338f, chipX - 12f - 18f));
+            Card(18f, 16f, logoW, 86f);
+            Sprite("UI/logo", 18f + 22f, 16f + 14f, logoW - 44f, 58f, Color.white, 0);
+            float subW = Mathf.Max(260f, Mathf.Min(436f, vw - 36f));
+            Card(18f, 110f, subW, 44f, new Color(1.05f, 1.12f, 1.25f, 1f));
+            LabelSprite("menu_sub", 18f + 16f, 110f + 11f, subW - 32f, 23f, 0, 0.96f);
 
             // ---- 顶部右：信息胶囊（圈数 / 车手数） ----
-            float chipW = 148f, chipX = vw - 18f - chipW;
             Card(chipX, 16f, chipW, 46f, new Color(1.1f, 1.18f, 1.35f, 1f));
             LabelSprite("lap", chipX + 14f, 29f, 36f, 18f);
             Num(chipX + 56f, 26f, 22f, gm.TotalLaps.ToString(), Ink, 0);
@@ -451,17 +453,15 @@ namespace Marszm80.StarSugarRush
             var p = gm.player;
             if (p == null) return;
 
-            // ---- 左上：名次卡（名次变化时数字弹跳，第一名金色） ----
-            Card(16f, 16f, 146f, 70f);
-            LabelSprite("pos", 28f, 24f, 44f, 18f);
+            // 窄画布（手机竖屏 / 竖屏窗口）使用分区紧凑布局，横屏沿用左侧信息塔
+            bool compact = vw < 860f;
+            bool small = input != null && input.smallScreen;
             string rankStr = gm.playerRank.ToString();
-            float rnH = 40f;
             float rPop = 1f + 0.4f * Ease.Pulse(Mathf.Clamp01(rankPopT / 0.3f));
-            NumAt(28f, 42f, rnH, rankStr, gm.playerRank == 1 ? Yellow : Ink, 0, rPop, 28f + 11f, 42f + rnH * 0.5f);
-            float rw2 = NumWidth(rankStr, rnH);
-            Num(28f + rw2 + 6f, 56f, 20f, "/" + (gm.mode == 1 ? 1 : gm.karts.Count), Muted, 0, true);
+            float lPop = 1f + 0.32f * Ease.Pulse(Mathf.Clamp01(lapPopT / 0.32f));
+            int totalKarts = gm.mode == 1 ? 1 : gm.karts.Count;
 
-            // ---- 左上：实时排名列表 ----
+            // 实时排名列表
             var order = new List<Kart>();
             foreach (var k in gm.karts) if (k != null && k.gameObject.activeSelf) order.Add(k);
             order.Sort((a, b) =>
@@ -471,118 +471,212 @@ namespace Marszm80.StarSugarRush
                 if (b.finished) return 1;
                 return b.s.CompareTo(a.s);
             });
-            float lbY = 94f;
-            float lbH = 0f;
-            if (order.Count > 1)
-            {
-                float rowH2 = 26f;
-                lbH = 12f + order.Count * rowH2;
-                Card(16f, lbY, 172f, lbH);
-                for (int i = 0; i < order.Count; i++)
-                {
-                    var k = order[i];
-                    float ry2 = lbY + 6f + i * rowH2;
-                    bool me = k == p;
-                    if (me) Glass(22f, ry2, 160f, rowH2 - 1f, new Color(1.1f, 1.15f, 1.25f, 1f));
-                    Num(30f, ry2 + 6f, 15f, (i + 1).ToString(), me ? Yellow : Muted, 0, false);
-                    Sprite("UI/glow_dot", 48f, ry2 + 6f, 13f, 13f, k.color);
-                    LabelSprite("name_" + (k.id % GameData.KartNames.Length), 66f, ry2 + 4f, 58f, 19f, 0, 1f, me ? Color.white : new Color(1f, 1f, 1f, 0.86f));
-                    if (k.finished) LabelSprite("you", 150f, ry2 + 6f, 30f, 15f, 2, 0.9f);
-                }
-            }
 
-            // ---- 左上：小地图 ----
-            DrawMinimap(16f, lbY + lbH + 8f, 150f, 108f);
-
-            // ---- 右上：圈数 + 计时 + 暂停 / 退出按钮（小屏放大为易点按尺寸） ----
-            bool small = input != null && input.smallScreen;
-            float btnS = small ? 74f : 38f;
-            float btnGap = small ? 10f : 8f;
-            float btnY = small ? 12f : 18f;
-            float rightEdge = vw - 16f - btnS * 2f - btnGap - 10f;
-            float lapX = rightEdge - 150f;
-            Card(lapX, 16f, 150f, 62f);
-            LabelSprite("lap", lapX + 12f, 26f, 36f, 18f);
-            float lPop = 1f + 0.32f * Ease.Pulse(Mathf.Clamp01(lapPopT / 0.32f));
-            NumAt(lapX + 54f, 24f, 30f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, Ink, 0, lPop, lapX + 54f + 22f, 24f + 15f);
-
-            // 暂停（Esc / P 等价）与退出本局（返回大厅）
-            float exX = vw - 16f - btnS;
-            float paX = exX - btnGap - btnS;
-            float hitPad = small ? 5f : 3f;
-            float hitS = btnS + hitPad * 2f;
-            float labW = btnS * 0.7f, labH = btnS * 0.42f;
-            Rect paR = new Rect((paX - hitPad) * u, (btnY - hitPad + 4f) * u, hitS * u, hitS * u);
-            bool paHover = paR.Contains(Event.current.mousePosition) && !gm.paused;
-            DrawTex("UI/btn_round_dark", paX, btnY, btnS, btnS, paHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
-            LabelSprite("pause", paX + btnS * 0.5f, btnY + (btnS - labH) * 0.5f - 1f, labW, labH, 1);
-            if (!gm.paused && Pressed(paR)) gm.TogglePause();
-            Rect exR = new Rect((exX - hitPad) * u, (btnY - hitPad + 4f) * u, hitS * u, hitS * u);
-            bool exHover = exR.Contains(Event.current.mousePosition) && !gm.paused;
-            DrawTex("UI/btn_round_dark", exX, btnY, btnS, btnS, exHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
-            LabelSprite("exit", exX + btnS * 0.5f, btnY + (btnS - labH) * 0.5f - 1f, labW, labH, 1);
-            if (!gm.paused && Pressed(exR)) gm.BackToMenu();
-
-            float tmX = rightEdge - 198f;
-            Card(tmX, 86f, 198f, 86f);
-            LabelSprite("time_used", tmX + 12f, 97f, 52f, 16f);
-            Num(tmX + 182f, 94f, 22f, GameManager.FormatTime(gm.raceTime), Ink, 2);
-            LabelSprite("best_lap", tmX + 12f, 136f, 52f, 16f);
-            Num(tmX + 182f, 133f, 22f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 2);
-
-            // ---- 底部中央：氮气槽（平滑填充 + 充满弹跳 + "氮气已满！"）+ 大码表 ----
-            float bw = 300f, bx = vw * 0.5f - bw * 0.5f;
-            float gy = vh - 128f;
+            // 氮气槽平滑值与充满状态
             if (energyShow < 0f || Mathf.Abs(energyShow - p.energy) > 55f) energyShow = p.energy;
             else energyShow = Mathf.Lerp(energyShow, p.energy, 1f - Mathf.Exp(-currentDt * 10f));
             bool full = p.energy >= 100f;
             float nPop = 1f + 0.45f * Ease.Pulse(Mathf.Clamp01(nitroPopT / 0.36f));
-            LabelSprite("n2o", bx, gy - 24f, 34f, 15f);
-            Num(bx + bw, gy - 26f, 17f, Mathf.RoundToInt(energyShow) + "%", full ? Yellow : Cyan, 2);
-            DrawSpeedArc(bx, gy, bw, Mathf.Clamp01(energyShow / 100f), full, nPop);
-            if (full)
-            {
-                float wob = Mathf.Sin(Time.unscaledTime * 6.2f);
-                LabelSprite("nitro_full", vw * 0.5f, gy - 66f + wob * 2.5f, 200f, 34f, 1, 0.82f + 0.18f * Mathf.Abs(wob), null, nPop);
-            }
             int kmh = Mathf.RoundToInt(p.speed * GameData.DisplaySpeedScale);
-            string spStr = kmh.ToString();
-            float spH = 54f;
-            float spW = NumWidth(spStr, spH);
-            float unitW = 46f;
-            float startX = vw * 0.5f - (spW + 8f + unitW) * 0.5f;
+            string kmhStr = kmh.ToString();
             Color spCol = p.boostTime > 0f ? new Color(0.62f, 0.95f, 1f) : Ink;
-            Num(startX, vh - 114f, spH, spStr, spCol, 0);
-            LabelSprite("kmh", startX + spW + 8f, vh - 76f, unitW, 18f);
 
-            // 桌面提示（底部中央下方）
-            if (!input.smallScreen && !gm.gyroOn)
-            {
-                if (p.drifting) LabelSprite("drift_tip2", vw * 0.5f, vh - 48f, 220f, 22f, 1);
-                else LabelSprite("drift_tip", vw * 0.5f, vh - 46f, 260f, 19f, 1, 0.9f);
-            }
+            // 顶部右侧暂停 / 退出按钮（小屏放大为易点按尺寸；紧凑模式更贴边并随宽度收窄）
+            bool tight = compact && vw < 500f;
+            float btnS = small ? (compact ? (tight ? 56f : 62f) : 74f) : 38f;
+            float btnGap = small ? (compact ? (tight ? 6f : 8f) : 10f) : 8f;
+            float btnY = small ? (compact ? 10f : 12f) : 18f;
+            float edge = compact ? 8f : 16f;
+            float exX = vw - edge - btnS;
+            float paX = exX - btnGap - btnS;
+            float hitPad = small ? 5f : 3f;
+            float hitS = btnS + hitPad * 2f;
+            float labW = btnS * 0.7f, labH = btnS * 0.42f;
 
-            // ---- 左下：体感条 / 左右触控键 ----
-            if (!gm.gyroOn)
+            if (compact)
             {
-                if (input.smallScreen)
+                // ============ 紧凑竖屏 HUD：顶部三卡一排 / 数据分左右列 / 码表居中于底部空域 ============
+                float topH = 58f, rankX = 8f;
+                float rankW = tight ? 86f : 94f;
+                float lapW = tight ? 68f : 74f;
+                float lapX = rankX + rankW + 6f;
+                float tmX = lapX + lapW + 6f;
+                float tmW = Mathf.Max(80f, paX - 8f - tmX);
+
+                Card(rankX, 10f, rankW, topH);
+                LabelSprite("pos", rankX + 8f, 15f, 30f, 13f);
+                float rnH = 26f;
+                NumAt(rankX + 8f, 32f, rnH, rankStr, gm.playerRank == 1 ? Yellow : Ink, 0, rPop, rankX + 17f, 45f);
+                Num(rankX + rankW - 8f, 44f, 14f, "/" + totalKarts, Muted, 2, true);
+
+                Card(lapX, 10f, lapW, topH);
+                LabelSprite("lap", lapX + 7f, 15f, 24f, 12f);
+                NumAt(lapX + 7f, 33f, 22f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, Ink, 0, lPop, lapX + 26f, 44f);
+
+                Card(tmX, 10f, tmW, topH);
+                float tLab = tmW >= 124f ? 38f : (tmW >= 110f ? 28f : 22f);
+                float tNumH = tmW >= 110f ? 16f : 14f;
+                LabelSprite("time_used", tmX + 6f, 14f, tLab, 13f);
+                Num(tmX + tmW - 6f, 13f, tNumH, GameManager.FormatTime(gm.raceTime), Ink, 2);
+                LabelSprite("best_lap", tmX + 6f, 38f, tLab, 13f);
+                Num(tmX + tmW - 6f, 37f, tNumH, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 2);
+
+                // 左列：实时排名列表（紧凑行高）
+                float lbY = 74f;
+                float lbH = 0f;
+                if (order.Count > 1)
                 {
-                    float baseY = vh - 74f;
-                    input.btnLeft = HoldCircle(78f, baseY, 112f, "left", ref input.btnLeft, new Color(0.86f, 0.92f, 1f, 0.94f));
-                    input.btnRight = HoldCircle(206f, baseY, 112f, "right", ref input.btnRight, new Color(0.86f, 0.92f, 1f, 0.94f));
+                    float rowH2 = 22f;
+                    lbH = 10f + order.Count * rowH2;
+                    Card(8f, lbY, 142f, lbH);
+                    for (int i = 0; i < order.Count; i++)
+                    {
+                        var k = order[i];
+                        float ry2 = lbY + 5f + i * rowH2;
+                        bool me = k == p;
+                        if (me) Glass(13f, ry2, 132f, rowH2 - 1f, new Color(1.1f, 1.15f, 1.25f, 1f));
+                        Num(19f, ry2 + 4f, 14f, (i + 1).ToString(), me ? Yellow : Muted, 0, false);
+                        Sprite("UI/glow_dot", 35f, ry2 + 5f, 11f, 11f, k.color);
+                        LabelSprite("name_" + (k.id % GameData.KartNames.Length), 50f, ry2 + 3f, 50f, 17f, 0, 1f, me ? Color.white : new Color(1f, 1f, 1f, 0.86f));
+                        if (k.finished) LabelSprite("you", 116f, ry2 + 4f, 26f, 14f, 2, 0.9f);
+                    }
+                }
+                // 右列：小地图（暂停 / 退出按钮正下方）
+                DrawMinimap(vw - 152f, 80f, 142f, 98f);
+
+                DrawPauseExitButtons(paX, exX, btnY, btnS, hitPad, hitS, labW, labH);
+
+                // 底部中央：码表 + 氮气槽（位于左右触控区上方的空域，不压任何按钮）
+                float bw = Mathf.Min(210f, vw - 190f);
+                float bx = vw * 0.5f - bw * 0.5f;
+                float gy = vh - 190f;
+                LabelSprite("n2o", bx, gy - 25f, 34f, 15f);
+                Num(bx + bw, gy - 27f, 16f, Mathf.RoundToInt(energyShow) + "%", full ? Yellow : Cyan, 2);
+                DrawSpeedArc(bx, gy, bw, Mathf.Clamp01(energyShow / 100f), full, nPop);
+                if (full)
+                {
+                    float wob = Mathf.Sin(Time.unscaledTime * 6.2f);
+                    LabelSprite("nitro_full", vw * 0.5f, vh - 308f + wob * 2.5f, 186f, 30f, 1, 0.82f + 0.18f * Mathf.Abs(wob), null, nPop);
+                }
+                float spH = 46f;
+                float spW = NumWidth(kmhStr, spH);
+                float unitW = 40f;
+                float startX = vw * 0.5f - (spW + 6f + unitW) * 0.5f;
+                float spY = vh - 264f;
+                Num(startX, spY, spH, kmhStr, spCol, 0);
+                LabelSprite("kmh", startX + spW + 6f, spY + 24f, unitW, 16f);
+
+                // 左下：左右触控键（无陀螺仪）或体感条
+                if (!gm.gyroOn)
+                {
+                    if (small)
+                    {
+                        input.btnLeft = HoldCircle(48f, vh - 54f, 84f, "left", ref input.btnLeft, new Color(0.86f, 0.92f, 1f, 0.94f));
+                        input.btnRight = HoldCircle(136f, vh - 54f, 84f, "right", ref input.btnRight, new Color(0.86f, 0.92f, 1f, 0.94f));
+                    }
+                }
+                else
+                {
+                    float gx = 8f, gy2 = vh - 92f, gw = 196f;
+                    Card(gx, gy2, gw, 82f);
+                    LabelSprite("gyro_tip", gx + 12f, gy2 + 9f, 90f, 19f);
+                    float bx0 = gx + 12f, bwid = gw - 24f, by2 = gy2 + 40f;
+                    Box(bx0, by2, bwid, 9f, new Color(1f, 1f, 1f, 0.18f));
+                    Box(bx0, by2, Mathf.Clamp01(input.steer * 0.5f + 0.5f) * bwid, 9f, Cyan);
+                    Box(bx0 + bwid * 0.5f - 1f, by2 - 3f, 2f, 15f, new Color(0.04f, 0.06f, 0.14f, 0.95f));
+                    LabelSprite("gyro_tip2", gx + 12f, gy2 + 55f, bwid, 16f, 0, 0.9f);
                 }
             }
             else
             {
-                float gx = 16f, gy2 = vh - 104f;
-                Card(gx, gy2, 300f, 88f);
-                LabelSprite("gyro_tip", gx + 16f, gy2 + 10f, 104f, 22f);
-                float bx0 = gx + 16f, bwid = 268f, by2 = gy2 + 44f;
-                Box(bx0, by2, bwid, 10f, new Color(1f, 1f, 1f, 0.18f));
-                float bar = Mathf.Clamp01(input.steer * 0.5f + 0.5f) * bwid;
-                Box(bx0, by2, bar, 10f, Cyan);
-                Box(bx0 + bwid * 0.5f - 1f, by2 - 3f, 2f, 16f, new Color(0.04f, 0.06f, 0.14f, 0.95f));
-                LabelSprite("gyro_tip2", gx + 16f, gy2 + 60f, 268f, 18f, 0, 0.9f);
+                // ============ 横屏 HUD：左上信息塔 + 右上圈数 / 计时 + 底部中央码表 ============
+                Card(16f, 16f, 146f, 70f);
+                LabelSprite("pos", 28f, 24f, 44f, 18f);
+                float rnH = 40f;
+                NumAt(28f, 42f, rnH, rankStr, gm.playerRank == 1 ? Yellow : Ink, 0, rPop, 39f, 62f);
+                float rw2 = NumWidth(rankStr, rnH);
+                Num(28f + rw2 + 6f, 56f, 20f, "/" + totalKarts, Muted, 0, true);
+
+                float lbY = 94f;
+                float lbH = 0f;
+                if (order.Count > 1)
+                {
+                    float rowH2 = 26f;
+                    lbH = 12f + order.Count * rowH2;
+                    Card(16f, lbY, 172f, lbH);
+                    for (int i = 0; i < order.Count; i++)
+                    {
+                        var k = order[i];
+                        float ry2 = lbY + 6f + i * rowH2;
+                        bool me = k == p;
+                        if (me) Glass(22f, ry2, 160f, rowH2 - 1f, new Color(1.1f, 1.15f, 1.25f, 1f));
+                        Num(30f, ry2 + 6f, 15f, (i + 1).ToString(), me ? Yellow : Muted, 0, false);
+                        Sprite("UI/glow_dot", 48f, ry2 + 6f, 13f, 13f, k.color);
+                        LabelSprite("name_" + (k.id % GameData.KartNames.Length), 66f, ry2 + 4f, 58f, 19f, 0, 1f, me ? Color.white : new Color(1f, 1f, 1f, 0.86f));
+                        if (k.finished) LabelSprite("you", 150f, ry2 + 6f, 30f, 15f, 2, 0.9f);
+                    }
+                }
+                DrawMinimap(16f, lbY + lbH + 8f, 150f, 108f);
+
+                float rightEdge = vw - 16f - btnS * 2f - btnGap - 10f;
+                float lapX = rightEdge - 150f;
+                Card(lapX, 16f, 150f, 62f);
+                LabelSprite("lap", lapX + 12f, 26f, 36f, 18f);
+                NumAt(lapX + 54f, 24f, 30f, Mathf.Min(p.lap, gm.TotalLaps) + "/" + gm.TotalLaps, Ink, 0, lPop, lapX + 76f, 39f);
+
+                DrawPauseExitButtons(paX, exX, btnY, btnS, hitPad, hitS, labW, labH);
+
+                float tmX = rightEdge - 198f;
+                Card(tmX, 86f, 198f, 86f);
+                LabelSprite("time_used", tmX + 12f, 97f, 52f, 16f);
+                Num(tmX + 182f, 94f, 22f, GameManager.FormatTime(gm.raceTime), Ink, 2);
+                LabelSprite("best_lap", tmX + 12f, 136f, 52f, 16f);
+                Num(tmX + 182f, 133f, 22f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 2);
+
+                float bw = 300f, bx = vw * 0.5f - bw * 0.5f;
+                float gy = vh - 128f;
+                LabelSprite("n2o", bx, gy - 24f, 34f, 15f);
+                Num(bx + bw, gy - 26f, 17f, Mathf.RoundToInt(energyShow) + "%", full ? Yellow : Cyan, 2);
+                DrawSpeedArc(bx, gy, bw, Mathf.Clamp01(energyShow / 100f), full, nPop);
+                if (full)
+                {
+                    float wob = Mathf.Sin(Time.unscaledTime * 6.2f);
+                    LabelSprite("nitro_full", vw * 0.5f, gy - 66f + wob * 2.5f, 200f, 34f, 1, 0.82f + 0.18f * Mathf.Abs(wob), null, nPop);
+                }
+                float spH = 54f;
+                float spW = NumWidth(kmhStr, spH);
+                float unitW = 46f;
+                float startX = vw * 0.5f - (spW + 8f + unitW) * 0.5f;
+                Num(startX, vh - 114f, spH, kmhStr, spCol, 0);
+                LabelSprite("kmh", startX + spW + 8f, vh - 76f, unitW, 18f);
+
+                if (!input.smallScreen && !gm.gyroOn)
+                {
+                    if (p.drifting) LabelSprite("drift_tip2", vw * 0.5f, vh - 48f, 220f, 22f, 1);
+                    else LabelSprite("drift_tip", vw * 0.5f, vh - 46f, 260f, 19f, 1, 0.9f);
+                }
+
+                // 左下：体感条 / 左右触控键
+                if (!gm.gyroOn)
+                {
+                    if (input.smallScreen)
+                    {
+                        float baseY = vh - 74f;
+                        input.btnLeft = HoldCircle(78f, baseY, 112f, "left", ref input.btnLeft, new Color(0.86f, 0.92f, 1f, 0.94f));
+                        input.btnRight = HoldCircle(206f, baseY, 112f, "right", ref input.btnRight, new Color(0.86f, 0.92f, 1f, 0.94f));
+                    }
+                }
+                else
+                {
+                    float gx = 16f, gy2 = vh - 104f;
+                    Card(gx, gy2, 300f, 88f);
+                    LabelSprite("gyro_tip", gx + 16f, gy2 + 10f, 104f, 22f);
+                    float bx0 = gx + 16f, bwid = 268f, by2 = gy2 + 44f;
+                    Box(bx0, by2, bwid, 10f, new Color(1f, 1f, 1f, 0.18f));
+                    Box(bx0, by2, Mathf.Clamp01(input.steer * 0.5f + 0.5f) * bwid, 10f, Cyan);
+                    Box(bx0 + bwid * 0.5f - 1f, by2 - 3f, 2f, 16f, new Color(0.04f, 0.06f, 0.14f, 0.95f));
+                    LabelSprite("gyro_tip2", gx + 16f, gy2 + 60f, 268f, 18f, 0, 0.9f);
+                }
             }
 
             // ---- 顶部中央横幅（OutBack 弹出 + 柔光条展开 + 末尾淡出） ----
@@ -596,19 +690,35 @@ namespace Marszm80.StarSugarRush
                 float ba = Mathf.Min(1f, outK);
                 if (!string.IsNullOrEmpty(gm.bannerKey))
                 {
-                    float glowW = 290f * Mathf.Clamp01(inK);
-                    Box(vw * 0.5f - glowW, 140f, glowW * 2f, 18f, new Color(0.05f, 0.12f, 0.3f, 0.26f * ba));
-                    LabelSprite(gm.bannerKey, vw * 0.5f, 84f, 520f, 106f, 1, ba, null, sc);
+                    float gHalf = Mathf.Min(290f, vw * 0.42f) * Mathf.Clamp01(inK);
+                    Box(vw * 0.5f - gHalf, 140f, gHalf * 2f, 18f, new Color(0.05f, 0.12f, 0.3f, 0.26f * ba));
+                    LabelSprite(gm.bannerKey, vw * 0.5f, 84f, Mathf.Min(520f, vw * 0.9f), 106f, 1, ba, null, sc);
                     Box(vw * 0.5f - 64f * Mathf.Clamp01(inK), 196f, 128f * Mathf.Clamp01(inK), 4f, new Color(0.4f, 0.9f, 1f, 0.9f * ba));
                 }
                 else
                 {
-                    float bw2 = Mathf.Max(210f, gm.bannerText.Length * 20f + 56f) * sc;
+                    float bwBase = Mathf.Min(Mathf.Max(210f, gm.bannerText.Length * 20f + 56f), vw - 24f);
+                    float bw2 = bwBase * sc;
                     float bh2 = 52f * sc;
                     Card(vw * 0.5f - bw2 * 0.5f, 100f + (52f - bh2) * 0.5f, bw2, bh2);
                     Text(vw * 0.5f - bw2 * 0.5f, 100f + (52f - bh2) * 0.5f, bw2, bh2, gm.bannerText, 22, Ink, TextAnchor.MiddleCenter, false, true);
                 }
             }
+        }
+
+        /// <summary>右上角圆形暂停 / 退出按钮（两种布局共用）。</summary>
+        private void DrawPauseExitButtons(float paX, float exX, float btnY, float btnS, float hitPad, float hitS, float labW, float labH)
+        {
+            Rect paR = new Rect((paX - hitPad) * u, (btnY - hitPad + 4f) * u, hitS * u, hitS * u);
+            bool paHover = paR.Contains(Event.current.mousePosition) && !gm.paused;
+            DrawTex("UI/btn_round_dark", paX, btnY, btnS, btnS, paHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
+            LabelSprite("pause", paX + btnS * 0.5f, btnY + (btnS - labH) * 0.5f - 1f, labW, labH, 1);
+            if (!gm.paused && Pressed(paR)) gm.TogglePause();
+            Rect exR = new Rect((exX - hitPad) * u, (btnY - hitPad + 4f) * u, hitS * u, hitS * u);
+            bool exHover = exR.Contains(Event.current.mousePosition) && !gm.paused;
+            DrawTex("UI/btn_round_dark", exX, btnY, btnS, btnS, exHover ? new Color(0.72f, 0.9f, 1f, 1f) : Color.white);
+            LabelSprite("exit", exX + btnS * 0.5f, btnY + (btnS - labH) * 0.5f - 1f, labW, labH, 1);
+            if (!gm.paused && Pressed(exR)) gm.BackToMenu();
         }
 
         /// <summary>底部氮气 / 集气槽（分段亮条）；pulse 为整条槽体的弹跳缩放。</summary>
@@ -702,6 +812,7 @@ namespace Marszm80.StarSugarRush
         private void DrawResults()
         {
             float w = Mathf.Min(700f, vw - 24f);
+            bool narrow = w < 600f;
             float h = Mathf.Min(560f, vh - 20f);
             float x = (vw - w) * 0.5f, y = (vh - h) * 0.5f;
             Box(0f, 0f, vw, vh, new Color(0.03f, 0.06f, 0.14f, 0.62f));
@@ -711,44 +822,83 @@ namespace Marszm80.StarSugarRush
 
             string titleKey = gm.mode == 1 ? "goodrun" : (gm.playerRank == 1 ? "champion" : (gm.playerRank <= 3 ? "podium" : "goodrun"));
             float titleSc = 0.72f + 0.28f * Ease.OutBack(Mathf.Clamp01(resultT / 0.34f));
-            LabelSprite(titleKey, x + 34f, y + 50f, 420f, 88f, 0, 1f, null, titleSc);
+            LabelSprite(titleKey, x + 34f, y + 50f, Mathf.Min(420f, w - 68f), 88f, 0, 1f, null, titleSc);
 
             float sy = y + 148f;
-            Glass(x + 30f, sy, w - 60f, 46f);
-            LabelSprite("final_rank", x + 46f, sy + 14f, 76f, 18f);
-            float fpPop = 1f + 0.35f * Ease.Pulse(Mathf.Clamp01((resultT - 0.18f) / 0.34f));
-            NumAt(x + 132f, sy + 9f, 26f, gm.playerRank + "/" + (gm.mode == 1 ? 1 : gm.karts.Count), gm.playerRank == 1 ? Yellow : Ink, 0, fpPop, x + 132f + 28f, sy + 9f + 13f);
-            LabelSprite("best_lap", x + 236f, sy + 14f, 60f, 18f);
-            Num(x + 306f, sy + 9f, 26f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 0);
-            LabelSprite("coin", x + w - 150f, sy + 14f, 40f, 18f);
-            Num(x + w - 60f, sy + 9f, 26f, "x" + gm.player.coinCount, Yellow, 2);
+            float sumX = narrow ? 22f : 30f;
+            float sumW = w - sumX * 2f;
+            float sumH = narrow ? 74f : 46f;
+            Glass(x + sumX, sy, sumW, sumH);
+            if (narrow)
+            {
+                // 窄竖屏：摘要拆两行，避免名次 / 最快圈 / 金币互相挤压
+                LabelSprite("final_rank", x + sumX + 14f, sy + 12f, 62f, 17f);
+                float fpPop = 1f + 0.35f * Ease.Pulse(Mathf.Clamp01((resultT - 0.18f) / 0.34f));
+                NumAt(x + sumX + 86f, sy + 9f, 22f, gm.playerRank + "/" + (gm.mode == 1 ? 1 : gm.karts.Count), gm.playerRank == 1 ? Yellow : Ink, 0, fpPop, x + sumX + 104f, sy + 20f);
+                LabelSprite("coin", x + sumX + sumW - 112f, sy + 12f, 36f, 17f);
+                Num(x + sumX + sumW - 14f, sy + 9f, 22f, "x" + gm.player.coinCount, Yellow, 2);
+                LabelSprite("best_lap", x + sumX + 14f, sy + 44f, 62f, 17f);
+                Num(x + sumX + 86f, sy + 41f, 22f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 0);
+            }
+            else
+            {
+                LabelSprite("final_rank", x + 46f, sy + 14f, 76f, 18f);
+                float fpPop = 1f + 0.35f * Ease.Pulse(Mathf.Clamp01((resultT - 0.18f) / 0.34f));
+                NumAt(x + 132f, sy + 9f, 26f, gm.playerRank + "/" + (gm.mode == 1 ? 1 : gm.karts.Count), gm.playerRank == 1 ? Yellow : Ink, 0, fpPop, x + 132f + 28f, sy + 9f + 13f);
+                LabelSprite("best_lap", x + 236f, sy + 14f, 60f, 18f);
+                Num(x + 306f, sy + 9f, 26f, gm.bestLap > 0f ? GameManager.FormatTime(gm.bestLap) : "--:--", Yellow, 0);
+                LabelSprite("coin", x + w - 150f, sy + 14f, 40f, 18f);
+                Num(x + w - 60f, sy + 9f, 26f, "x" + gm.player.coinCount, Yellow, 2);
+            }
 
-            float ry = y + 210f;
+            float rowStep = narrow ? 33f : 42f;
+            float rowH = narrow ? 30f : 38f;
+            float ry = sy + sumH + (narrow ? 8f : 16f);
             if (gm.resultRows != null)
             {
                 for (int i = 0; i < gm.resultRows.Length; i++)
                 {
                     var row = gm.resultRows[i];
                     bool me = row.player;
-                    if (me) Glass(x + 28f, ry, w - 56f, 38f);
-                    else Box(x + 28f, ry, w - 56f, 38f, new Color(1f, 1f, 1f, 0.06f));
-                    Num(x + 58f, ry + 10f, 20f, (i + 1).ToString(), me ? Yellow : Muted, 1, me);
-                    Sprite("UI/glow_dot", x + 78f, ry + 13f, 13f, 13f, GameData.KartColors[row.driver % GameData.KartColors.Length]);
-                    LabelSprite("name_" + row.driver, x + 100f, ry + 8f, 76f, 24f, 0, 1f, me ? Color.white : new Color(1f, 1f, 1f, 0.9f));
-                    if (me) LabelSprite("you", x + 180f, ry + 10f, 44f, 20f);
-                    Num(x + w - 48f, ry + 10f, 22f, GameManager.FormatTime(row.time), me ? Color.white : Muted, 2);
-                    ry += 42f;
+                    if (me) Glass(x + 28f, ry, w - 56f, rowH);
+                    else Box(x + 28f, ry, w - 56f, rowH, new Color(1f, 1f, 1f, 0.06f));
+                    float ty = ry + (rowH - 20f) * 0.5f;
+                    Num(x + 58f, ty, narrow ? 17f : 20f, (i + 1).ToString(), me ? Yellow : Muted, 1, me);
+                    Sprite("UI/glow_dot", x + 78f, ty + 4f, 13f, 13f, GameData.KartColors[row.driver % GameData.KartColors.Length]);
+                    LabelSprite("name_" + row.driver, x + 100f, ty, 76f, narrow ? 21f : 24f, 0, 1f, me ? Color.white : new Color(1f, 1f, 1f, 0.9f));
+                    if (me) LabelSprite("you", x + 180f, ty + 2f, 44f, narrow ? 17f : 20f);
+                    Num(x + w - 48f, ty, narrow ? 19f : 22f, GameManager.FormatTime(row.time), me ? Color.white : Muted, 2);
+                    ry += rowStep;
                 }
             }
-            float by = y + h - 78f;
-            Rect r1 = new Rect((x + 34f) * u, by * u, 300f * u, 54f * u);
-            Cta(x + 34f, by, 300f, 54f, r1.Contains(Event.current.mousePosition) ? new Color(1.08f, 1.08f, 1.08f, 1f) : Color.white);
-            LabelSprite("again", x + 34f + 150f, by + 14f, 160f, 30f, 1);
-            if (Pressed(r1)) gm.StartRace();
-            Rect r2 = new Rect((x + 356f) * u, by * u, 300f * u, 54f * u);
-            DarkBtn(x + 356f, by, 300f, 54f, r2.Contains(Event.current.mousePosition) ? new Color(1.15f, 1.15f, 1.2f, 1f) : Color.white);
-            LabelSprite("menu", x + 356f + 150f, by + 14f, 160f, 30f, 1);
-            if (Pressed(r2)) gm.BackToMenu();
+            float btnH = narrow ? 46f : 54f;
+            Vector2 mp = Event.current != null ? Event.current.mousePosition : Vector2.zero;
+            if (narrow)
+            {
+                // 窄竖屏：主 / 次按钮上下堆叠，保证至少 44px 触控高度
+                float by1 = y + h - 16f - btnH * 2f - 8f;
+                Rect r1 = new Rect((x + 22f) * u, by1 * u, (w - 44f) * u, btnH * u);
+                Cta(x + 22f, by1, w - 44f, btnH, r1.Contains(mp) ? new Color(1.08f, 1.08f, 1.08f, 1f) : Color.white);
+                LabelSprite("again", x + w * 0.5f, by1 + (btnH - 30f) * 0.5f, 174f, 30f, 1);
+                if (Pressed(r1)) gm.StartRace();
+                float by2 = by1 + btnH + 8f;
+                Rect r2 = new Rect((x + 22f) * u, by2 * u, (w - 44f) * u, btnH * u);
+                DarkBtn(x + 22f, by2, w - 44f, btnH, r2.Contains(mp) ? new Color(1.35f, 1.45f, 1.7f, 1f) : new Color(1.02f, 1.08f, 1.25f, 1f));
+                LabelSprite("menu", x + w * 0.5f, by2 + (btnH - 30f) * 0.5f, 174f, 30f, 1);
+                if (Pressed(r2)) gm.BackToMenu();
+            }
+            else
+            {
+                float by = y + h - 78f;
+                Rect r1 = new Rect((x + 34f) * u, by * u, 300f * u, 54f * u);
+                Cta(x + 34f, by, 300f, 54f, r1.Contains(mp) ? new Color(1.08f, 1.08f, 1.08f, 1f) : Color.white);
+                LabelSprite("again", x + 34f + 150f, by + 14f, 160f, 30f, 1);
+                if (Pressed(r1)) gm.StartRace();
+                Rect r2 = new Rect((x + 356f) * u, by * u, 300f * u, 54f * u);
+                DarkBtn(x + 356f, by, 300f, 54f, r2.Contains(mp) ? new Color(1.15f, 1.15f, 1.2f, 1f) : Color.white);
+                LabelSprite("menu", x + 356f + 150f, by + 14f, 160f, 30f, 1);
+                if (Pressed(r2)) gm.BackToMenu();
+            }
         }
 
         // ==================== 触控按钮 ====================
@@ -874,6 +1024,14 @@ namespace Marszm80.StarSugarRush
         {
             if (input == null || !input.smallScreen) return;
             bool ready = gm.player != null && gm.player.energy >= 100f;
+            if (vw < 860f)
+            {
+                // 竖屏紧凑布局：三个按钮贴右下角成弧形，互不重叠，也不盖住左下左右键与中央码表
+                input.btnBrake = HoldCircle(vw - 150f, vh - 46f, 64f, "brake", ref input.btnBrake, new Color(0.84f, 0.9f, 1f, 0.95f));
+                input.btnNitro = HoldCircle(vw - 136f, vh - 130f, 80f, "nitro", ref input.btnNitro, new Color(0.7f, 0.92f, 1f, 0.95f), ready);
+                input.btnDrift = HoldCircle(vw - 56f, vh - 58f, 100f, "drift", ref input.btnDrift, new Color(1f, 0.8f, 0.88f, 0.95f));
+                return;
+            }
             input.btnBrake = HoldCircle(vw - 290f, vh - 70f, 82f, "brake", ref input.btnBrake, new Color(0.84f, 0.9f, 1f, 0.95f));
             input.btnNitro = HoldCircle(vw - 196f, vh - 112f, 98f, "nitro", ref input.btnNitro, new Color(0.7f, 0.92f, 1f, 0.95f), ready);
             input.btnDrift = HoldCircle(vw - 86f, vh - 76f, 124f, "drift", ref input.btnDrift, new Color(1f, 0.8f, 0.88f, 0.95f));

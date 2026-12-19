@@ -63,6 +63,11 @@ source/play/star-sugar-rush/unity-build/
 - **HUD 动效与修正**：倒计时修正为 3→2→1（不再闪 "4"）+ GO 时「出发！」OutBack 弹出；横幅 OutBack 弹出 + 柔光条展开 + 末尾淡出；名次 / 圈数弹跳（第一名金色）；氮气槽平滑填充、充满时「氮气已满！」呼吸提示 + `nitrofull` 三连音音效；结算标题 / 最终名次弹出；暂停 / 退出按钮与右上角卡片重新排布不再重叠
 - **新增中文标签**：`pause / resume / again / lobby / music / sfx / nitro_full / pop_boost / pop_energy / go` 等
 
+### 移动端适配与 iOS 触控修复（竖屏 HUD / JSPI）
+- `HudUI.cs` 新增 `compact = vw < 860` 紧凑竖屏布局：顶部三卡（名次 / 圈数 / 用时+最快圈）+ 暂停 / 退出一排；左列 142px 实时排名、右列 142px 小地图；码表与氮气槽居中放在 `vh-264` / `vh-190` 一带的空域；底部左键 `(48, vh-54)` / `(136, vh-54)` 84px、右键组 `drift (vw-56, vh-58, 100)` / `nitro (vw-136, vh-130, 80)` / `brake (vw-150, vh-46, 64)` 弧形错开；`tight = compact && vw < 500` 时进一步收窄按钮与顶栏卡片；`DrawPauseExitButtons` 统一两套布局的暂停 / 退出按钮；窄屏 `DrawResults` 摘要两行 + 按钮纵向堆叠；`DrawMenu` 品牌卡宽度自适应；`DrawTouch` 紧凑坐标；`DrawPause` 小屏面板放大到 520 虚拟高
+- `Assets/WebGLTemplates/Portal/index.html`：`<head>` 顶部注入 JSPI 回退脚本（在 Unity 加载前 `Object.defineProperty(WebAssembly,'promising'|'Suspending', {value: undefined})`）规避 Unity 6000.7 的 UUM-164207 触控 `SuspendError`；`pageshow persisted` 时重载；`#unity-container` 增加 `env(safe-area-inset-*)` padding；移除旧 `#rotate-note` 悬浮胶囊
+- Hexo 主题：`game.ejs` 增加 `.stage-rotate-tip` 竖屏提示条（位于 iframe 上方不遮挡），`portal.css` 增加 `@media (orientation: portrait) and (pointer: coarse)` 规则并扣减 26px 高度，`portal.js` 在设备不支持全屏时隐藏 `#btnFullscreen`
+
 ### 玩法 / 相机 / 音频 / 中文界面
 - `GameManager.cs`：状态机、AI、碰撞、名次、追尾相机（切线混合预判 / 切图直接就位 / 漂移侧倾 / 氮气 FOV）、加速带与金币、`_M80Ambient` 注入、音频调度、结构化结算 `ResultRow[]`、可反向切换的 `Cycle*(int dir = 1)`
 - `AudioHooks.cs`：全程序化音频（5 首 BGM + 引擎 / 漂移 / 风噪循环 + 18 个音效）

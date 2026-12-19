@@ -84,7 +84,15 @@ Unity 工程包含：
 - **车手次要动作 / 环境浮尘**：驾驶位车手随加速点头、过弯侧倾、漂移甩头、拾取弹起（`Kart.UpdateVisual`）；比赛中相机前悬浮至多 70 颗该赛道调色板微光尘粒（`GameManager.BuildMotes`，取赛道两个强调色中点，仅比赛中显示）；被超 AI 车贴近镜头时按 8.8m 渐变缩小到最低 18%
 - **音频细节**：音效播放带 ±3% 音高微扰避免机械重复；所有音乐 / 音效 / 循环音统一经过静态增益层与暂停闪避
 
-### 6. Kenney.nl 免费 CC0 资源
+### 6. 移动端竖屏 HUD 与 iOS 触控修复
+
+- **竖屏紧凑 HUD**（`HudUI.cs`，`vw < 860` 自动启用）：顶部一排「名次 / 圈数 / 用时·最快圈 / 暂停 / 退出」不再互相叠压；左列实时排名列表、右列小地图分居两侧；码表与氮气槽移到下方左右触控区之间的空域；左下左右键与右下「氮气 / 刹车 / 漂移」按弧形错开且互不重叠；结算面板在窄屏改为摘要两行 + 「再来一局 / 返回菜单」上下堆叠；暂停面板沿用放大的小屏版；菜单品牌卡按可用宽度收窄。横屏布局与窄桌面窗口同样兼容。
+- **触控尺寸**：横屏小屏暂停 / 退出按钮维持 74 虚拟像素，紧凑竖屏 56–62（约 50–57 CSS px），点击热区再外扩 5；所有触控键保留 ≥ 60 CSS px 的圆形主体，满足拇指点按。
+- **提示不再遮挡游戏**：WebGL 模板加入 `env(safe-area-inset-*)` 安全区留白（避开刘海 / 圆角 / Home 指示条），移除此前压在触控键与「开始比赛」按钮上的 `#rotate-note` 悬浮胶囊；改由 Hexo 游戏页在竖屏时于游戏画面**上方**显示一条 26px 提示条（`stage-rotate-tip`：「横屏游玩更带感 · 旋转手机视野更完整，陀螺仪将自动接管转向」），不占画面、不压控件；iOS Safari 不支持对 div 全屏时自动隐藏无效的「全屏游玩」按钮。
+- **iOS 触控崩溃修复（Unity 6000.7 的 JSPI 回归 UUM-164207）**：该版本在支持原生 JSPI 的浏览器（iOS Safari / Chrome）中，每次触摸都会在 `touchEventHandlerFunc` 内抛出 `SuspendError: trying to suspend without WebAssembly.promising` 并弹出 Unity 错误框。WebGL 模板在加载 Unity 之前移除 `WebAssembly.promising` 与 `WebAssembly.Suspending`，让引擎自动回退到自带的模拟 Asyncify 路径，触摸输入恢复正常；同时监听 `pageshow`，遇到 bfcache 恢复时整页重载，避免恢复半挂起的 wasm 状态。
+- **验证**：无头 Chrome 触控仿真稳定复现原 `SuspendError`；修复后竖屏 440×740@2x 与横屏 844×390 两台手机视口均可用真实 touch 事件完成「点开始 → 倒计时 → 比赛 → 点暂停 → 点继续」全流程，控制台无错误。
+
+### 7. Kenney.nl 免费 CC0 资源
 - **Particle Pack**：`source/play/star-sugar-rush/assets/kenney/particles/`（25 张贴图，用于漂移白烟、火花、星糖爆裂、尾焰余烬的着色粒子）
 - **Game Icons**：站点特性 / 功能图标
 - **3D 套件**（Unity 工程 `Assets/Resources/Kenney3D/`，已替换为 Toon 材质接入游戏）：**Toy Car Kit**（卡丁车 / 雪糕筒）、**City Kit (Commercial)**（霓虹环城高楼）、**Food Kit**（蜜糖森林甜点、灯会小吃）、**Holiday Kit**（极光雪原雪景 / 圣诞树 / 拐杖糖 / 宫灯）、**Fantasy Town Kit**（灯会集市摊位 / 花树 / 喷泉）、**Racing Kit**（看台 / 旗帜 / 帐篷）

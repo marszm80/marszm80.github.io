@@ -44,6 +44,13 @@ source/play/star-sugar-rush/unity-build/
 - **赛道通用装饰**（`WorldModels.BuildRacingDressing`）：Kenney Racing 看台 ×3（发车直道两侧）、起跑区旗杆、旗塔 / 帐篷、ToyCar 雪糕筒沿路肩
 - **赛道本体**：闭环生成（总转角修正到 360° + smoothstep 闭合首尾）；Toon 贴图路面 / 主题地面；彩色路肩；圆管护栏 + 圆球立柱（顶点色合批）；5 条加速带；黑白格起跑线；小地图折线数据；天空穹顶
 
+### 明亮樱花大厅与清爽 HUD（参考《跑跑卡丁车：漂移》风格）
+- `LobbyScene.cs`：大厅 3D 舞台 —— 柔和晴空 + 圆形广场（发丝青色光环 / 柔光圆盘）+ 程序化樱花树（弯干树枝 + 大团粉色花冠 + 高光花簇）+ 草丛小花 + 白色云朵 + 淡蓝雾化 Kenney City 远景天际线 + Kenney Town 路灯 / City 遮阳伞 / Town 摊位 / Racing 旗帜 + 飘落花瓣粒子（`UI/petal.png`）；`RefreshActor` 生成全身 Q 版兜帽角色 `KartFactory.BuildChibi` 与对应车手的 Kenney 玩具赛车并排站立，角色轻微呼吸摆动；`UpdateCamera` 固定 3/4 机位缓慢摇移
+- `GameManager`：`EnterMenuStage / ApplyLobbyEnv / SetKartsVisible` 在菜单与比赛之间切换「明亮大厅」与「主题赛道」两套环境（安全隐藏赛道与发车格卡丁车，避免与大厅重叠）
+- `HudUI.cs` 全新重写：深蓝半透明圆角卡片（`UI/ui_card` / `ui_glass`）+ 青蓝渐变按钮（`UI/ui_cta`）+ 深蓝次按钮（`UI/ui_btn_dark`）+ 半透明玻璃圆形触控键（`UI/btn_round`）；`UI/digits.png` 斜体数字图集绘制速度 / 计时 / 圈数 / 名次 / 百分比；大厅右侧四行中文选择器（◀ ▶ 圆形箭头 + 圆点指示，点击箭头左右切换）+ 模式摘要 + 大号「开始比赛」按钮；比赛 HUD：名次卡、实时排名列表、小地图、圈数 / 用时 / 最快圈、底部氮气分段槽 + 大码表 + 漂移提示、横幅（白字粗斜体 + 青色下划线）、体感条 / 圆形触控键；结算面板：最终名次 / 最快圈 / 金币 + 中文车手名列表 + 「再来一局 / 返回菜单」
+- `KartFactory.BuildDriver` 增加兜帽包边圆环与更粗的眉毛（更接近《跑跑卡丁车：漂移》角色神态）；`BuildChibi` 生成大厅全身角色（兜帽 / 护目镜 / 大眼粗眉 / 围巾 / 赛车服 / 手套 / 裤腿 / 靴子）
+- `Assets/Resources/UI/` 新增 `digits.png`、`ui_card.png`、`ui_glass.png`、`ui_cta.png`、`ui_btn_dark.png`、`ui_btn_yellow.png`、`btn_round_dark.png`、`petal.png`，并重生全部中文标签（白色粗体 / 青色小标题 / 白字横幅，无粗描边）
+
 ### 玩法 / 相机 / 音频 / 中文界面
 - `GameManager.cs`：状态机、AI、碰撞、名次、追尾相机（切线混合预判 / 切图直接就位 / 漂移侧倾 / 氮气 FOV）、加速带与金币、`_M80Ambient` 注入、音频调度、结构化结算 `ResultRow[]`、可反向切换的 `Cycle*(int dir = 1)`
 - `AudioHooks.cs`：全程序化音频（5 首 BGM + 引擎 / 漂移 / 风噪循环 + 17 个音效）
@@ -72,7 +79,8 @@ git add -A && git commit -m "feat: rebuild Unity WebGL" && git push
 
 ## 已验证（无头 Chrome + SwiftShader，1440×900 与 844×390 触屏模拟）
 
-- 构建成功（约 10 MB），着色器无编译错误，运行期控制台 0 报错。
+- 构建成功，着色器无编译错误，运行期控制台 0 报错。
+- 大厅：樱花广场 / 远景城市 / 角色与卡丁车（切换车手时车型与配色同步刷新）/ 青色光环 / 花瓣粒子正常；4 行中文选择器与 ◀ ▶ 箭头、模式摘要、「开始比赛」按钮点击正常。
 - 菜单：四行中文选项值 + ◀ ▶ 切换（赛道 / 模式 / 车手 / 难度分别点击验证）；6 位车手逐一核对车型与主色（橙 / 青绿 / 紫 / 黄 / 蓝 / 粉）；提示文案按设备切换。
 - 比赛：四张赛道倒计时 / 起步 / 行驶截图核对 —— Kenney 城市天际线、甜点与拐杖糖、集市与宫灯、雪景与驯鹿、看台与旗帜、雪糕筒全部正常渲染；玩具赛车 + 大头车手清晰可辨，车轮滚动 / 前轮转向 / 漂移 / 尾焰正常。
 - 844×390 触屏 + 合成 `deviceorientation`：体感激活、左右键隐藏、圆形触控键正常；音频探针确认点击后 `AudioContext.state === 'running'`。

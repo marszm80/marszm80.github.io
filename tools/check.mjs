@@ -158,7 +158,14 @@ ok(/KartFactory\.VehicleAt/.test(kartCs) && /KenneyLib\.SpawnVehicle/.test(kartC
 ok(/EnsureKenneyImport\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')), '构建脚本配置 Kenney FBX 导入参数');
 const gmCs2 = read('unity/Assets/Scripts/GameManager.cs');
 ok(/class ResultRow/.test(gmCs2) && /resultRows/.test(gmCs2) && /CycleMode\(int dir = 1\)/.test(gmCs2) && /CycleCharacter\(int dir = 1\)/.test(gmCs2), '结算结构化数据与可反向切换的菜单项');
-ok(/MenuRow\(bx/.test(hudCs) && /val_track_/.test(hudCs) && /val_mode_/.test(hudCs) && /val_driver_/.test(hudCs) && /val_level_/.test(hudCs) && /hint_keys/.test(hudCs), '菜单赛道 / 模式 / 车手 / 难度均以中文 PNG 显示并可左右切换');
+ok(/DrawMenuRow\(rx/.test(hudCs) && /val_track_/.test(hudCs) && /val_mode_/.test(hudCs) && /val_driver_/.test(hudCs) && /val_level_/.test(hudCs) && /hint_keys/.test(hudCs), '菜单赛道 / 模式 / 车手 / 难度均以中文 PNG 显示并可左右切换');
+const lobbyCs = read('unity/Assets/Scripts/LobbyScene.cs');
+ok(/BlossomTree\(/.test(lobbyCs) && /BuildPetals\(/.test(lobbyCs) && /RefreshActor\(/.test(lobbyCs) && /UpdateCamera\(/.test(lobbyCs), '明亮樱花大厅：樱花树 / 花瓣粒子 / 角色与卡丁车刷新 / 镜头');
+ok(/KenneyLib\.Spawn\("City"/.test(lobbyCs) && /KenneyLib\.Spawn\("Town"/.test(lobbyCs) && /KenneyLib\.Spawn\("Racing"/.test(lobbyCs), '大厅接入 Kenney 远景城市 / 路灯遮阳伞 / 旗帜');
+ok(/BuildChibi\(/.test(kfCs) && /Torus\(0\.455f/.test(kfCs), 'Q 版全身角色 + 兜帽包边与粗眉');
+ok(/EnterMenuStage\(/.test(gmCs2) && /ApplyLobbyEnv\(/.test(gmCs2) && /SetKartsVisible\(/.test(gmCs2), '菜单切换大厅舞台并隐藏赛道 / 赛车');
+ok(/digits\.png|UI\/digits/.test(hudCs) && /DrawMenuRow\(/.test(hudCs) && /Num\(/.test(hudCs) && /ui_card/.test(hudCs) && /ui_cta/.test(hudCs), '漂移风格 HUD：数字图集 / 圆角卡片 / 青蓝主按钮');
+for (const f of ['unity/Assets/Resources/UI/digits.png', 'unity/Assets/Resources/UI/ui_card.png', 'unity/Assets/Resources/UI/ui_glass.png', 'unity/Assets/Resources/UI/ui_cta.png', 'unity/Assets/Resources/UI/ui_btn_dark.png', 'unity/Assets/Resources/UI/petal.png']) ok(exists(f), '界面 / 大厅贴图：' + f.split('/').pop());
 for (const key of ['val_track_0', 'val_mode_2', 'val_driver_5', 'val_level_1', 'hint_keys', 'hint_touch', 'arrow_l', 'arrow_r', 'name_0', 'name_5', 'you', 'hit', 'lap_2', 'lap_3', 'final_rank']) ok(exists('unity/Assets/Resources/UI/Labels/' + key + '.png'), '中文标签贴图：' + key + '.png');
 const audioCs = read('unity/Assets/Scripts/AudioHooks.cs');
 ok(/MakeSong\(/.test(audioCs) && /PlaySong\(/.test(audioCs) && /MakeEngineLoop\(/.test(audioCs) && /"finish"/.test(audioCs) && /PlayOneShot/.test(audioCs), 'Unity 全程序化音频：5 首 BGM / 引擎漂移循环 / 音效');

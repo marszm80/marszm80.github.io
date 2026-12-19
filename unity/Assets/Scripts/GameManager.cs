@@ -38,6 +38,7 @@ namespace Marszm80.StarSugarRush
         private float lapStart;
         private float camFov = 60f;
         private Light sunLight;
+        private LobbyScene lobby;
         private bool snapCam = true;
         private bool prevDrifting;
         private float prevTier;
@@ -52,7 +53,55 @@ namespace Marszm80.StarSugarRush
             gameObject.AddComponent<HudUI>();
             RebuildTrack();
             SpawnKarts();
+            lobby = new GameObject("LobbyScene").AddComponent<LobbyScene>();
+            lobby.Build();
+            lobby.RefreshActor(selectedChar);
+            EnterMenuStage();
             AudioHooks.PlaySong("menu");
+        }
+
+        private void EnterMenuStage()
+        {
+            if (trackRoot != null) trackRoot.gameObject.SetActive(false);
+            SetKartsVisible(false);
+            if (lobby != null) { lobby.Show(true); lobby.RefreshActor(selectedChar); }
+            ApplyLobbyEnv();
+        }
+
+        private void SetKartsVisible(bool on)
+        {
+            bool timeAttack = mode == 1;
+            for (int i = 0; i < karts.Count; i++)
+            {
+                var k = karts[i];
+                if (k == null) continue;
+                bool active = !(timeAttack && i > 0);
+                k.gameObject.SetActive(on && active);
+            }
+        }
+
+        private void ApplyLobbyEnv()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.74f, 0.9f, 1f);
+            RenderSettings.fogStartDistance = 15f;
+            RenderSettings.fogEndDistance = 74f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.82f, 0.86f, 0.94f);
+            Shader.SetGlobalColor("_M80Ambient", RenderSettings.ambientLight);
+            if (cam != null)
+            {
+                cam.backgroundColor = new Color(0.62f, 0.85f, 1f);
+                cam.farClipPlane = 260f;
+            }
+            if (sunLight == null) sunLight = FindLight();
+            if (sunLight != null)
+            {
+                sunLight.intensity = 1.02f;
+                sunLight.color = new Color(1f, 0.97f, 0.92f);
+                sunLight.transform.rotation = Quaternion.Euler(42f, -32f, 0f);
+            }
         }
 
         private void SetupCameraAndLight()
@@ -105,7 +154,7 @@ namespace Marszm80.StarSugarRush
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = Color.Lerp(new Color(0.74f, 0.72f, 0.84f), def.skyTint, 0.32f) * 0.9f;
             Shader.SetGlobalColor("_M80Ambient", RenderSettings.ambientLight);
-            if (cam != null) cam.backgroundColor = Color.Lerp(def.sky, def.skyTint, 0.22f);
+            if (cam != null) { cam.backgroundColor = Color.Lerp(def.sky, def.skyTint, 0.22f); cam.farClipPlane = 430f; }
             if (sunLight == null) sunLight = FindLight();
             if (sunLight != null)
             {
@@ -140,7 +189,16 @@ namespace Marszm80.StarSugarRush
             trackRoot = rootGo.transform;
             trackBuilder = rootGo.AddComponent<TrackBuilder>();
             trackBuilder.Build(def, trackRoot);
-            ApplyTheme(def);
+            if (phase == Phase.Menu)
+            {
+                trackRoot.gameObject.SetActive(false);
+                ApplyTheme(def);
+                ApplyLobbyEnv();
+            }
+            else
+            {
+                ApplyTheme(def);
+            }
             snapCam = true;
             AudioHooks.PlaySong(phase == Phase.Menu ? "menu" : def.id);
         }
@@ -162,6 +220,7 @@ namespace Marszm80.StarSugarRush
                 if (i == 0) player = k;
             }
             PlaceOnGrid();
+            if (phase == Phase.Menu) SetKartsVisible(false);
         }
 
         private void PlaceOnGrid()
@@ -199,6 +258,7 @@ namespace Marszm80.StarSugarRush
             AudioHooks.Sfx("ui");
             selectedChar = (selectedChar + dir + GameData.KartNames.Length) % GameData.KartNames.Length;
             SpawnKarts();
+            if (lobby != null) lobby.RefreshActor(selectedChar);
         }
 
         public void BackToMenu()
@@ -210,6 +270,7 @@ namespace Marszm80.StarSugarRush
             PlaceOnGrid();
             camFov = 62f;
             snapCam = true;
+            EnterMenuStage();
             AudioHooks.PlaySong("menu");
         }
 
@@ -217,6 +278,10 @@ namespace Marszm80.StarSugarRush
         {
             AudioHooks.Sfx("ui");
             AudioHooks.PlaySong(GameData.Tracks[Mathf.Clamp(trackIndex, 0, GameData.Tracks.Length - 1)].id);
+            if (lobby != null) lobby.Show(false);
+            if (trackRoot != null) trackRoot.gameObject.SetActive(true);
+            SetKartsVisible(true);
+            ApplyTheme(GameData.Tracks[Mathf.Clamp(trackIndex, 0, GameData.Tracks.Length - 1)]);
             if (trackBuilder != null) trackBuilder.ResetCoins();
             PlaceOnGrid();
             countdown = 3.25f;
@@ -253,11 +318,11 @@ namespace Marszm80.StarSugarRush
             {
                 if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) StartRace();
                 if (Input.GetKeyDown(KeyCode.Tab)) CycleTrack();
-                if (Input.GetKeyDown(KeyCode.Alpha1)) { trackIndex = 0; RebuildTrack(); SpawnKarts(); }
-                if (Input.GetKeyDown(KeyCode.Alpha2)) { trackIndex = 1; RebuildTrack(); SpawnKarts(); }
-                if (Input.GetKeyDown(KeyCode.Alpha3)) { trackIndex = 2; RebuildTrack(); SpawnKarts(); }
-                if (Input.GetKeyDown(KeyCode.Alpha4)) { trackIndex = 3; RebuildTrack(); SpawnKarts(); }
-                UpdateCamera(dt, true);
+                if (Input.GetKeyDown(KeyCode.Alpha1)) { trackIndex = 0; RebuildTrack(); SpawnKarts(); if (lobby != null) lobby.RefreshActor(selectedChar); }
+                if (Input.GetKeyDown(KeyCode.Alpha2)) { trackIndex = 1; RebuildTrack(); SpawnKarts(); if (lobby != null) lobby.RefreshActor(selectedChar); }
+                if (Input.GetKeyDown(KeyCode.Alpha3)) { trackIndex = 2; RebuildTrack(); SpawnKarts(); if (lobby != null) lobby.RefreshActor(selectedChar); }
+                if (Input.GetKeyDown(KeyCode.Alpha4)) { trackIndex = 3; RebuildTrack(); SpawnKarts(); if (lobby != null) lobby.RefreshActor(selectedChar); }
+                if (lobby != null) lobby.UpdateCamera(cam, dt);
                 UpdateRank();
                 return;
             }

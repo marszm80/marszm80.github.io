@@ -17,15 +17,18 @@
   }];
   const firstHero = heroTabs[0] || {};
   const ctaHref = firstHero.href || (featured.slug ? `/games/${featured.slug}/` : '#games');
-  const featureShots = [
-    (featured.gallery && featured.gallery[0] && featured.gallery[0].src) || '/images/games/star-sugar-rush/drift.jpg',
-    (featured.gallery && featured.gallery[1] && featured.gallery[1].src) || '/images/games/star-sugar-rush/nitro.jpg',
-    (featured.tracks && featured.tracks[1] && featured.tracks[1].image) || '/images/games/star-sugar-rush/candy.jpg',
-    (featured.tracks && featured.tracks[0] && featured.tracks[0].image) || '/images/games/star-sugar-rush/neon.jpg'
-  ];
   const tracks = featured.tracks || [];
   const features = featured.features || [];
   const controls = featured.controls || [];
+  // 每个玩法 Tab 一张配图：优先用数据里的 image，缺失时按旧版顺序回退，保证 Tab 数与图片数一一对应
+  const featureFallbackShots = [
+    (featured.gallery && featured.gallery[0] && featured.gallery[0].src) || '/images/games/star-sugar-rush/drift.jpg',
+    (featured.gallery && featured.gallery[1] && featured.gallery[1].src) || '/images/games/star-sugar-rush/nitro.jpg',
+    (featured.tracks && featured.tracks[1] && featured.tracks[1].image) || '/images/games/star-sugar-rush/candy.jpg',
+    (featured.tracks && featured.tracks[0] && featured.tracks[0].image) || '/images/games/star-sugar-rush/neon.jpg',
+    '/images/games/star-sugar-rush/lobby.jpg'
+  ];
+  const featureShots = features.map((f, i) => (f && f.image) || featureFallbackShots[i] || featureFallbackShots[featureFallbackShots.length - 1]);
   const tankFeatures = tank.features || [];
   const tankFeatureShots = tankFeatures.map((f, i) => f.image || (tank.gallery && tank.gallery[i] && tank.gallery[i].src) || '/images/games/steel-vanguard/gallery-battle.jpg');
   const tankControls = tank.controls || [];

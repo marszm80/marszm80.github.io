@@ -61,22 +61,27 @@
   features:
     - en: ROCKET START
       title: 完美起步
+      image: /images/games/star-sugar-rush/rocket.jpg
       icon: /images/kenney/icons/power.png
       desc: 倒计时期间按住油门，起跑瞬间弹射冲刺。小焰的「火箭起步」还能把这段冲刺再延长 40%。
     - en: DRIFT CHARGE
       title: 漂移集气
+      image: /images/games/star-sugar-rush/drift.jpg
       icon: /images/kenney/icons/star.png
       desc: 入弯按住漂移并打方向，随后松开方向让车身滑过弯道。0.45 秒变黄、1.05 秒变粉，松开即触发涡轮小喷。
     - en: N2O BOOST
       title: 全速氮气
+      image: /images/games/star-sugar-rush/nitro.jpg
       icon: /images/kenney/icons/target.png
       desc: 漂移集气、拾取星糖金币、压过路面加速带都会充能。能量满 100 后一键释放，三秒极速狂飙，表头直冲 330+ km/h。
     - en: PERFECT LINE
       title: 弯道艺术
+      image: /images/games/star-sugar-rush/neon.jpg
       icon: /images/kenney/icons/gamepad.png
       desc: 漂移会大幅抵消离心力，追尾相机还会提前看向弯心。压上宽阔的糖果色缓冲区会掉速，学会贴住内侧才能把每一秒都留在赛道上。
     - en: Q-STYLE WORLD
       title: Q 版主题世界
+      image: /images/games/star-sugar-rush/lobby.jpg
       icon: /images/kenney/icons/star.png
       desc: 参考 Kenney.nl 免费 3D 资源（Toy Car / City / Food / Holiday / Fantasy Town / Racing Kit）重新设计并统一为自研 Toon 卡通着色：彩色玩具赛车 + 外露大车轮 + 粉黑哥特羊角骑士大头车手与双尾焰、脚下软阴影；柔和曝光的樱花广场大厅里角色与座驾停在青色光环上，整套界面是深蓝圆角卡片 + 青蓝渐变按钮 + 斜体数字码表（参考《跑跑卡丁车：漂移》的清爽风格）；赛道两侧还有带表情的软云、灌木小花与星星气球，四条主题世界各有专属贴图路面、地标布景与天空穹顶，菜单选项全中文，比赛中可随时退出回大厅。
   tracks:

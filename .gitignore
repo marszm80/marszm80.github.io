@@ -12,3 +12,11 @@ unity/obj/
 unity/UserSettings/
 unity/*.csproj
 unity/*.sln
+
+unity-tank/Library/
+unity-tank/Temp/
+unity-tank/Logs/
+unity-tank/obj/
+unity-tank/UserSettings/
+unity-tank/*.csproj
+unity-tank/*.sln

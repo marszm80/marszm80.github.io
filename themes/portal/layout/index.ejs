@@ -149,7 +149,7 @@
             <a class="btn-cine btn-cine-primary" href="/games/<%= g.slug %>/" data-magnet>
               <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            <a class="btn-text" href="#worlds">先看看这片世界 <span>↓</span></a>
+            <% if (gi === 0) { %><a class="btn-text" href="#worlds">先看看这片世界 <span>↓</span></a><% } %>
           </div>
         </div>
       </article>
@@ -160,7 +160,7 @@
         <div class="film-media upcoming-media" aria-hidden="true">
           <div class="up-orbs"><i></i><i></i><i></i></div>
           <div class="up-grid"></div>
-          <span class="film-num">02</span>
+          <span class="film-num"><%= String(games.length + 1).padStart(2, '0') %></span>
           <span class="up-ribbon">COMING SOON</span>
           <span class="film-corner"><%= coming.en %></span>
         </div>

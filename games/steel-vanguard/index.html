@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070512" />
+  <meta name="description" content="经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。 逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。" />
+  <meta property="og:title" content="钢铁防线 STEEL VANGUARD · MARSZM80 GAMES" />
+  <meta property="og:description" content="经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。 逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://marszm80.github.io" />
+  <meta property="og:image" content="https://marszm80.github.io/images/games/steel-vanguard/backdrop.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>钢铁防线 STEEL VANGUARD · MARSZM80 GAMES</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070512'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial Black,sans-serif' font-style='italic' font-weight='900' font-size='28' fill='%23ffe36e'%3EM8%3C/text%3E%3Ccircle cx='51' cy='15' r='5' fill='%23ff5fa2'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="/images/games/star-sugar-rush/hero-poster.jpg" />
+  <link rel="stylesheet" href="/css/portal.css" />
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="page-game" data-page="game">
+  <div class="grain" aria-hidden="true"></div>
+  
+<header class="site-nav" id="siteNav">
+  <a class="brand" href="/" aria-label="MARSZM80 GAMES 首页">
+    <span class="brand-mark">M8</span>
+    <span class="brand-text"><b>MARSZM80</b><small>GAMES</small></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="主导航">
+    
+      <a href="/#games" data-home-anchor=&#34;#games&#34;><span>游戏</span><small>GAMES</small></a>
+    
+      <a href="/#worlds" data-home-anchor=&#34;#worlds&#34;><span>世界</span><small>WORLDS</small></a>
+    
+      <a href="/#arcade" data-home-anchor=&#34;#arcade&#34;><span>玩法</span><small>ARCADE</small></a>
+    
+      <a href="/#control" data-home-anchor=&#34;#control&#34;><span>操控</span><small>CONTROL</small></a>
+    
+    <a class="nav-cta" href="/#games"><span>全部游戏</span><i>↗</i></a>
+  </nav>
+  <button class="nav-burger" id="navBurger" aria-label="打开菜单" aria-expanded="false"><i></i><i></i></button>
+</header>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+
+<main class="game-page" style="--g-accent:#ffb52e;--g-accent2:#63e4ff;--g-accent3:#ffe46b">
+  <!-- ============ 游戏舞台 ============ -->
+  <section class="game-stage" id="play" aria-label="钢铁防线 在线游玩">
+    <div class="stage-topbar">
+      <a class="stage-back" href="/#games"><span aria-hidden="true">←</span> 返回游戏库</a>
+      <div class="stage-title">
+        <b>钢铁防线</b>
+        <span>STEEL VANGUARD</span>
+      </div>
+      <div class="stage-tools">
+        <span class="stage-status"><i></i>NOW PLAYING</span>
+        <button class="stage-btn" id="btnFullscreen" type="button"><span class="fs-ico" aria-hidden="true">⛶</span> 全屏游玩</button>
+        <a class="stage-btn ghost" href="/play/steel-vanguard/unity-build/index.html" target="_blank" rel="noopener">独立窗口 ↗</a>
+      </div>
+    </div>
+
+    <div class="stage-rotate-tip" id="rotateTip" role="note"><i aria-hidden="true">↻</i> 横屏游玩更带感 · 旋转手机获得完整战场视野</div>
+
+    <div class="player-shell" id="playerShell">
+      <div class="player-loading" id="playerLoading">
+        <img src="/images/games/steel-vanguard/backdrop.jpg" alt="" />
+        <div class="pl-shade"></div>
+        <div class="pl-center">
+          <span class="pl-kicker">NOW LOADING · STEEL VANGUARD</span>
+          <b>钢铁防线</b>
+          <span class="pl-bar"><i></i></span>
+          <small>正在部署战场…</small>
+        </div>
+      </div>
+      <iframe
+        id="gameFrame"
+        class="game-frame"
+        src="/play/steel-vanguard/unity-build/index.html"
+        title="钢铁防线 在线游玩"
+        allow="fullscreen; autoplay; gyroscope; accelerometer; magnetometer; gamepad"
+        allowfullscreen
+        loading="eager"
+      ></iframe>
+    </div>
+
+    <div class="stage-strip">
+      
+      <div class="ss-item"><small>PLAYER GUIDE</small><span>小屏设备自动启用左侧方向区 + 右侧开火键，双指可同时移动与开火；竖屏 / 横屏均自动适配。</span></div>
+      
+      <div class="ss-item"><small>DEFEND THE EAGLE</small><span>底部雄鹰基地被击毁或全员生命耗尽即失败；闪烁的奖励坦克掉落火力、护盾、冻结、钢墙、手雷与增援。</span></div>
+      
+      <div class="ss-item"><small>CO-OP</small><span>桌面端可同屏双打：1P 方向键 + 空格 / J，2P WASD + F；Esc / P 或右上角按钮暂停并调节音乐 / 音效音量。</span></div>
+      
+    </div>
+  </section>
+
+  <!-- ============ 关于本作 ============ -->
+  <section class="g-section g-about" id="about">
+    <div class="g-about-head reveal">
+      <span class="sec-kicker">ABOUT THE GAME</span>
+      <h2>关于《钢铁防线》</h2>
+      <p class="g-tagline">经典坦克大战，像素重生。</p>
+    </div>
+    <div class="g-about-grid">
+      <div class="g-about-text reveal">
+        <p class="g-lead">经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。 逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。</p>
+        <p>《钢铁防线》是一部向 8-bit 坦克大战黄金年代致敬的原创 2D 像素射击游戏：你驾驶承袭经典轮廓的 Q 版装甲坦克， 在 13×13 的棋盘战场上守住底部雄鹰基地，击退一波又一波来犯敌军。砖墙可以逐角击碎，钢墙需要三级火力才能洞穿， 水面阻挡履带、树林掩护行踪、冰面让坦克打滑；闪烁的奖励坦克被击破后会掉落六种道具——火力星、护盾头盔、 时间冻结钟、堡垒钢铲、全屏手雷与增援坦克。敌军分为轻型、快速、火力与四血重甲四类，会绕墙追击玩家与基地， 关卡从翠谷前线推进到黄沙要塞、霜原防线、霓虹夜港、熔炉工厂与极光雪岭，共 6 张手工战区并持续循环加难。 所有坦克、砖块、水面、爆炸、道具与高光贴图均由 Unity 运行时 C# 逐像素绘制，界面中文标签为矢量字体渲染 PNG； 三首原创芯片配乐与全部音效实时合成。桌面端支持单人闯关与同屏双人合作（1P 方向键 + 空格 / 2P WASD + F）， 小屏设备自动切换左侧虚拟方向区与右侧开火键，支持多点触控边移动边开火；暂停面板可调节音乐与音效音量。 游戏采用 2D 渲染与独立 HitStop / 震屏 / 粒子反馈，最高分自动保存在本地。</p>
+        <div class="g-badges">
+          <span>经典坦克大战</span><span>6 大手工战区</span><span>4 类敌军</span><span>6 种道具</span><span>双人同屏</span><span>程序化像素</span><span>原创配乐</span>
+        </div>
+        
+      </div>
+      <aside class="g-meta-card reveal">
+        <div class="gmc-top"><span>GAME FILE</span><b>02</b></div>
+        <dl>
+          
+          <div><dt>类型</dt><dd>2D 像素 · 固定视角射击</dd></div>
+          
+          <div><dt>引擎</dt><dd>Unity 6 · WebGL（WASM）</dd></div>
+          
+          <div><dt>模式</dt><dd>单人闯关 / 双人合作</dd></div>
+          
+          <div><dt>操控</dt><dd>键盘 · 多点触控</dd></div>
+          
+          <div><dt>语言</dt><dd>简体中文</dd></div>
+          
+          <div><dt>状态</dt><dd>已上线，持续打磨</dd></div>
+          
+        </dl>
+        <a class="btn-cine btn-cine-primary gmc-btn" href="#play" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>回到游戏画面</span><span class="btn-arrow" aria-hidden="true">↑</span></a>
+      </aside>
+    </div>
+  </section>
+
+  
+  <!-- ============ 玩法特性 ============ -->
+  <section class="g-section g-features" id="features">
+    <div class="sec-head reveal">
+      <span class="sec-index">02</span>
+      <div class="sec-head-body">
+        <span class="sec-kicker">SIGNATURE MECHANICS</span>
+        <h2>四个动作，守住整条防线</h2>
+        <p>从经典砖墙、钢墙与雄鹰基地出发，加入顺滑手感、阶段反馈与现代触屏体验。</p>
+      </div>
+    </div>
+    <div class="g-feature-grid">
+      
+      <article class="g-feature-card reveal" style="--d:0">
+        <div class="gfc-top"><span class="gfc-num">01</span><span class="gfc-ico"><img src="/images/kenney/icons/target.png" alt="" loading="lazy" /></span></div>
+        <small>CLASSIC DEFENSE</small>
+        <h3>经典攻防</h3>
+        <p>13×13 棋盘战场：砖墙可被四分之一逐块击碎，钢墙需三级火力洞穿，水面阻挡履带、树林掩护行踪、冰面打滑。 守住底部雄鹰基地并击退每关 16–20 辆敌军，基地失守或全员阵亡即告失败。</p>
+      </article>
+      
+      <article class="g-feature-card reveal" style="--d:1">
+        <div class="gfc-top"><span class="gfc-num">02</span><span class="gfc-ico"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span></div>
+        <small>POWER-UPS</small>
+        <h3>六种道具</h3>
+        <p>击破闪烁的奖励坦克会掉落道具：火力星升级弹速与双发并在三级击穿钢墙，护盾头盔提供 10 秒无敌， 时钟冻结全场敌军，钢铲把基地砖墙换成钢墙 15 秒，手雷全屏清场，增援坦克直接 +1 生命。</p>
+      </article>
+      
+      <article class="g-feature-card reveal" style="--d:2">
+        <div class="gfc-top"><span class="gfc-num">03</span><span class="gfc-ico"><img src="/images/kenney/icons/power.png" alt="" loading="lazy" /></span></div>
+        <small>ENEMY CORPS</small>
+        <h3>四类敌军</h3>
+        <p>轻型坦克稳扎稳打，紫色快速坦克绕后抢位，红色火力坦克射速惊人且弹速极快，重甲坦克需要命中四次并会随血量变色。 敌人会主动贴近基地、追击玩家，并在最后一批冲锋时触发警报横幅。</p>
+      </article>
+      
+      <article class="g-feature-card reveal" style="--d:3">
+        <div class="gfc-top"><span class="gfc-num">04</span><span class="gfc-ico"><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span></div>
+        <small>SMOOTH CONTROL</small>
+        <h3>顺滑操作</h3>
+        <p>转向自动对齐通道中心，冰面带惯性滑行；按住开火自动连发并带前置冷却。桌面支持双人同屏， 手机与平板自动显示左侧虚拟方向区与右侧开火键，支持双指同时移动与开火，暂停面板可调音量。</p>
+      </article>
+      
+    </div>
+  </section>
+  
+
+  
+
+  <!-- ============ 操控方式 ============ -->
+  
+  <section class="g-section g-controls" id="controls">
+    <div class="sec-head reveal">
+      <span class="sec-index">03</span>
+      <div class="sec-head-body">
+        <span class="sec-kicker">HOW TO PLAY</span>
+        <h2>键盘与触屏，随时开战</h2>
+        <p>桌面键盘单人 / 双人同屏，手机与平板自动切换虚拟方向区与开火键。</p>
+      </div>
+    </div>
+    <div class="g-control-grid">
+      
+      <article class="control-card reveal keyboard-card" style="--d:0">
+        <div class="cc-head">
+          <span class="cc-ico "><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span>
+          <div><small>SINGLE KEYBOARD</small><h3>键盘单人</h3></div>
+          
+        </div>
+        <p>方向键或 WASD 移动坦克，空格 / J 开火（按住可自动连发），Enter 开始，Esc / P 暂停。</p>
+        <div class="keys-grid">
+          
+          <div class="key-item" style="--d:0"><kbd>方向键 / WASD</kbd><span>移动坦克</span></div>
+          
+          <div class="key-item" style="--d:1"><kbd>Space / J</kbd><span>开火（按住连发）</span></div>
+          
+          <div class="key-item" style="--d:2"><kbd>Esc / P</kbd><span>暂停与设置</span></div>
+          
+          <div class="key-item" style="--d:3"><kbd>Enter</kbd><span>开始 / 重开</span></div>
+          
+        </div>
+      </article>
+      
+      <article class="control-card reveal touch-card" style="--d:1">
+        <div class="cc-head">
+          <span class="cc-ico "><img src="/images/kenney/icons/joystick.png" alt="" loading="lazy" /></span>
+          <div><small>CO-OP 2P</small><h3>双人合作</h3></div>
+          <span class="new-pill">同屏双打</span>
+        </div>
+        <p>一台键盘两个人：1P 使用方向键 + 空格 / J，2P 使用 WASD + F，各自三条命、独立分数与火力等级。</p>
+        <div class="keys-grid">
+          
+          <div class="key-item" style="--d:0"><kbd>1P 方向键</kbd><span>移动</span></div>
+          
+          <div class="key-item" style="--d:1"><kbd>1P Space / J</kbd><span>开火</span></div>
+          
+          <div class="key-item" style="--d:2"><kbd>2P WASD</kbd><span>移动</span></div>
+          
+          <div class="key-item" style="--d:3"><kbd>2P F / 右 Shift</kbd><span>开火</span></div>
+          
+        </div>
+      </article>
+      
+      <article class="control-card reveal gyro-card" style="--d:2">
+        <div class="cc-head">
+          <span class="cc-ico cyan"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span>
+          <div><small>TOUCH</small><h3>触屏操控</h3></div>
+          <span class="new-pill">小屏自动启用</span>
+        </div>
+        <p>手机与平板自动显示左侧虚拟方向区（按住滑动转向）与右侧开火键，支持双指同时移动和开火；竖屏自动切换紧凑顶栏。</p>
+        <div class="keys-grid">
+          
+          <div class="key-item" style="--d:0"><kbd>左下方向区</kbd><span>按住 / 滑动转向</span></div>
+          
+          <div class="key-item" style="--d:1"><kbd>右下 开火</kbd><span>按住连发</span></div>
+          
+          <div class="key-item" style="--d:2"><kbd>右上 暂停</kbd><span>暂停 / 音量</span></div>
+          
+          <div class="key-item" style="--d:3"><kbd>双指</kbd><span>边移动边开火</span></div>
+          
+        </div>
+      </article>
+      
+    </div>
+    
+    <div class="g-gallery">
+      
+      <figure class="g-shot reveal" style="--d:0">
+        <img src="/images/games/steel-vanguard/gallery-menu.jpg" alt="标题界面与吸引模式战场" loading="lazy" />
+        <figcaption><small>TITLE &amp; ATTRACT MODE</small><b>标题界面与吸引模式战场</b></figcaption>
+      </figure>
+      
+      <figure class="g-shot reveal" style="--d:1">
+        <img src="/images/games/steel-vanguard/gallery-stage.jpg" alt="关卡开场幕布 STAGE 01" loading="lazy" />
+        <figcaption><small>STAGE CURTAIN</small><b>关卡开场幕布 STAGE 01</b></figcaption>
+      </figure>
+      
+      <figure class="g-shot reveal" style="--d:2">
+        <img src="/images/games/steel-vanguard/gallery-battle.jpg" alt="四类敌军与砖墙攻防" loading="lazy" />
+        <figcaption><small>BATTLE IN PROGRESS</small><b>四类敌军与砖墙攻防</b></figcaption>
+      </figure>
+      
+      <figure class="g-shot reveal" style="--d:3">
+        <img src="/images/games/steel-vanguard/gallery-pause.jpg" alt="暂停面板与音量滑杆" loading="lazy" />
+        <figcaption><small>PAUSE &amp; SETTINGS</small><b>暂停面板与音量滑杆</b></figcaption>
+      </figure>
+      
+    </div>
+    
+  </section>
+  
+
+  <!-- ============ 制作信息 & 尾部导航 ============ -->
+  <section class="g-section g-credits">
+    <div class="g-credits-grid">
+      <div class="reveal">
+        <span class="sec-kicker">CREDITS</span>
+        <h2>制作信息</h2>
+        <dl class="g-credit-list">
+          
+          <div><dt>策划 / 程序 / 像素美术 / 音频</dt><dd>MARSZM80 原创制作：所有坦克、地形、爆炸、道具贴图均由 C# 在 Unity 运行时逐像素生成；3 首原创芯片配乐与 16 个音效实时合成</dd></div>
+          
+          <div><dt>玩法致敬</dt><dd>以 8-bit 经典坦克大战（Battle City 式砖墙 / 钢墙 / 雄鹰基地 / 护盾与奖励坦克）为灵感重新设计，未使用任何原作素材、名称或商标</dd></div>
+          
+          <div><dt>站点框架</dt><dd>与《星糖飞车》共用 Hexo 数据驱动门户：新增作品只需在 games.yml 追加条目并放入 WebGL 构建，首页与游戏页自动生成</dd></div>
+          
+        </dl>
+      </div>
+      <div class="g-more reveal">
+        <span class="sec-kicker">MORE GAMES</span>
+        <h2>更多作品</h2>
+        
+          
+            <a class="g-more-link" href="/games/star-sugar-rush/"><b>星糖飞车</b><small>STAR SUGAR RUSH</small><span>↗</span></a>
+          
+        
+        <div class="g-more-actions">
+          <a class="btn-cine btn-cine-ghost" href="/#games" data-magnet><span>返回游戏库</span><span class="btn-arrow" aria-hidden="true">←</span></a>
+          <a class="btn-cine btn-cine-primary" href="#play" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>再玩一局</span><span class="btn-arrow" aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="brand-mark">M8</span>
+      <div>
+        <b>MARSZM80 <i>GAMES</i></b>
+        <p>一个持续生长的原创游戏作品集。每添加一部作品，首页就会多一块专属银幕。</p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <span class="fc-title">GAMES</span>
+        
+          <a href="/games/star-sugar-rush/">星糖飞车 <small>STAR SUGAR RUSH</small></a>
+        
+          <a href="/games/steel-vanguard/">钢铁防线 <small>STEEL VANGUARD</small></a>
+        
+        <span class="fc-muted">更多作品 · 筹备中</span>
+      </div>
+      <div>
+        <span class="fc-title">EXPLORE</span>
+        <a href="/#games">正在上映</a>
+        <a href="/#worlds">四重世界</a>
+        <a href="/#arcade">街机手感</a>
+        <a href="/#control">操控方式</a>
+      </div>
+      <div>
+        <span class="fc-title">CREDITS</span>
+        <span class="fc-muted">Kenney.nl · CC0 粒子与图标</span>
+        <span class="fc-muted">Hexo 8 · 数据驱动页面</span>
+        <a href="https://github.com/marszm80/marszm80.github.io" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 MARSZM80 GAMES · 原创作品集</span>
+    <span>DESIGNED AS A SHOWREEL · BUILT WITH HEXO</span>
+  </div>
+</footer>
+
+
+  <script src="/js/portal.js" defer></script>
+</body>
+</html>

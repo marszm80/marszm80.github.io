@@ -8,7 +8,12 @@ hexo.extend.generator.register('portal-games', function (locals) {
   const routes = games.map((game) => ({
     path: `games/${game.slug}/index.html`,
     layout: ['game'],
-    data: { game, games },
+    data: {
+      game, games,
+      title: `${game.title} ${game.en} · MARSZM80 GAMES`,
+      description: game.summary || '',
+      ogImage: game.backdrop || game.cover || '',
+    },
   }));
   routes.push({ path: '404.html', layout: ['404'], data: { games } });
   return routes;

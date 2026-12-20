@@ -170,3 +170,161 @@
       value: 粒子贴图、图标、界面字体与 3D 场景 / 车辆资产来自 Kenney.nl 免费 CC0 资源（Particle Pack / Game Icons / UI Pack / Toy Car Kit / City Kit / Food Kit / Holiday Kit / Fantasy Town Kit / Racing Kit）
     - label: 站点框架
       value: Hexo 8 静态生成，首页与游戏页均由数据驱动，可快速接入后续作品；界面与角色气质参考《跑跑卡丁车：漂移》的明亮卡通风格，未使用其任何素材、名称或商标
+
+# ==================== 第二部作品：钢铁防线（经典坦克大战 · 2D 像素） ====================
+- slug: steel-vanguard
+  order: 2
+  index: "02"
+  title: 钢铁防线
+  en: STEEL VANGUARD
+  tagline: 经典坦克大战，像素重生。
+  genre: 2D 像素射击
+  status: 已上线
+  statusEn: NOW PLAYING
+  year: "2026"
+  engine: Unity 6 · WebGL 2D 像素
+  players: 单人闯关 · 双人合作
+  duration: 单局 3–8 分钟
+  platforms: 桌面浏览器 / 触屏设备
+  accent: "#ffb52e"
+  accent2: "#63e4ff"
+  accent3: "#ffe46b"
+  cover: /images/games/steel-vanguard/cover.jpg
+  backdrop: /images/games/steel-vanguard/backdrop.jpg
+  playUrl: /play/steel-vanguard/unity-build/index.html
+  loadingTip: 正在部署战场…
+  rotateTip: 横屏游玩更带感 · 旋转手机获得完整战场视野
+  summary: >-
+    经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。
+    逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。
+  description: >-
+    《钢铁防线》是一部向 8-bit 坦克大战黄金年代致敬的原创 2D 像素射击游戏：你驾驶承袭经典轮廓的 Q 版装甲坦克，
+    在 13×13 的棋盘战场上守住底部雄鹰基地，击退一波又一波来犯敌军。砖墙可以逐角击碎，钢墙需要三级火力才能洞穿，
+    水面阻挡履带、树林掩护行踪、冰面让坦克打滑；闪烁的奖励坦克被击破后会掉落六种道具——火力星、护盾头盔、
+    时间冻结钟、堡垒钢铲、全屏手雷与增援坦克。敌军分为轻型、快速、火力与四血重甲四类，会绕墙追击玩家与基地，
+    关卡从翠谷前线推进到黄沙要塞、霜原防线、霓虹夜港、熔炉工厂与极光雪岭，共 6 张手工战区并持续循环加难。
+    所有坦克、砖块、水面、爆炸、道具与高光贴图均由 Unity 运行时 C# 逐像素绘制，界面中文标签为矢量字体渲染 PNG；
+    三首原创芯片配乐与全部音效实时合成。桌面端支持单人闯关与同屏双人合作（1P 方向键 + 空格 / 2P WASD + F），
+    小屏设备自动切换左侧虚拟方向区与右侧开火键，支持多点触控边移动边开火；暂停面板可调节音乐与音效音量。
+    游戏采用 2D 渲染与独立 HitStop / 震屏 / 粒子反馈，最高分自动保存在本地。
+  featuresTitle: 四个动作，守住整条防线
+  featuresDesc: 从经典砖墙、钢墙与雄鹰基地出发，加入顺滑手感、阶段反馈与现代触屏体验。
+  controlsTitle: 键盘与触屏，随时开战
+  controlsDesc: 桌面键盘单人 / 双人同屏，手机与平板自动切换虚拟方向区与开火键。
+  badges:
+    - 经典坦克大战
+    - 6 大手工战区
+    - 4 类敌军
+    - 6 种道具
+    - 双人同屏
+    - 程序化像素
+    - 原创配乐
+  meta:
+    - label: 类型
+      value: 2D 像素 · 固定视角射击
+    - label: 引擎
+      value: Unity 6 · WebGL（WASM）
+    - label: 模式
+      value: 单人闯关 / 双人合作
+    - label: 操控
+      value: 键盘 · 多点触控
+    - label: 语言
+      value: 简体中文
+    - label: 状态
+      value: 已上线，持续打磨
+  features:
+    - en: CLASSIC DEFENSE
+      title: 经典攻防
+      icon: /images/kenney/icons/target.png
+      desc: >-
+        13×13 棋盘战场：砖墙可被四分之一逐块击碎，钢墙需三级火力洞穿，水面阻挡履带、树林掩护行踪、冰面打滑。
+        守住底部雄鹰基地并击退每关 16–20 辆敌军，基地失守或全员阵亡即告失败。
+    - en: POWER-UPS
+      title: 六种道具
+      icon: /images/kenney/icons/star.png
+      desc: >-
+        击破闪烁的奖励坦克会掉落道具：火力星升级弹速与双发并在三级击穿钢墙，护盾头盔提供 10 秒无敌，
+        时钟冻结全场敌军，钢铲把基地砖墙换成钢墙 15 秒，手雷全屏清场，增援坦克直接 +1 生命。
+    - en: ENEMY CORPS
+      title: 四类敌军
+      icon: /images/kenney/icons/power.png
+      desc: >-
+        轻型坦克稳扎稳打，紫色快速坦克绕后抢位，红色火力坦克射速惊人且弹速极快，重甲坦克需要命中四次并会随血量变色。
+        敌人会主动贴近基地、追击玩家，并在最后一批冲锋时触发警报横幅。
+    - en: SMOOTH CONTROL
+      title: 顺滑操作
+      icon: /images/kenney/icons/gamepad.png
+      desc: >-
+        转向自动对齐通道中心，冰面带惯性滑行；按住开火自动连发并带前置冷却。桌面支持双人同屏，
+        手机与平板自动显示左侧虚拟方向区与右侧开火键，支持双指同时移动与开火，暂停面板可调音量。
+  modes:
+    - index: "A"
+      en: SOLO CAMPAIGN
+      title: 单人闯关
+      desc: 三档难度（新兵 / 老兵 / 地狱），从翠谷前线一路打到极光雪岭，循环加难并记录最高分与抵达关卡。
+      meta: 16–20 辆敌军 · 三档难度 · 自动存档最高分
+    - index: "B"
+      en: CO-OP
+      title: 双人合作
+      desc: 同屏双打，两位玩家各自三条命与独立分数、火力等级。1P 方向键 + 空格，2P WASD + F，一起守住基地。
+      meta: 同屏双人 · 独立计分 · 键盘
+  gallery:
+    - src: /images/games/steel-vanguard/gallery-menu.jpg
+      title: 标题界面与吸引模式战场
+      en: TITLE & ATTRACT MODE
+    - src: /images/games/steel-vanguard/gallery-stage.jpg
+      title: 关卡开场幕布 STAGE 01
+      en: STAGE CURTAIN
+    - src: /images/games/steel-vanguard/gallery-battle.jpg
+      title: 四类敌军与砖墙攻防
+      en: BATTLE IN PROGRESS
+    - src: /images/games/steel-vanguard/gallery-pause.jpg
+      title: 暂停面板与音量滑杆
+      en: PAUSE & SETTINGS
+  controls:
+    - icon: /images/kenney/icons/gamepad.png
+      en: SINGLE KEYBOARD
+      title: 键盘单人
+      desc: 方向键或 WASD 移动坦克，空格 / J 开火（按住可自动连发），Enter 开始，Esc / P 暂停。
+      keys:
+        - { k: "方向键 / WASD", v: 移动坦克 }
+        - { k: "Space / J", v: 开火（按住连发） }
+        - { k: "Esc / P", v: 暂停与设置 }
+        - { k: "Enter", v: 开始 / 重开 }
+    - icon: /images/kenney/icons/joystick.png
+      en: CO-OP 2P
+      title: 双人合作
+      pill: 同屏双打
+      cardClass: touch-card
+      desc: 一台键盘两个人：1P 使用方向键 + 空格 / J，2P 使用 WASD + F，各自三条命、独立分数与火力等级。
+      keys:
+        - { k: "1P 方向键", v: 移动 }
+        - { k: "1P Space / J", v: 开火 }
+        - { k: "2P WASD", v: 移动 }
+        - { k: "2P F / 右 Shift", v: 开火 }
+    - icon: /images/kenney/icons/star.png
+      en: TOUCH
+      title: 触屏操控
+      pill: 小屏自动启用
+      cardClass: gyro-card
+      icoClass: cyan
+      desc: 手机与平板自动显示左侧虚拟方向区（按住滑动转向）与右侧开火键，支持双指同时移动和开火；竖屏自动切换紧凑顶栏。
+      keys:
+        - { k: "左下方向区", v: 按住 / 滑动转向 }
+        - { k: "右下 开火", v: 按住连发 }
+        - { k: "右上 暂停", v: 暂停 / 音量 }
+        - { k: "双指", v: 边移动边开火 }
+  strip:
+    - k: PLAYER GUIDE
+      t: 小屏设备自动启用左侧方向区 + 右侧开火键，双指可同时移动与开火；竖屏 / 横屏均自动适配。
+    - k: DEFEND THE EAGLE
+      t: 底部雄鹰基地被击毁或全员生命耗尽即失败；闪烁的奖励坦克掉落火力、护盾、冻结、钢墙、手雷与增援。
+    - k: CO-OP
+      t: 桌面端可同屏双打：1P 方向键 + 空格 / J，2P WASD + F；Esc / P 或右上角按钮暂停并调节音乐 / 音效音量。
+  credits:
+    - label: 策划 / 程序 / 像素美术 / 音频
+      value: MARSZM80 原创制作：所有坦克、地形、爆炸、道具贴图均由 C# 在 Unity 运行时逐像素生成；3 首原创芯片配乐与 16 个音效实时合成
+    - label: 玩法致敬
+      value: 以 8-bit 经典坦克大战（Battle City 式砖墙 / 钢墙 / 雄鹰基地 / 护盾与奖励坦克）为灵感重新设计，未使用任何原作素材、名称或商标
+    - label: 站点框架
+      value: 与《星糖飞车》共用 Hexo 数据驱动门户：新增作品只需在 games.yml 追加条目并放入 WebGL 构建，首页与游戏页自动生成

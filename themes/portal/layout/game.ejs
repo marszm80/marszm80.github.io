@@ -4,6 +4,14 @@
   const g = page.game || games[0] || {};
   const others = games.filter(x => x.slug !== g.slug);
   const ctrls = g.controls || [];
+  const stripItems = g.strip || [
+    { k: 'PLAYER GUIDE', t: '横屏游玩视野更佳；小屏设备检测到陀螺仪后会自动启用体感转向，并隐藏左右方向键。' },
+    { k: 'FIRST LAUNCH', t: 'iOS 首次进入比赛时会请求「动作与方向」权限，允许后倾斜手机即可转向。' },
+    { k: 'SHORTCUT', t: '点击右上角「全屏游玩」可沉浸式进入；按 Esc 可退出全屏。' }
+  ];
+  const hasTracks = (g.tracks || []).length > 0;
+  const featuresIndex = '02';
+  const controlsIndex = hasTracks ? '04' : '03';
 %>
 <%- partial('_partial/nav', { home: home, isGame: true, navCtaHref: '/#games' }) %>
 
@@ -23,7 +31,7 @@
       </div>
     </div>
 
-    <div class="stage-rotate-tip" id="rotateTip" role="note"><i aria-hidden="true">↻</i> 横屏游玩更带感 · 旋转手机视野更完整，陀螺仪将自动接管转向</div>
+    <div class="stage-rotate-tip" id="rotateTip" role="note"><i aria-hidden="true">↻</i> <%= g.rotateTip || '横屏游玩更带感 · 旋转手机视野更完整，陀螺仪将自动接管转向' %></div>
 
     <div class="player-shell" id="playerShell">
       <div class="player-loading" id="playerLoading">
@@ -33,7 +41,7 @@
           <span class="pl-kicker">NOW LOADING · <%= g.en %></span>
           <b><%= g.title %></b>
           <span class="pl-bar"><i></i></span>
-          <small>正在把赛道铺好…</small>
+          <small><%= g.loadingTip || '正在把赛道铺好…' %></small>
         </div>
       </div>
       <iframe
@@ -48,9 +56,9 @@
     </div>
 
     <div class="stage-strip">
-      <div class="ss-item"><small>PLAYER GUIDE</small><span>横屏游玩视野更佳；小屏设备检测到陀螺仪后会自动启用体感转向，并隐藏左右方向键。</span></div>
-      <div class="ss-item"><small>FIRST LAUNCH</small><span>iOS 首次进入比赛时会请求「动作与方向」权限，允许后倾斜手机即可转向。</span></div>
-      <div class="ss-item"><small>SHORTCUT</small><span>点击右上角「全屏游玩」可沉浸式进入；按 Esc 可退出全屏。</span></div>
+      <% stripItems.forEach(function (it) { %>
+      <div class="ss-item"><small><%= it.k %></small><span><%= it.t %></span></div>
+      <% }); %>
     </div>
   </section>
 
@@ -89,8 +97,8 @@
       <span class="sec-index">02</span>
       <div class="sec-head-body">
         <span class="sec-kicker">SIGNATURE MECHANICS</span>
-        <h2>四个动作，撑起一场比赛</h2>
-        <p>从起跑线到终点线，节奏由你亲手编排。</p>
+        <h2><%= g.featuresTitle || '四个动作，撑起一场比赛' %></h2>
+        <p><%= g.featuresDesc || '从起跑线到终点线，节奏由你亲手编排。' %></p>
       </div>
     </div>
     <div class="g-feature-grid">
@@ -113,8 +121,8 @@
       <span class="sec-index">03</span>
       <div class="sec-head-body">
         <span class="sec-kicker">WORLDS IN MOTION</span>
-        <h2>四条赛道，四种光线</h2>
-        <p>每一条赛道都有自己的天空、道具、音乐与弯道节奏。</p>
+        <h2><%= g.tracksTitle || '四条赛道，四种光线' %></h2>
+        <p><%= g.tracksDesc || '每一条赛道都有自己的天空、道具、音乐与弯道节奏。' %></p>
       </div>
     </div>
     <div class="g-track-list">
@@ -144,20 +152,20 @@
   <% if (ctrls.length) { %>
   <section class="g-section g-controls" id="controls">
     <div class="sec-head reveal">
-      <span class="sec-index">04</span>
+      <span class="sec-index"><%= controlsIndex %></span>
       <div class="sec-head-body">
         <span class="sec-kicker">HOW TO PLAY</span>
-        <h2>拿起就能开</h2>
-        <p>键盘、触屏、体感三种操控方式，随设备自动切换。</p>
+        <h2><%= g.controlsTitle || '拿起就能开' %></h2>
+        <p><%= g.controlsDesc || '键盘、触屏、体感三种操控方式，随设备自动切换。' %></p>
       </div>
     </div>
     <div class="g-control-grid">
       <% ctrls.forEach(function (c, i) { %>
-      <article class="control-card reveal <%= i === 2 ? 'gyro-card' : (i === 1 ? 'touch-card' : 'keyboard-card') %>" style="--d:<%= i %>">
+      <article class="control-card reveal <%= c.cardClass || (i === 2 ? 'gyro-card' : (i === 1 ? 'touch-card' : 'keyboard-card')) %>" style="--d:<%= i %>">
         <div class="cc-head">
-          <span class="cc-ico <%= i === 2 ? 'cyan' : '' %>"><img src="<%= c.icon %>" alt="" loading="lazy" /></span>
+          <span class="cc-ico <%= c.icoClass || (i === 2 ? 'cyan' : '') %>"><img src="<%= c.icon %>" alt="" loading="lazy" /></span>
           <div><small><%= c.en %></small><h3><%= c.title %></h3></div>
-          <% if (i === 2) { %><span class="new-pill">小屏自动启用</span><% } %>
+          <% if (c.pill) { %><span class="new-pill"><%= c.pill %></span><% } %>
         </div>
         <p><%= c.desc %></p>
         <div class="keys-grid">

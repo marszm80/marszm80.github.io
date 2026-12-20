@@ -1,10 +1,11 @@
-# MARSZM80 GAMES · 星糖飞车
+# MARSZM80 GAMES · 原创游戏作品集
 
-> 把想象力开上赛道。  
-> 一个由 **Hexo** 驱动、以「大片展示页」方式呈现原创游戏的个人游戏作品集；首部作品《星糖飞车 STAR SUGAR RUSH》现已上线。
+> 把想象力开上赛道，也把防线守在基地前。  
+> 一个由 **Hexo** 驱动、以「大片展示页」方式呈现原创游戏的个人游戏作品集；现已上线两部作品：**《星糖飞车 STAR SUGAR RUSH》**（Q 版竞速）与 **《钢铁防线 STEEL VANGUARD》**（经典坦克大战 · 2D 像素）。
 
 🎮 **在线访问：<https://marszm80.github.io/>**  
-🏁 **直接游玩：<https://marszm80.github.io/games/star-sugar-rush/>**  
+🏁 **星糖飞车：<https://marszm80.github.io/games/star-sugar-rush/>**  
+🛡 **钢铁防线：<https://marszm80.github.io/games/steel-vanguard/>**  
 📦 **代码仓库：<https://github.com/marszm80/marszm80.github.io>**
 
 ---
@@ -92,7 +93,26 @@ Unity 工程包含：
 - **iOS 触控崩溃修复（Unity 6000.7 的 JSPI 回归 UUM-164207）**：该版本在支持原生 JSPI 的浏览器（iOS Safari / Chrome）中，每次触摸都会在 `touchEventHandlerFunc` 内抛出 `SuspendError: trying to suspend without WebAssembly.promising` 并弹出 Unity 错误框。WebGL 模板在加载 Unity 之前移除 `WebAssembly.promising` 与 `WebAssembly.Suspending`，让引擎自动回退到自带的模拟 Asyncify 路径，触摸输入恢复正常；同时监听 `pageshow`，遇到 bfcache 恢复时整页重载，避免恢复半挂起的 wasm 状态。
 - **验证**：无头 Chrome 触控仿真稳定复现原 `SuspendError`；修复后竖屏 440×740@2x 与横屏 844×390 两台手机视口均可用真实 touch 事件完成「点开始 → 倒计时 → 比赛 → 点暂停 → 点继续」全流程，控制台无错误。
 
-### 7. Kenney.nl 免费 CC0 资源
+### 7. 第二部作品《钢铁防线》（经典坦克大战 · Unity 2D 像素）
+
+- **玩法**：向 8-bit 经典坦克大战致敬的原创 2D 像素射击——13×13 棋盘战场、底部雄鹰基地、每关 16–20 辆敌军（场上最多 4 辆）。
+  砖墙按四分之一逐块击碎，钢墙需三级火力洞穿；水面阻挡履带、树林隐蔽行踪、冰面惯性滑行；敌军按轻型 / 快速 / 火力 / 重甲（4 血变色）四类。
+  每关 3 辆闪烁奖励坦克掉落 6 种道具：火力星、护盾头盔、时间冻结、堡垒钢铲、全屏手雷、增援坦克。
+  6 张手工战区（翠谷前线 / 黄沙要塞 / 霜原防线 / 霓虹夜港 / 熔炉工厂 / 极光雪岭）配 6 套调色板，循环后持续加难。
+- **模式与操作**：单人闯关（新兵 / 老兵 / 地狱）与双人同屏合作（各自 3 条命、独立分数与火力）。1P 方向键 + Space/J，2P WASD + F；
+  触屏设备自动显示左侧虚拟方向区与右侧开火键，支持双指同时移动 + 连发；Esc / P 或右上角按钮暂停并调节音乐 / 音效音量。
+- **画面**：全部像素美术在 Unity 运行时由 C# 逐像素生成（`TankArt.cs`）——地面、砖块 16 种残块掩码、钢墙、水 3 帧、树冠、冰面、
+  完好 / 损毁雄鹰基地、四向坦克（履带 2 帧 + 奖励闪烁白热变体）、子弹、枪口焰、护盾环、爆炸 6 帧、星屑、6 种道具卡、
+  光晕 / 暗角 / 扫描线；标题界面为「吸引模式」：真实关卡上两辆坦克巡逻曳光，配蓝图网格；HUD 为军事风深蓝钢制面板
+  （横屏侧栏：关卡 / 敌军图标矩阵 / 1P·2P 分数 / 生命 / 火力星 / 道具倒计时 / 作战提示卡；竖屏自动切换单行顶栏 + 居中大战场）。
+- **手感与反馈**：转向前自动对齐通道中心、逐轴 AABB 碰撞与子弹子步进；击毁敌军 40ms 顿帧 + 震屏 + 爆炸帧 + 碎片粒子 + 得分飘字；
+  重甲受击逐级变色闪白；拾取道具星屑环爆 + 飘字 + 音效；关卡幕布 STAGE 01 开合；GO「开火！」/ 最后一批敌军 / 基地告急 / 胜利 / 失败横幅 OutBack 弹出；
+  暂停 0.18s 变暗面板 + 音量滑杆 + 闪避 −6dB；最高分持久化到 PlayerPrefs。
+- **音频**：`TankAudio.cs` 实时合成 3 首原创芯片进行曲 / 战斗 BGM 与 16 个像素街机音效（射击、砖 / 钢命中、大小爆炸、道具、冻结、过关、失败等）。
+- **工程**：独立 Unity 工程 `unity-tank/`（与 `unity/` 星糖飞车共用最小 WebGL 模块清单），`MARSZM80 → Build Tank WebGL` 一键输出到
+  `source/play/steel-vanguard/unity-build/`；模板同样内置 JSPI 触控回归修复、安全区与 bfcache 重载；详情见 [`unity-tank/README.md`](unity-tank/README.md)。
+
+### 8. Kenney.nl 免费 CC0 资源
 - **Particle Pack**：`source/play/star-sugar-rush/assets/kenney/particles/`（25 张贴图，用于漂移白烟、火花、星糖爆裂、尾焰余烬的着色粒子）
 - **Game Icons**：站点特性 / 功能图标
 - **3D 套件**（Unity 工程 `Assets/Resources/Kenney3D/`，已替换为 Toon 材质接入游戏）：**Toy Car Kit**（卡丁车 / 雪糕筒）、**City Kit (Commercial)**（霓虹环城高楼）、**Food Kit**（蜜糖森林甜点、灯会小吃）、**Holiday Kit**（极光雪原雪景 / 圣诞树 / 拐杖糖 / 宫灯）、**Fantasy Town Kit**（灯会集市摊位 / 花树 / 喷泉）、**Racing Kit**（看台 / 旗帜 / 帐篷）
@@ -142,6 +162,16 @@ Unity 工程包含：
 
 ---
 
+## 🛡 第二部作品《钢铁防线》怎么玩
+
+- **目标**：守住底部雄鹰基地并消灭每关全部敌军；基地中弹或两位玩家生命耗尽即失败。
+- **地形**：砖墙可打穿四角、钢墙需三级火力、水面拦车不拦弹、树林藏身、冰面打滑。
+- **道具**：闪烁奖励坦克掉落——★火力（1 加速 / 2 双发 / 3 破钢）、头盔护盾 10s、时钟冻结 8s、钢铲加固基地 15s、手雷清场、+1 生命。
+- **关卡**：6 张手工战区循环，敌军强度与数量随难度和轮次提升；过关奖励 200×关卡 + 无伤 500。
+- **操作**：见上表；手机竖屏自动使用紧凑顶栏布局，横屏使用侧栏 + 左右分置的触控区，全部控件带安全区留白。
+
+---
+
 ## 🧱 项目结构
 
 ```
@@ -151,15 +181,17 @@ scripts/games-generator.js   数据驱动：为 games.yml 中每部游戏生成 
 tools/build-site.mjs         hexo clean + generate，并把 public/ 同步到仓库根目录供 Pages 托管
 tools/check.mjs              全量自检（数据 / 生成 / 同步 / 体感 / Kenney / Unity / 文档）
 source/
-  _data/games.yml            游戏目录（新增游戏只改这里 + 放入 play 构建）
+  _data/games.yml            游戏目录（星糖飞车 + 钢铁防线；新增游戏只改这里 + 放入 play 构建）
   _data/home.yml             首页大片式模块的文案与配置
   play/star-sugar-rush/      Unity WebGL 构建（unity-build/）+ Web 预览回退构建
+  play/steel-vanguard/       第二部作品《钢铁防线》Unity 2D WebGL 构建（unity-build/）
 themes/portal/               Hexo 主题
   layout/                    layout / index / game / 404 + 导航页脚 partial
   source/css/portal.css      全站视觉与响应式
   source/js/portal.js        交互：滚动显现、作品悬停视频、玩法 Tab、手机体感演示、全屏等
   source/images|videos/      游戏截图、演示短片（MP4）、Kenney 图标
-unity/                       Unity 6 工程（Assets/Scripts、Plugins/WebGL、WebGLTemplates/Portal、Editor、Kenney 资源、README）
+unity/                       Unity 6 工程 · 星糖飞车（Assets/Scripts、Plugins/WebGL、WebGLTemplates/Portal、Editor、Kenney 资源、README）
+unity-tank/                  Unity 6 工程 · 钢铁防线（程序化像素美术 TankArt / 战斗 TankGame / HUD TankHud / 音效 TankAudio、README）
 games/  play/  css/  js/  images/  videos/  index.html   Hexo 生成产物（GitHub Pages 根目录直接托管）
 ```
 

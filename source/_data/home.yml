@@ -63,11 +63,11 @@ sections:
     desc: 四条主题赛道的光影、四首循环配乐，以及一场随时可以开始的比赛，都在等你。
 
 upcoming:
-  index: "02"
+  index: "03"
   title: 下一部作品
   en: NEXT PROJECT
   status: IN DEVELOPMENT
-  desc: 新的世界与玩法正在搭建中。它可能是另一场竞速，也可能是一次完全不同的冒险——很快就会与你见面。
+  desc: 新的世界与玩法正在搭建中。竞速与坦克大战已经就位，下一块银幕会是什么类型——很快就会与你见面。
   note: 作品位已预留 · 数据驱动即插即用
 
 footer:

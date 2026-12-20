@@ -38,17 +38,25 @@ for (const g of games) {
   ok(exists('source' + g.cover) || exists('themes/portal/source' + g.cover), `${g.slug}：封面图存在 ${g.cover}`);
   ok(size('source' + g.playUrl) > 1000, `${g.slug}：入口 HTML 非空`);
   ok((g.features || []).length >= 3, `${g.slug}：${(g.features || []).length} 个玩法特性`);
-  ok((g.tracks || []).length >= 3, `${g.slug}：${(g.tracks || []).length} 条赛道数据`);
-  ok((g.modes || []).length >= 3, `${g.slug}：${(g.modes || []).length} 种模式`);
-  ok((g.controls || []).length >= 3, `${g.slug}：${(g.controls || []).length} 种操控方式`);
+  if (g.slug === 'star-sugar-rush') {
+    ok((g.tracks || []).length >= 3, `${g.slug}：${(g.tracks || []).length} 条赛道数据`);
+    ok((g.modes || []).length >= 3, `${g.slug}：${(g.modes || []).length} 种模式`);
+  } else {
+    ok((g.modes || []).length >= 2, `${g.slug}：${(g.modes || []).length} 种模式`);
+    ok((g.gallery || []).length >= 3, `${g.slug}：${(g.gallery || []).length} 张实机图集`);
+  }
+  ok((g.controls || []).length >= 2, `${g.slug}：${(g.controls || []).length} 种操控方式`);
 }
+const tankGame = games.find((g) => g.slug === 'steel-vanguard');
+ok(!!tankGame && tankGame.order === 2 && tankGame.playUrl === '/play/steel-vanguard/unity-build/index.html', '第二部作品《钢铁防线》已登记并指向 Unity 2D 构建');
+ok(!!tankGame && /坦克大战/.test(tankGame.description + tankGame.summary) && (tankGame.features || []).length === 4, '《钢铁防线》定位为经典坦克大战 2D 像素玩法');
 ok(homeDoc.hero && homeDoc.hero.title && homeDoc.hero.titleEn, '首页 Hero 数据完整');
 ok((homeDoc.marquee || []).length >= 4, '首页跑马灯文案');
 ok(homeDoc.sections && homeDoc.sections.games && homeDoc.sections.worlds && homeDoc.sections.arcade && homeDoc.sections.control, '首页模块配置（games / worlds / arcade / control）');
 ok(!!homeDoc.upcoming, '已预留“下一部作品”模块');
 
 console.log('\n[3/7] Hexo 生成产物与根目录同步');
-for (const f of ['index.html', '404.html', 'css/portal.css', 'js/portal.js', 'games/star-sugar-rush/index.html']) ok(exists(f), `根目录产物：${f}`);
+for (const f of ['index.html', '404.html', 'css/portal.css', 'js/portal.js', 'games/star-sugar-rush/index.html', 'games/steel-vanguard/index.html']) ok(exists(f), `根目录产物：${f}`);
 ok(exists('public/index.html') && hash('index.html') === hash('public/index.html'), '根 index.html 与 public 同步');
 ok(hash('css/portal.css') === hash('themes/portal/source/css/portal.css'), '根 CSS 与主题源同步');
 ok(hash('play/star-sugar-rush/js/main.js') === hash('source/play/star-sugar-rush/js/main.js'), '可玩构建与 source 同步');
@@ -62,6 +70,12 @@ ok(/film-upcoming/.test(homeHtml), '首页含“下一部作品”预留银幕')
 ok(/<title>[^<]*<\/title>/.test(homeHtml) && /<title>[^<]*<\/title>/.test(gameHtml), '首页与游戏页均生成 <title>');
 ok(/<iframe[\s\S]*play\/star-sugar-rush/.test(gameHtml), '游戏页嵌入可玩构建 iframe');
 ok(/allow="[^"]*gyroscope[^"]*accelerometer/.test(gameHtml) || /allow="[^"]*gyroscope/.test(gameHtml), 'iframe 授权 gyroscope / accelerometer');
+const tankHtml = read('games/steel-vanguard/index.html');
+ok(/<iframe[\s\S]*play\/steel-vanguard\/unity-build\/index\.html/.test(tankHtml), '《钢铁防线》游戏页嵌入 Unity WebGL iframe');
+ok(/stage-rotate-tip[\s\S]*旋转手机获得完整战场视野/.test(tankHtml) && /正在部署战场/.test(tankHtml), '《钢铁防线》游戏页使用专属竖屏提示与加载文案');
+ok(/title>钢铁防线/.test(tankHtml) || /<title>[^<]*钢铁防线/.test(tankHtml), '《钢铁防线》游戏页标题正确');
+ok(/<article class="film-card[^>]*>/.test(homeHtml) && /\/games\/steel-vanguard\//.test(homeHtml) && /钢铁防线/.test(homeHtml), '首页作品银幕已出现第二部作品《钢铁防线》');
+ok(/TITLES LIVE/.test(homeHtml) && /<b>02<\/b>/.test(homeHtml), '首页作品计数自动更新为 02');
 ok(/gallery|drift/.test(gameHtml), '游戏页含图集与玩法说明');
 ok(!/cdn\.|unpkg\.com|googleapis|jsdelivr|cdnjs/i.test(homeHtml.replace(/<!--[\s\S]*?-->/g, '')), '首页无外部 CDN 依赖');
 
@@ -109,6 +123,8 @@ ok(exists('source/play/star-sugar-rush/assets/kenney/LICENSE-Kenney-Particle-Pac
 console.log('\n[5/7] 媒体资源（截图 / 演示短片）');
 for (const f of ['themes/portal/source/videos/sugar-rush-reel.mp4', 'themes/portal/source/images/games/star-sugar-rush/hero-poster.jpg', 'themes/portal/source/images/games/star-sugar-rush/neon.jpg', 'themes/portal/source/images/games/star-sugar-rush/candy.jpg', 'themes/portal/source/images/games/star-sugar-rush/lantern.jpg', 'themes/portal/source/images/games/star-sugar-rush/aurora.jpg', 'themes/portal/source/images/games/star-sugar-rush/drift.jpg', 'themes/portal/source/images/games/star-sugar-rush/nitro.jpg', 'themes/portal/source/images/games/star-sugar-rush/gyro.jpg']) ok(size(f) > 10000, `${f.split('/').pop()} (${(size(f) / 1024).toFixed(0)} KB)`);
 ok(/videos\/sugar-rush-reel\.mp4/.test(homeHtml), '首页引用演示短片');
+for (const f of ['cover.jpg', 'backdrop.jpg', 'gallery-menu.jpg', 'gallery-stage.jpg', 'gallery-battle.jpg', 'gallery-pause.jpg']) ok(size('themes/portal/source/images/games/steel-vanguard/' + f) > 20000, `坦克大战站点配图：${f} (${(size('themes/portal/source/images/games/steel-vanguard/' + f) / 1024).toFixed(0)} KB)`);
+ok(exists('images/games/steel-vanguard/cover.jpg') && exists('images/games/steel-vanguard/gallery-battle.jpg'), '坦克大战配图已同步至根目录 images/');
 const kLicense = fs.readdirSync(path.join(root, 'source/play/star-sugar-rush/assets/kenney'));
 ok(kLicense.some((f) => f.startsWith('LICENSE-Kenney')), 'Kenney CC0 许可文件随资源一并存放');
 
@@ -197,10 +213,50 @@ const uiLabels = fs.readdirSync(path.join(root, 'unity/Assets/Resources/UI/Label
 ok(uiLabels.length >= 30 && exists('unity/Assets/Resources/UI/logo.png'), `中文标题 / 标签贴图 ${uiLabels.length} 张 + 游戏 Logo`);
 for (const f of ['unity/Assets/Resources/Mats/Lit.mat', 'unity/Assets/Resources/Mats/UnlitTex.mat', 'unity/Assets/Resources/Mats/UnlitColor.mat', 'unity/Assets/Resources/Mats/Sprite.mat']) ok(exists(f), `内置着色器材质资源：${f.split('/').pop()}`);
 ok(/EnsureUiImport\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')) && /EnsureMats\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')), '构建脚本自动补全材质与 UI 贴图导入设置');
+// ---------- 第二部作品：钢铁防线（unity-tank） ----------
+const tankFiles = [
+  'unity-tank/README.md', 'unity-tank/ProjectSettings/ProjectVersion.txt', 'unity-tank/Packages/manifest.json',
+  'unity-tank/Assets/Editor/BuildWebGL.cs', 'unity-tank/Assets/Scripts/GameBootstrap.cs', 'unity-tank/Assets/Scripts/TankData.cs',
+  'unity-tank/Assets/Scripts/TankArt.cs', 'unity-tank/Assets/Scripts/TankAudio.cs', 'unity-tank/Assets/Scripts/TankGame.cs',
+  'unity-tank/Assets/Scripts/TankGame.Combat.cs', 'unity-tank/Assets/Scripts/TankHud.cs', 'unity-tank/Assets/Scripts/TankLayout.cs',
+  'unity-tank/Assets/Scripts/Ease.cs', 'unity-tank/Assets/Plugins/WebGL/TankBridge.jslib',
+  'unity-tank/Assets/WebGLTemplates/Portal/index.html', 'unity-tank/Assets/Resources/UI/logo.png'
+];
+for (const f of tankFiles) ok(exists(f), `坦克大战工程：${f.split('/').slice(-1)[0]}`);
+const tankEntry = 'source/play/steel-vanguard/unity-build/index.html';
+ok(exists(tankEntry) && /createUnityInstance/.test(read(tankEntry)) && !/\{\{\{/.test(read(tankEntry)), '《钢铁防线》Unity WebGL 入口已构建且模板宏已替换');
+for (const f of ['unity-build.loader.js', 'unity-build.data.unityweb', 'unity-build.framework.js.unityweb', 'unity-build.wasm.unityweb']) ok(size('source/play/steel-vanguard/unity-build/Build/' + f) > 10000, `坦克大战构建文件：${f} (${(size('source/play/steel-vanguard/unity-build/Build/' + f) / 1024).toFixed(0)} KB)`);
+ok(exists('play/steel-vanguard/unity-build/index.html') && hash('play/steel-vanguard/unity-build/Build/unity-build.data.unityweb') === hash('source/play/steel-vanguard/unity-build/Build/unity-build.data.unityweb'), '坦克大战构建已同步到根目录 play/');
+const tankTpl = read('unity-tank/Assets/WebGLTemplates/Portal/index.html');
+ok(/Object\.defineProperty\(WebAssembly, 'promising'/.test(tankTpl) && /UUM-164207/.test(tankTpl) && /pageshow/.test(tankTpl) && /safe-area-inset/.test(tankTpl), '坦克大战模板含 JSPI 触控修复 / bfcache 重载 / 安全区留白');
+ok(/钢铁防线/.test(tankTpl) && /STEEL VANGUARD/.test(tankTpl), '坦克大战模板加载页文案正确');
+const tankData = read('unity-tank/Assets/Scripts/TankData.cs');
+ok(/Grid = 13/.test(tankData) && /EnemiesPerStage = 18/.test(tankData) && /FortCells/.test(tankData), '坦克大战数据：13×13 棋盘 / 18 敌军 / 基地砖墙');
+ok((tankData.match(/new StageDef/g) || []).length === 6 && (tankData.match(/new ThemeDef/g) || []).length === 6 && /class StageDef/.test(tankData), '坦克大战 6 张手工战区 + 6 套主题');
+ok(/PowerType \{ Star/.test(tankData) && /TankKind \{ Player1/.test(tankData) && /Difficulties/.test(tankData), '坦克大战数据：6 种道具 / 多类坦克 / 三档难度');
+const tankArt = read('unity-tank/Assets/Scripts/TankArt.cs');
+ok(/BuildBrick\(int mask\)/.test(tankArt) && /Tank\(TankData\.TankKind kind/.test(tankArt) && /BuildExplosion/.test(tankArt) && /BuildPower\(/.test(tankArt) && /BuildEagle\(bool broken\)/.test(tankArt), '坦克大战程序化像素美术：砖块掩码 / 坦克四向帧 / 基地雄鹰 / 爆炸 / 道具');
+ok(/Pixel|\.ToTex\(/.test(tankArt) && /FilterMode\.Point/.test(tankArt), '坦克大战像素贴图生成（Point 过滤）');
+const tankGameCs = read('unity-tank/Assets/Scripts/TankGame.cs') + read('unity-tank/Assets/Scripts/TankGame.Combat.cs');
+ok(/Auto|SnapSpeed/.test(tankGameCs) && /TankBlocked\(/.test(tankGameCs) && /TryFire\(/.test(tankGameCs) && /KillEnemy\(/.test(tankGameCs), '坦克大战玩法：转向对齐 / 碰撞 / 开火 / 击杀');
+ok(/UpdateEnemySpawn|ChooseEnemyDir/.test(tankGameCs) && /PowerType\.Star/.test(tankGameCs) && /DestroyBase\(/.test(tankGameCs) && /playerCount == 2/.test(tankGameCs), '坦克大战玩法：敌军 AI / 闪烁奖励坦克 / 六种道具 / 基地失守 / 双人合作');
+ok(/Input\.touches/.test(tankGameCs) && /dpadFinger|fireFinger/.test(tankGameCs) && /TogglePause\(/.test(tankGameCs) && /SaveHiScore/.test(tankGameCs), '坦克大战输入与状态：多点触控 / 暂停 / 最高分存档');
+const tankAudio = read('unity-tank/Assets/Scripts/TankAudio.cs');
+ok(/case "title":/.test(tankAudio) && /case "battle_a":/.test(tankAudio) && /battle_b/.test(tankAudio) && /case "explodeL":/.test(tankAudio) && /case "stageClear":/.test(tankAudio) && /case "gameOver":/.test(tankAudio), '坦克大战音频：3 首原创芯片 BGM + 16 个音效');
+ok(/SetDucked\(/.test(tankAudio) && /SetMusicGain\(/.test(tankAudio) && /SfxGain/.test(tankAudio), '坦克大战音频：暂停闪避 + 音量增益层');
+const tankHud = read('unity-tank/Assets/Scripts/TankHud.cs');
+ok(/DrawAttractBoard\(/.test(tankHud) && /DrawMenuSelector\(/.test(tankHud) && /DrawTouchControls\(/.test(tankHud) && /DrawPause\(/.test(tankHud) && /DrawResult\(/.test(tankHud), '坦克大战界面：吸引模式战场 / 菜单选择器 / 虚拟方向键与开火键 / 暂停 / 结算');
+ok(/TankLayout\.Compute\(/.test(tankHud) && /lay\.portrait/.test(tankHud) && /lay\.showTouch/.test(tankHud), '坦克大战界面：横竖屏响应式布局');
+const tankLabels = fs.readdirSync(path.join(root, 'unity-tank/Assets/Resources/UI/Labels')).filter((f) => f.endsWith('.png'));
+ok(tankLabels.length >= 45, `坦克大战中文标签 ${tankLabels.length} 张 + 9-slice 面板贴图`);
+for (const key of ['banner_ready', 'banner_go', 'banner_clear', 'banner_gameover', 'pu_star', 'resume', 'restart', 'to_menu', 'start_battle', 'fire_btn', 'tip_1', 'map_0', 'map_5']) ok(tankLabels.includes(key + '.png'), '坦克大战中文标签：' + key + '.png');
+ok(/OutBack\(/.test(read('unity-tank/Assets/Scripts/Ease.cs')) && /M80_SmallScreen/.test(read('unity-tank/Assets/Plugins/WebGL/TankBridge.jslib')), '坦克大战缓动工具与小屏桥接');
+
 console.log('\n[7/7] 文档与部署');
 ok(exists('.nojekyll'), '.nojekyll 已就位');
 const readme = read('README.md');
 ok(/Hexo/.test(readme) && /Unity/.test(readme) && /Kenney/i.test(readme) && /陀螺仪/.test(readme), 'README 覆盖 Hexo / Unity / Kenney / 陀螺仪');
+ok(/钢铁防线/.test(readme) && /坦克大战/.test(readme) && /unity-tank/.test(readme), 'README 覆盖第二部作品《钢铁防线》与 unity-tank 工程');
 ok(/美术圣经|Art Bible/.test(readme) && /#FF5E3A|#FF9ECB|#5CEBFF|#FFDF6B|#4B3A7A|#FFE7D6|#FFE46B/i.test(readme), 'README 含美术圣经（风格宣言 / 调色板 / 情绪）');
 ok(/marszm80\/marszm80\.github\.io/.test(readme), 'README 指向新仓库 marszm80/marszm80.github.io');
 ok(exists('unity/Assets/WebGLTemplates/Portal/index.html') && /createUnityInstance/.test(read('unity/Assets/WebGLTemplates/Portal/index.html')), 'Unity 自定义全屏 WebGL 模板已就位');

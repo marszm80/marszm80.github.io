@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b16" />
+  <title>钢铁防线 · STEEL VANGUARD</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Crect x='14' y='22' width='36' height='22' rx='5' fill='%23ffb52e'/%3E%3Crect x='26' y='10' width='12' height='20' rx='4' fill='%23ffb52e'/%3E%3Crect x='39' y='27' width='16' height='6' rx='2' fill='%23fff3cf'/%3E%3C/svg%3E" />
+  <script>
+    // Workaround for Unity 6000.7 regression (UUM-164207): with native JSPI, every touch event throws
+    // "SuspendError: trying to suspend without WebAssembly.promising" inside touchEventHandlerFunc.
+    // Dropping the native JSPI hooks before the Unity loader/framework runs makes Unity fall back to
+    // its own emulated (Asyncify) path, which works for touch on iOS Safari / Chrome.
+    (function () {
+      try {
+        if (typeof WebAssembly !== 'undefined' && WebAssembly.promising) {
+          Object.defineProperty(WebAssembly, 'promising', { value: undefined, writable: true, configurable: true });
+          Object.defineProperty(WebAssembly, 'Suspending', { value: undefined, writable: true, configurable: true });
+        }
+      } catch (e) {}
+    })();
+    // iOS Safari bfcache restore would resume a half-suspended WebGL page; reload cleanly instead.
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) window.location.reload(); });
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #070b16; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif; color: #fff6e2; touch-action: none; -webkit-user-select: none; user-select: none; }
+    #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; background: #070b16; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #070b16; outline: none; }
+    #unity-loading-container { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1a2a3f 0%, #0b1424 55%, #050912 100%); z-index: 5; transition: opacity 0.5s ease, visibility 0.5s; }
+    #unity-loading-container.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .load-box { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(84vw, 430px); text-align: center; padding: 20px; }
+    .load-kicker { font-family: Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 0.26em; color: #ffcf6a; font-weight: 700; }
+    .load-title { font-size: clamp(40px, 8vw, 66px); font-weight: 900; line-height: 1; letter-spacing: 0.06em; background: linear-gradient(180deg, #fff7d6, #ffd257 42%, #ff9a2e 72%, #ff5e2a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 rgba(8, 14, 28, 0.95)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45)); transform: skew(-4deg); }
+    .load-en { font-family: "Arial Black", Impact, sans-serif; font-style: italic; font-size: 12px; letter-spacing: 0.3em; color: #63e4ff; margin-top: 2px; }
+    .load-bar { width: 100%; height: 8px; margin-top: 16px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); overflow: hidden; }
+    #unity-progress-bar-full { width: 0%; height: 100%; background: repeating-linear-gradient(90deg, #ffb52e 0 12px, #ffd257 12px 20px, #ff8a2b 20px 32px); box-shadow: 0 0 14px rgba(255, 181, 46, 0.55); transition: width 0.15s linear; }
+    .load-tip { margin-top: 8px; font-size: 12px; color: #a9b8cf; line-height: 1.7; }
+    .load-tip b { color: #ffd257; }
+    #unity-warning { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 20; max-width: 86vw; display: none; }
+    #unity-warning > div { background: rgba(10, 18, 32, 0.94); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 12px; text-align: center; margin-bottom: 6px; }
+    #unity-warning > div[data-type="error"] { background: #b3234f; }
+    #unity-warning > div[data-type="warning"] { background: rgba(255, 190, 70, 0.94); color: #241226; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-warning"></div>
+    <div id="unity-loading-container">
+      <div class="load-box">
+        <span class="load-kicker">MARSZM80 GAMES · UNITY 2D</span>
+        <span class="load-title">钢铁防线</span>
+        <span class="load-en">STEEL VANGUARD</span>
+        <div class="load-bar"><div id="unity-progress-bar-full"></div></div>
+        <div class="load-tip">正在部署战场… <b id="unity-progress-text">0%</b></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var canvas = document.querySelector('#unity-canvas');
+    var loadingContainer = document.querySelector('#unity-loading-container');
+    var progressBarFull = document.querySelector('#unity-progress-bar-full');
+    var progressText = document.querySelector('#unity-progress-text');
+    function unityShowBanner(msg, type) {
+      var box = document.querySelector('#unity-warning');
+      var div = document.createElement('div');
+      div.textContent = msg;
+      div.setAttribute('data-type', type || 'info');
+      box.appendChild(div);
+      box.style.display = 'block';
+      if (type !== 'error') {
+        setTimeout(function () { if (div.parentNode === box) box.removeChild(div); if (!box.children.length) box.style.display = 'none'; }, 5000);
+      }
+    }
+    var buildUrl = 'Build';
+    var loaderUrl = buildUrl + '/{{{ LOADER_FILENAME }}}';
+    var config = {
+      arguments: [],
+      dataUrl: buildUrl + '/{{{ DATA_FILENAME }}}',
+      frameworkUrl: buildUrl + '/{{{ FRAMEWORK_FILENAME }}}',
+      codeUrl: buildUrl + '/{{{ CODE_FILENAME }}}',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: unityShowBanner,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+    var script = document.createElement('script');
+    script.src = loaderUrl;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        var pct = Math.round(progress * 100);
+        progressBarFull.style.width = pct + '%';
+        if (progressText) progressText.textContent = pct + '%';
+      }).then(function (unityInstance) {
+        window.__unityInstance = unityInstance;
+        loadingContainer.classList.add('hidden');
+        try { canvas.focus(); } catch (e) {}
+        window.addEventListener('resize', function () { try { unityInstance.Module.resize(); } catch (e) {} });
+      }).catch(function (message) {
+        unityShowBanner('游戏加载失败：' + message, 'error');
+        if (progressText) progressText.textContent = '加载失败';
+      });
+    };
+    script.onerror = function () { unityShowBanner('无法加载 Unity 引擎文件，请刷新重试。', 'error'); };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

@@ -50,7 +50,7 @@
   </div>
 </div>
 
-<%- partial('_partial/nav', { home: home, isGame: false, navCtaHref: ctaHref }) %>
+<%- partial('_partial/nav', { home: home, isGame: false, navCtaHref: ctaHref, games: games }) %>
 
 <main id="main">
   <!-- ================= HERO · 双作轮播舞台 ================= -->
@@ -92,11 +92,14 @@
       <p class="hero-tagline" id="heroTagline"><%= firstHero.tagline %></p>
       <p class="hero-desc" id="heroDesc"><%= firstHero.desc %></p>
       <div class="hero-actions">
-        <a class="btn-cine btn-cine-primary" id="heroPrimary" href="<%= firstHero.href || ctaHref %>" data-magnet>
-          <span class="btn-play" aria-hidden="true">▶</span>
-          <span id="heroPrimaryLabel"><%= firstHero.primaryLabel || '立即进入游戏' %></span>
-          <span class="btn-arrow" aria-hidden="true">→</span>
-        </a>
+        <div class="hero-cta-select" id="heroEnterWrap">
+          <button type="button" class="btn-cine btn-cine-primary game-pick-trigger" id="heroPrimary" aria-haspopup="menu" aria-expanded="false" aria-controls="heroGameMenu">
+            <span class="btn-play" aria-hidden="true">▶</span>
+            <span id="heroPrimaryLabel"><%= firstHero.primaryLabel || '立即进入游戏' %></span>
+            <span class="btn-caret" aria-hidden="true">▾</span>
+          </button>
+          <%- partial('_partial/game-pick', { games: games, menuId: 'heroGameMenu', menuClass: 'hero-pick-menu' }) %>
+        </div>
         <a class="btn-cine btn-cine-ghost" id="heroSecondary" href="<%= firstHero.secondaryHref || '#showcase' %>" data-magnet>
           <span id="heroSecondaryLabel"><%= firstHero.secondaryLabel || '探索这部作品' %></span>
           <span class="btn-arrow" aria-hidden="true">↓</span>

@@ -74,6 +74,9 @@ ok(/class="hero-tab/.test(homeHtml) && /data-slug="steel-vanguard"/.test(homeHtm
 ok(/id="tank"/.test(homeHtml) && /tank-section/.test(homeHtml) && (homeHtml.match(/class="tank-zone /g) || []).length === 3, '首页含钢铁防线专题与 3 张主题战场卡片');
 ok(/data-showcase="tank"/.test(homeHtml) && /tank-demo/.test(homeHtml) && (homeHtml.match(/tank-ctl-card/g) || []).length === 3, '首页含钢铁防线玩法 Tab 展示与三套操控卡片');
 ok(/data-title="钢铁防线"/.test(homeHtml) && /data-hero="1"/.test(homeHtml) && /data-hero="0"/.test(homeHtml), '首页 Hero 两套数据与文案属性就绪');
+ok(/id="heroPrimary"[^>]*aria-haspopup="menu"[^>]*aria-controls="heroGameMenu"/.test(homeHtml) && /id="heroGameMenu"/.test(homeHtml) && /id="navCtaBtn"[^>]*aria-controls="navGameMenu"/.test(homeHtml) && /id="navGameMenu"/.test(homeHtml), '首页顶部「进入游戏」按钮（Hero 主按钮 + 导航 CTA）均为下拉选择触发器');
+ok((homeHtml.match(/class="gpm-item"/g) || []).length === games.length * 2 && /class="gpm-item"[^>]*href="\/games\/star-sugar-rush\/"/.test(homeHtml) && /class="gpm-item"[^>]*href="\/games\/steel-vanguard\/"/.test(homeHtml), '「进入游戏」下拉菜单列出全部游戏入口（星糖飞车 / 钢铁防线）');
+ok(!/navCtaBtn/.test(read('games/steel-vanguard/index.html')) && /class="nav-cta" href="\/#games"/.test(read('games/steel-vanguard/index.html')), '游戏页导航 CTA 仍为「全部游戏」普通链接');
 ok(/钢铁防线 · 3D 坦克对战/.test(homeHtml) && /打完一场对战/.test(homeHtml) && /三张战场，三种打法/.test(homeHtml) && /蓄力弧线炮击/.test(homeHtml), '首页包含 3D 坦克对战玩法介绍（特性 / 战场 / 操控）');
 ok(/class="game-tag/.test(homeHtml) && /钢铁防线 · 3D 坦克对战/.test(homeHtml) && /星糖飞车 · 竞速世界/.test(homeHtml), '首页各章节带作品标签区分');
 ok(/btn-tank/.test(homeHtml) && (homeHtml.match(/进入《/g) || []).length >= 2, '首页结尾 CTA 同时提供两部作品入口');
@@ -86,6 +89,8 @@ const homeCss = read('themes/portal/source/css/portal.css');
 const homeJs = read('themes/portal/source/js/portal.js');
 ok(/const setShowcase =/.test(homeJs) && /const selectGame =/.test(homeJs) && /data-pick-game/.test(homeJs) && /data-part=/.test(homeJs) && /URLSearchParams\(window\.location\.search\)\.get\('game'\)/.test(homeJs), '大厅交互脚本：按所选作品切换面板 / 锚点滚动 / ?game= 深链');
 ok(/\.showcase-bar\s*\{[^}]*position:\s*sticky/.test(homeCss) && /\.showcase-panel\.is-active/.test(homeCss) && /\.game-pick\.active/.test(homeCss), '大厅样式：吸顶作品切换条 / 面板显隐过渡 / 选中态高亮');
+ok(/pickMenus/.test(homeJs) && /syncPickMenuCurrent/.test(homeJs) && /game-pick-trigger/.test(homeJs) && /open-up/.test(homeJs), '下拉菜单脚本：点击开关 / 当前展示作品高亮 / 点击外部与 Esc 关闭 / 底部空间不足自动向上展开');
+ok(/\.game-pick-menu/.test(homeCss) && /\.gpm-item/.test(homeCss) && /\.nav-pick-menu/.test(homeCss) && /\.hero-cta-select/.test(homeCss), '下拉菜单样式：深色玻璃面板 / 作品主色高亮 / 导航与 Hero 两种锚点');
 const homeYml = read('source/_data/home.yml');
 ok(/pick: "star-sugar-rush"/.test(homeYml) && /pick: "steel-vanguard"/.test(homeYml) && /scroll: "controls"/.test(homeYml), 'home.yml 导航配置作品直达与操控锚点');
 ok(/\.hero-slide-media/.test(homeCss) && /\.tank-zones/.test(homeCss) && /\.tank-demo/.test(homeCss) && /\.btn-cine\.btn-tank/.test(homeCss), '双作大厅样式：Hero 轮播层 / 战区卡片 / 坦克触控演示 / 双 CTA');

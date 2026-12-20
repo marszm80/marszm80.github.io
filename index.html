@@ -42,7 +42,40 @@
     
       <a href="/#control" data-scroll-target=controls><span>操控</span><small>CONTROLS</small></a>
     
-    <a class="nav-cta" href="/games/star-sugar-rush/"><span>进入游戏</span><i>↗</i></a>
+    
+    
+    <div class="nav-cta-wrap" id="navEnterWrap">
+      <button type="button" class="nav-cta game-pick-trigger" id="navCtaBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="navGameMenu"><span>进入游戏</span><i aria-hidden="true">▾</i></button>
+      
+
+<div class="game-pick-menu nav-pick-menu" id="navGameMenu" role="menu" aria-label="选择要进入的游戏" hidden>
+  <span class="gpm-head"><span>选择要进入的游戏</span><small>CHOOSE A GAME</small></span>
+  
+  <a class="gpm-item" role="menuitem" href="/games/star-sugar-rush/" data-game-slug="star-sugar-rush" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff">
+    <span class="gpm-idx" aria-hidden="true">01</span>
+    <span class="gpm-body">
+      <b><span>星糖飞车</span><em>STAR SUGAR RUSH</em></b>
+      <small>Q 版潮酷竞速</small>
+    </span>
+    <span class="gpm-tag" aria-hidden="true">展示中</span>
+    <span class="gpm-go" aria-hidden="true">→</span>
+  </a>
+  
+  <a class="gpm-item" role="menuitem" href="/games/steel-vanguard/" data-game-slug="steel-vanguard" style="--g-accent:#ffb52e;--g-accent2:#63e4ff">
+    <span class="gpm-idx" aria-hidden="true">02</span>
+    <span class="gpm-body">
+      <b><span>钢铁防线</span><em>STEEL VANGUARD</em></b>
+      <small>3D 等轴坦克对战</small>
+    </span>
+    <span class="gpm-tag" aria-hidden="true">展示中</span>
+    <span class="gpm-go" aria-hidden="true">→</span>
+  </a>
+  
+</div>
+
+
+    </div>
+    
   </nav>
   <button class="nav-burger" id="navBurger" aria-label="打开菜单" aria-expanded="false"><i></i><i></i></button>
 </header>
@@ -94,11 +127,41 @@
       <p class="hero-tagline" id="heroTagline">一口氮气，甜到飞起。</p>
       <p class="hero-desc" id="heroDesc">落日把城市染成粉紫色，霓虹灯牌在赛道两侧亮起。踩下油门，把整条街甩在身后——首部原创 Q 版伪 3D 竞速作品，现已上线。</p>
       <div class="hero-actions">
-        <a class="btn-cine btn-cine-primary" id="heroPrimary" href="/games/star-sugar-rush/" data-magnet>
-          <span class="btn-play" aria-hidden="true">▶</span>
-          <span id="heroPrimaryLabel">立即进入游戏</span>
-          <span class="btn-arrow" aria-hidden="true">→</span>
-        </a>
+        <div class="hero-cta-select" id="heroEnterWrap">
+          <button type="button" class="btn-cine btn-cine-primary game-pick-trigger" id="heroPrimary" aria-haspopup="menu" aria-expanded="false" aria-controls="heroGameMenu">
+            <span class="btn-play" aria-hidden="true">▶</span>
+            <span id="heroPrimaryLabel">立即进入游戏</span>
+            <span class="btn-caret" aria-hidden="true">▾</span>
+          </button>
+          
+
+<div class="game-pick-menu hero-pick-menu" id="heroGameMenu" role="menu" aria-label="选择要进入的游戏" hidden>
+  <span class="gpm-head"><span>选择要进入的游戏</span><small>CHOOSE A GAME</small></span>
+  
+  <a class="gpm-item" role="menuitem" href="/games/star-sugar-rush/" data-game-slug="star-sugar-rush" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff">
+    <span class="gpm-idx" aria-hidden="true">01</span>
+    <span class="gpm-body">
+      <b><span>星糖飞车</span><em>STAR SUGAR RUSH</em></b>
+      <small>Q 版潮酷竞速</small>
+    </span>
+    <span class="gpm-tag" aria-hidden="true">展示中</span>
+    <span class="gpm-go" aria-hidden="true">→</span>
+  </a>
+  
+  <a class="gpm-item" role="menuitem" href="/games/steel-vanguard/" data-game-slug="steel-vanguard" style="--g-accent:#ffb52e;--g-accent2:#63e4ff">
+    <span class="gpm-idx" aria-hidden="true">02</span>
+    <span class="gpm-body">
+      <b><span>钢铁防线</span><em>STEEL VANGUARD</em></b>
+      <small>3D 等轴坦克对战</small>
+    </span>
+    <span class="gpm-tag" aria-hidden="true">展示中</span>
+    <span class="gpm-go" aria-hidden="true">→</span>
+  </a>
+  
+</div>
+
+
+        </div>
         <a class="btn-cine btn-cine-ghost" id="heroSecondary" href="#worlds" data-magnet>
           <span id="heroSecondaryLabel">探索星糖飞车</span>
           <span class="btn-arrow" aria-hidden="true">↓</span>

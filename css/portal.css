@@ -152,7 +152,7 @@ img, video { max-width: 100%; display: block; }
 .hero-side { position: absolute; top: 50%; z-index: 3; writing-mode: vertical-rl; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.34em; color: rgba(255, 255, 255, 0.42); transform: translateY(-50%); }
 .hero-side-left { left: 16px; }
 .hero-side-right { right: 16px; }
-.hero-inner { position: relative; z-index: 4; width: min(900px, 100%); }
+.hero-inner { position: relative; z-index: 30; width: min(900px, 100%); }
 .hero-topline {
   display: inline-flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 8px 14px; border-radius: 999px;
   background: rgba(10, 7, 28, 0.48); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -176,7 +176,7 @@ img, video { max-width: 100%; display: block; }
 .hero-title-en i { font-style: normal; color: var(--yellow); font-size: 0.78em; text-shadow: none; }
 .hero-tagline { margin: 22px 0 8px; font-size: clamp(22px, 2.4vw, 34px); font-weight: 800; letter-spacing: 0.02em; color: #fff; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55); }
 .hero-desc { margin: 0 0 28px; max-width: 600px; color: #d8d1ec; font-size: clamp(13.5px, 1.1vw, 16px); line-height: 1.85; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions { position: relative; z-index: 40; display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-foot { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 34px; z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .hero-stats { display: flex; gap: clamp(16px, 2.6vw, 40px); }
 .hstat { display: flex; flex-direction: column; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.2); }
@@ -989,4 +989,60 @@ img, video { max-width: 100%; display: block; }
   .gp-body b { font-size: 12.5px; }
   .game-pick { padding: 6px 7px; gap: 7px; }
   .gp-num { width: 24px; height: 24px; font-size: 11px; }
+}
+
+/* ---------------- 顶部「进入游戏」下拉选择（Hero 主按钮 + 导航 CTA） ---------------- */
+.hero-cta-select, .nav-cta-wrap { position: relative; display: inline-flex; }
+button.btn-cine, button.nav-cta { font-family: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; border: none; text-align: left; }
+.nav-cta-wrap { margin-left: 6px; }
+.nav-cta-wrap .nav-cta { margin-left: 0; white-space: nowrap; }
+.btn-caret { display: inline-block; font-size: 11px; line-height: 1; margin-left: -2px; opacity: 0.85; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nav-cta i { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.is-open > .btn-cine .btn-caret, .nav-cta.is-open i { transform: rotate(180deg); }
+.hero-cta-select.is-open > .btn-cine-primary { box-shadow: 0 18px 40px rgba(255, 95, 162, 0.46), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+.game-pick-menu {
+  position: absolute; top: calc(100% + 12px); left: 0; z-index: 160; width: min(372px, calc(100vw - 28px)); padding: 10px;
+  border-radius: 22px; background: linear-gradient(165deg, #1a1236, #0a0718);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  transform-origin: top left; animation: gpmIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.game-pick-menu[hidden] { display: none !important; }
+.game-pick-menu.open-up { top: auto; bottom: calc(100% + 14px); transform-origin: bottom left; animation-name: gpmInUp; }
+@keyframes gpmIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes gpmInUp { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+.nav-pick-menu { left: auto; right: 0; top: calc(100% + 14px); transform-origin: top right; }
+.gpm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 10px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: #c9c3e6; }
+.gpm-head small { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.22em; color: #8f88b3; }
+.gpm-item {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 15px;
+  background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.22s, border-color 0.22s, transform 0.22s, box-shadow 0.22s;
+}
+.gpm-item + .gpm-item { margin-top: 8px; }
+.gpm-item:hover, .gpm-item:focus-visible {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--g-accent) 30%, transparent), rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--g-accent) 62%, transparent);
+  transform: translateX(2px); outline: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.gpm-idx { flex: none; width: 30px; font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 23px; line-height: 1; color: var(--g-accent); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+.gpm-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gpm-body b { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 6px; font-size: 16px; font-weight: 900; color: #fffaf0; line-height: 1.15; letter-spacing: 0.02em; }
+.gpm-body em { font-family: var(--font-mono); font-style: normal; font-size: 8.5px; letter-spacing: 0.14em; color: var(--g-accent2); }
+.gpm-body small { font-size: 11px; font-weight: 700; color: #b9b3d8; letter-spacing: 0.02em; }
+.gpm-tag { display: none; flex: none; padding: 3px 7px; border-radius: 999px; background: var(--g-accent); color: #1a0c2e; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; white-space: nowrap; }
+.gpm-item.is-current .gpm-tag { display: inline-flex; align-items: center; }
+.gpm-go { flex: none; font-family: var(--font-mono); font-size: 15px; color: var(--g-accent); transition: transform 0.2s; }
+.gpm-item:hover .gpm-go, .gpm-item:focus-visible .gpm-go { transform: translateX(3px); }
+@media (max-width: 900px) {
+  .nav-cta-wrap { display: flex; flex-direction: column; margin: 22px 0 0; }
+  .nav-cta-wrap .nav-cta { flex: 1; margin: 0; }
+  .nav-links .nav-pick-menu { position: static; width: 100%; margin-top: 10px; transform-origin: top center; animation: none; }
+}
+@media (max-width: 640px) {
+  .hero-pick-menu { width: min(340px, calc(100vw - 36px)); }
+  .gpm-item { padding: 10px; gap: 10px; }
+  .gpm-body b { font-size: 15px; }
 }

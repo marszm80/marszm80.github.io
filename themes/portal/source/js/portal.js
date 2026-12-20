@@ -71,6 +71,15 @@
   const showcaseWrap = $('#showcase');
   let heroIndex = 0, heroVisible = true, heroAutoTimer = 0, heroAutoStopped = false;
 
+  // 顶部「进入游戏」下拉选择：所有入口（Hero 主按钮 / 导航 CTA）共用同一批菜单
+  const pickMenus = $$('.game-pick-menu');
+  const syncPickMenuCurrent = (slug) => {
+    if (!slug) return;
+    pickMenus.forEach((m) => $$('.gpm-item', m).forEach((a) => {
+      a.classList.toggle('is-current', (a.dataset.gameSlug || '') === slug);
+    }));
+  };
+
   const animateStats = (scope) => {
     if (!scope) return;
     $$('.hstat b[data-count]', scope).forEach((el) => {
@@ -145,8 +154,9 @@
     setTxt(heroTitleEn, d.titleEn); setTxt(heroTagline, d.tagline); setTxt(heroDesc, d.desc);
     setTxt(heroVol, d.vol);
     setTxt(heroPrimaryLabel, d.primaryLabel); setTxt(heroSecondaryLabel, d.secondaryLabel);
-    if (heroPrimary && d.href) heroPrimary.setAttribute('href', d.href);
+    if (heroPrimary && d.href && heroPrimary.tagName === 'A') heroPrimary.setAttribute('href', d.href);
     if (heroSecondary && d.secondary) heroSecondary.setAttribute('href', d.secondary);
+    syncPickMenuCurrent(d.slug || '');
     setTxt(heroSideLeft, d.sideLeft); setTxt(heroSideRight, d.sideRight);
     animateStats(heroStatsSets[heroIndex]);
     setHeroVideo();
@@ -207,6 +217,81 @@
     const hi = heroTabs.findIndex((t) => (t.dataset.slug || '') === initSlug);
     if (hi >= 0) setHero(hi, false, true);
     setShowcase(initSlug);
+  }
+
+  // ---------- 顶部「进入游戏」下拉选择（Hero 主按钮 + 导航 CTA） ----------
+  if (pickMenus.length) {
+    const pickTriggers = $$('.game-pick-trigger');
+    const setPickOpen = (trigger, menu, open) => {
+      const wrap = trigger.closest('.hero-cta-select, .nav-cta-wrap');
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      trigger.classList.toggle('is-open', open);
+      if (wrap) wrap.classList.toggle('is-open', open);
+      if (open) {
+        menu.classList.remove('open-up');
+        const r = menu.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - 10 && trigger.closest('.hero-cta-select')) menu.classList.add('open-up');
+      }
+    };
+    const closePickMenus = (except) => {
+      pickTriggers.forEach((t) => {
+        const m = document.getElementById(t.getAttribute('aria-controls') || '');
+        if (m && m !== except && !m.hidden) setPickOpen(t, m, false);
+      });
+    };
+    pickTriggers.forEach((btn) => {
+      const menu = document.getElementById(btn.getAttribute('aria-controls') || '');
+      if (!menu) return;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const willOpen = menu.hidden;
+        closePickMenus(menu);
+        setPickOpen(btn, menu, willOpen);
+        if (willOpen && e.detail === 0) {
+          const items = $$('.gpm-item', menu);
+          const cur = items.find((a) => a.classList.contains('is-current')) || items[0];
+          if (cur) cur.focus();
+        }
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (menu.hidden) { closePickMenus(menu); setPickOpen(btn, menu, true); }
+          const items = $$('.gpm-item', menu);
+          if (items.length) items[e.key === 'ArrowDown' ? 0 : items.length - 1].focus();
+        }
+      });
+      btn.setAttribute('aria-expanded', 'false');
+    });
+    pickMenus.forEach((menu) => {
+      menu.addEventListener('keydown', (e) => {
+        const items = $$('.gpm-item', menu);
+        const idx = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1) % items.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+        else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (e.key === 'Tab') { closePickMenus(null); }
+      });
+      $$('.gpm-item', menu).forEach((a) => a.addEventListener('click', () => closePickMenus(null)));
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.game-pick-menu') && !e.target.closest('.game-pick-trigger')) closePickMenus(null);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = pickMenus.find((m) => !m.hidden);
+      if (!open) return;
+      const trig = pickTriggers.find((t) => t.getAttribute('aria-controls') === open.id);
+      closePickMenus(null);
+      if (trig) trig.focus();
+    });
+    const curItem = $('.gpm-item.is-current', pickMenus[0]) || $('.gpm-item', pickMenus[0]);
+    if (curItem) syncPickMenuCurrent(curItem.dataset.gameSlug || '');
+    const initTab = heroTabs.find((t) => t.classList.contains('active'));
+    if (initTab && initTab.dataset.slug) syncPickMenuCurrent(initTab.dataset.slug);
   }
 
   // ---------- Film cards: hover video preview ----------

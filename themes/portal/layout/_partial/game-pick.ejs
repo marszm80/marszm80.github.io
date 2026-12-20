@@ -1,0 +1,22 @@
+<%
+  // 顶部「进入游戏」下拉选择菜单（Hero 主按钮 / 导航 CTA 共用）：列出 games.yml 中全部可玩游戏
+  var gpmGames = (typeof games !== 'undefined' && games && games.length) ? games : [];
+  var gpmId = (typeof menuId !== 'undefined' && menuId) ? menuId : 'gamePickMenu';
+  var gpmClass = (typeof menuClass !== 'undefined' && menuClass) ? menuClass : '';
+%>
+<% if (gpmGames.length) { %>
+<div class="game-pick-menu<%= gpmClass ? ' ' + gpmClass : '' %>" id="<%= gpmId %>" role="menu" aria-label="选择要进入的游戏" hidden>
+  <span class="gpm-head"><span>选择要进入的游戏</span><small>CHOOSE A GAME</small></span>
+  <% gpmGames.forEach(function (g, gi) { %>
+  <a class="gpm-item" role="menuitem" href="/games/<%= g.slug %>/" data-game-slug="<%= g.slug %>" style="--g-accent:<%= g.accent || '#ff5fa2' %>;--g-accent2:<%= g.accent2 || '#5fe8ff' %>">
+    <span class="gpm-idx" aria-hidden="true">0<%= gi + 1 %></span>
+    <span class="gpm-body">
+      <b><span><%= g.title %></span><em><%= g.en %></em></b>
+      <small><%= g.genre || g.tagline || '' %></small>
+    </span>
+    <span class="gpm-tag" aria-hidden="true">展示中</span>
+    <span class="gpm-go" aria-hidden="true">→</span>
+  </a>
+  <% }); %>
+</div>
+<% } %>

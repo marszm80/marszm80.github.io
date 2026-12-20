@@ -7,7 +7,15 @@
     <% (home.nav || []).forEach(function (item) { %>
       <a href="<%= item.href %>"<%= isGame && item.href.indexOf('/#') === 0 ? ' data-home-anchor="' + item.href.replace('/#', '#') + '"' : '' %><%= item.pick ? ' data-pick-game=' + item.pick : '' %><%= item.scroll ? ' data-scroll-target=' + item.scroll : '' %>><span><%= item.label %></span><small><%= item.en %></small></a>
     <% }); %>
+    <% var navPickGames = (typeof games !== 'undefined' && games && games.length) ? games : []; %>
+    <% if (!isGame && navPickGames.length) { %>
+    <div class="nav-cta-wrap" id="navEnterWrap">
+      <button type="button" class="nav-cta game-pick-trigger" id="navCtaBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="navGameMenu"><span>进入游戏</span><i aria-hidden="true">▾</i></button>
+      <%- partial('_partial/game-pick', { games: navPickGames, menuId: 'navGameMenu', menuClass: 'nav-pick-menu' }) %>
+    </div>
+    <% } else { %>
     <a class="nav-cta" href="<%= navCtaHref %>"><span><%= isGame ? '全部游戏' : '进入游戏' %></span><i>↗</i></a>
+    <% } %>
   </nav>
   <button class="nav-burger" id="navBurger" aria-label="打开菜单" aria-expanded="false"><i></i><i></i></button>
 </header>

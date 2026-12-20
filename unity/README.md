@@ -31,7 +31,7 @@ source/play/star-sugar-rush/unity-build/
 - 车体：Kenney Toy Car Kit 玩具赛车，按车手主色对应车型与调色板：
   小焰 → 橙色 drag-racer · 薄荷 → 青绿 racer · 星野 → 紫色 vintage-racer · 团子 → 奶黄 truck（variation-a）· 黑酷 → 蓝紫 speedster（variation-a）· 蜜桃 → 粉红 SUV（variation-b 叠加粉色染色）
 - 车轮：独立枢轴，随速度滚动、前轮随转向偏转 ±26°
-- 车手：`KartFactory.BuildDriver` 程序化 Q 版大头车手（头盔 / 帽檐 / 护目镜 / 大眼双高光 / 腮红 / 微笑 / 耳机 / 天线 / 围巾 / 赛车服），放在驾驶位
+- 车手：`DriverKit.cs` 程序化 **粉黑哥特洛丽塔 × 羊角骑士** Q 版车手（`KartFactory.BuildDriver` 调用 `DriverKit.Add(mb, team, true)`）：卷曲公羊角 + 角根粉色蝴蝶结与金环、蓬松黑紫卷发 + 高光发丝 + 呆毛 + 两缕粉色挑染、✖ 发夹与小花夹、深色亮面大眼 + 下缘车手色虹膜 + 双高光 + 睫毛 + 小虎牙、蕾丝荷叶领与粉颈圈 + 金扣、象牙衬衫 + 胸前粉领结 + 交叉束带、铠甲腰封 / 裙甲 / 粉宝石扣 / 金铆钉、黑外粉里披风 + 金滚边 + 肩披风、百褶短裙 + 粉边 + 象牙荷叶裙撑、泡泡袖 + 蕾丝袖口；主色固定粉黑 + 象牙白 + 金，车手主色只用于虹膜与少量点缀（头发挑染 / 领结宝石），放在驾驶位
 - 侧倾、弹跳、双尾焰（水滴造型；小喷橙 / 氮气青蓝）、漂移粒子；近镜头被超车辆自动缩小；Kenney 资源缺失时回退到程序化车体 `KartFactory.BuildBody`
 
 ### Q 版世界模型（`WorldModels.cs` + `TrackBuilder.cs`）
@@ -45,16 +45,16 @@ source/play/star-sugar-rush/unity-build/
 - **赛道本体**：闭环生成（总转角修正到 360° + smoothstep 闭合首尾）；Toon 贴图路面 / 主题地面；彩色路肩；圆管护栏 + 圆球立柱（顶点色合批）；5 条加速带；黑白格起跑线；小地图折线数据；天空穹顶
 
 ### 明亮樱花大厅与清爽 HUD（参考《跑跑卡丁车：漂移》风格）
-- `LobbyScene.cs`：大厅 3D 舞台 —— 柔和晴空 + 圆形广场（发丝青色光环 / 柔光圆盘）+ 程序化樱花树（弯干树枝 + 大团粉色花冠 + 高光花簇）+ 草丛小花 + 白色云朵 + 淡蓝雾化 Kenney City 远景天际线 + Kenney Town 路灯 / City 遮阳伞 / Town 摊位 / Racing 旗帜 + 飘落花瓣粒子（`UI/petal.png`）；`RefreshActor` 生成全身 Q 版兜帽角色 `KartFactory.BuildChibi` 与对应车手的 Kenney 玩具赛车并排站立，角色轻微呼吸摆动；`UpdateCamera` 固定 3/4 机位缓慢摇移
+- `LobbyScene.cs`：大厅 3D 舞台 —— 柔和晴空 + 圆形广场（发丝青色光环 / 柔光圆盘）+ 程序化樱花树（弯干树枝 + 大团粉色花冠 + 高光花簇）+ 草丛小花 + 白色云朵 + 淡蓝雾化 Kenney City 远景天际线 + Kenney Town 路灯 / City 遮阳伞 / Town 摊位 / Racing 旗帜 + 飘落花瓣粒子（`UI/petal.png`）；`RefreshActor` 生成全身 Q 版粉黑羊角骑士 `KartFactory.BuildChibi`（`DriverKit.Add(..., seated: false)`：站立版带过膝袜、十字绑带玛丽珍鞋与裙下层次）与对应车手的 Kenney 玩具赛车并排站立，角色轻微呼吸摆动；`UpdateCamera` 固定 3/4 机位缓慢摇移
 - `GameManager`：`EnterMenuStage / ApplyLobbyEnv / SetKartsVisible` 在菜单与比赛之间切换「明亮大厅」与「主题赛道」两套环境（安全隐藏赛道与发车格卡丁车，避免与大厅重叠）
 - `HudUI.cs` 全新重写：深蓝半透明圆角卡片（`UI/ui_card` / `ui_glass`）+ 青蓝渐变按钮（`UI/ui_cta`）+ 深蓝次按钮（`UI/ui_btn_dark`）+ 半透明玻璃圆形触控键（`UI/btn_round`）；`UI/digits.png` 斜体数字图集绘制速度 / 计时 / 圈数 / 名次 / 百分比；大厅右侧四行中文选择器（◀ ▶ 圆形箭头 + 圆点指示，点击箭头左右切换）+ 模式摘要 + 大号「开始比赛」按钮；比赛 HUD：名次卡、实时排名列表、小地图、圈数 / 用时 / 最快圈、底部氮气分段槽 + 大码表 + 漂移提示、横幅（白字粗斜体 + 青色下划线）、体感条 / 圆形触控键；结算面板：最终名次 / 最快圈 / 金币 + 中文车手名列表 + 「再来一局 / 返回菜单」
-- `KartFactory.BuildDriver` 增加兜帽包边圆环与更粗的眉毛（更接近《跑跑卡丁车：漂移》角色神态）；`BuildChibi` 生成大厅全身角色（兜帽 / 护目镜 / 大眼粗眉 / 围巾 / 赛车服 / 手套 / 裤腿 / 靴子）
+- **车手造型重做（粉黑哥特洛丽塔 × 羊角骑士）**：新增 `DriverKit.cs`（站立 / 驾驶两套版型），`KartFactory.BuildDriver / BuildChibi / BuildBody` 回退车手全部改走 `DriverKit.Add`；`TrackBuilder.ToonDriverMat()` 车手专用低高光 toon 材质（`_SpecStrength` 0.14），解决黑发 / 羊角 / 漆皮鞋上出现突兀白色高光斑的问题；`Kart.cs` 与 `LobbyScene.cs` 车手渲染器改用该材质
 - `Assets/Resources/UI/` 新增 `digits.png`、`ui_card.png`、`ui_glass.png`、`ui_cta.png`、`ui_btn_dark.png`、`ui_btn_yellow.png`、`btn_round_dark.png`、`petal.png`，并重生全部中文标签（白色粗体 / 青色小标题 / 白字横幅，无粗描边）
 
 ### 近期打磨（第二轮大厅 / 交互 / Q 版强化）
 - 大厅降曝：环境光 (0.56,0.58,0.68) + 主光 0.8 + 雾色 (0.60,0.74,0.88)、草地 / 广场改为中明度蓝灰与草绿，樱花色略加深、远景城市改为淡色雾化剪影，整体柔和不再刺眼；菜单胶囊与选择行统一深蓝卡片，悬停用提亮深蓝而非浅色玻璃（保持对比度）；移除与主按钮重叠的水印文字
 - 交互修复：模式中文标签顺序与 `GameManager.mode` 对齐（0 极速竞速 / 1 计时挑战 / 2 星糖大奖赛）；四行选择器箭头热区扩大到 58px 并放大圆形按钮；新增 `Esc` 与右上角圆形「退出」按钮在比赛中随时返回大厅；`BackToMenu` 重置倒计时与冷却；被超车 AI 贴近镜头时缩小幅度加强（≥7.4m 恢复，最低 0.22×）
-- 角色 / 车辆 / 背景更 Q：车手新增**猫耳兜帽**（外耳 + 粉色内耳）与更粗斜眉、放大到 1.12×、脚下加椭圆柔影；小焰座驾换为橙红赛车并加强全车手主色染色；追尾相机拉近压低；全赛道新增 `WorldModels.BuildCuteBackdrop`（表情软云 / 圆润灌木与小发光花 / 星星气球与气球束，随主题配色）
+- 角色 / 车辆 / 背景更 Q：车手放大到 1.12×、脚下加椭圆柔影（早期曾用猫耳兜帽造型，现已重做为粉黑羊角骑士，见上）；小焰座驾换为橙红赛车并加强全车手主色染色；追尾相机拉近压低；全赛道新增 `WorldModels.BuildCuteBackdrop`（表情软云 / 圆润灌木与小发光花 / 星星气球与气球束，随主题配色）
 
 ### 近期打磨（第三轮：暂停 / 手感 / 过场）
 - **暂停面板与设置**：`GameManager.TogglePause()`（`Esc` / `P` / 右上角「暂停」按钮）+ `HudUI.DrawPause()`：`Time.timeScale = 0` 冻结世界、深蓝遮罩（0.2s 未缩放淡入）、`暂停` 标题、音乐 / 音效滑杆（点按或拖动写入 `AudioHooks.MusicGain / SfxGain`）、「继续比赛 / 再来一局 / 返回大厅」；暂停时 `AudioHooks.SetDucked(true)` 闪避 −6dB；小屏面板与右上角按钮放大易点按

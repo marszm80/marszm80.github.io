@@ -94,7 +94,7 @@ namespace Marszm80.StarSugarRush
                 drv.transform.SetParent(visual, false);
                 drv.AddComponent<MeshFilter>().sharedMesh = KartFactory.BuildDriver(color);
                 var dmr = drv.AddComponent<MeshRenderer>();
-                dmr.sharedMaterial = TrackBuilder.ToonVertexMat();
+                dmr.sharedMaterial = TrackBuilder.ToonDriverMat();
                 dmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 dmr.receiveShadows = false;
                 driverBaseY = rig.height * 0.95f - 1.5f;

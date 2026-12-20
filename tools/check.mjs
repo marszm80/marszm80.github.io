@@ -198,7 +198,10 @@ ok(/EnsureKenneyImport\(/.test(read('unity/Assets/Editor/BuildWebGL.cs')), '构�
 const gmCs2 = read('unity/Assets/Scripts/GameManager.cs');
 ok(/class ResultRow/.test(gmCs2) && /resultRows/.test(gmCs2) && /CycleMode\(int dir = 1\)/.test(gmCs2) && /CycleCharacter\(int dir = 1\)/.test(gmCs2), '结算结构化数据与可反向切换的菜单项');
 ok(/BuildCuteBackdrop\(/.test(wmCs) && /BuildCuteBackdrop\(this, parent\)/.test(tbCs) && /表情/.test(wmCs) && /星星气球/.test(wmCs), '通用 Q 版点缀：带表情的软云 / 灌木小花 / 星星气球');
-ok(/猫耳兜帽/.test(kfCs) && /vehicle-racer-low/.test(kfCs) && /Shadow/.test(kartCs) && /0\.035f/.test(kartCs), '角色猫耳兜帽 / 橙红主座驾 / 脚下椭圆阴影');
+const dkCs = read('unity/Assets/Scripts/DriverKit.cs');
+ok(/羊角/.test(dkCs) && /粉黑/.test(dkCs) && /披风/.test(dkCs) && /百褶/.test(dkCs) && /铠甲腰封/.test(dkCs) && /过膝袜/.test(dkCs) && /玛丽珍|绑带/.test(dkCs), '车手新造型：粉黑哥特洛丽塔 × 羊角骑士（羊角 / 披风 / 铠甲腰封 / 百褶裙 / 过膝袜）');
+ok(/DriverKit\.Add\(mb, team, true\)/.test(kfCs) && /DriverKit\.Add\(mb, team, false\)/.test(kfCs) && /bool seated/.test(dkCs) && /ToonDriverMat\(\)/.test(read('unity/Assets/Scripts/TrackBuilder.cs')), 'DriverKit 站立 / 驾驶两套版型 + 车手专用低高光材质');
+ok(/vehicle-racer-low/.test(kfCs) && /Shadow/.test(kartCs) && /0\.035f/.test(kartCs) && /ToonDriverMat\(\)/.test(kartCs), '车手接入车手专用材质 / 橙红主座驾 / 脚下椭圆阴影');
 ok(/KeyCode\.Escape/.test(gmCs2) && /KeyCode\.P/.test(gmCs2) && /TogglePause\(/.test(gmCs2) && /Time\.timeScale = 0f/.test(gmCs2) && /LabelSprite\("exit"/.test(hudCs) && /LabelSprite\("pause"/.test(hudCs), 'Esc / P 与右上角暂停键打开暂停面板，独立退出键返回大厅');
 const juiceCs = read('unity/Assets/Scripts/Juice.cs');
 ok(/OutBack\(/.test(juiceCs) && /OutElastic\(/.test(juiceCs) && /Pulse\(/.test(juiceCs) && /OutCubic\(/.test(juiceCs), '手感缓动工具箱 Juice.cs：OutCubic / OutBack / OutElastic / Pulse');
@@ -222,7 +225,7 @@ ok(/DrawMenuRow\(rx/.test(hudCs) && /val_track_/.test(hudCs) && /val_mode_/.test
 const lobbyCs = read('unity/Assets/Scripts/LobbyScene.cs');
 ok(/BlossomTree\(/.test(lobbyCs) && /BuildPetals\(/.test(lobbyCs) && /RefreshActor\(/.test(lobbyCs) && /UpdateCamera\(/.test(lobbyCs), '明亮樱花大厅：樱花树 / 花瓣粒子 / 角色与卡丁车刷新 / 镜头');
 ok(/KenneyLib\.Spawn\("City"/.test(lobbyCs) && /KenneyLib\.Spawn\("Town"/.test(lobbyCs) && /KenneyLib\.Spawn\("Racing"/.test(lobbyCs), '大厅接入 Kenney 远景城市 / 路灯遮阳伞 / 旗帜');
-ok(/BuildChibi\(/.test(kfCs) && /Torus\(0\.455f/.test(kfCs), 'Q 版全身角色 + 兜帽包边与粗眉');
+ok(/BuildChibi\(/.test(kfCs) && /DriverKit\.Add\(mb, team, false\)/.test(kfCs) && /ToonDriverMat\(\)/.test(lobbyCs), '大厅全身 Q 版角色：同款粉黑羊角骑士（站立版）');
 ok(/EnterMenuStage\(/.test(gmCs2) && /ApplyLobbyEnv\(/.test(gmCs2) && /SetKartsVisible\(/.test(gmCs2), '菜单切换大厅舞台并隐藏赛道 / 赛车');
 ok(/digits\.png|UI\/digits/.test(hudCs) && /DrawMenuRow\(/.test(hudCs) && /Num\(/.test(hudCs) && /ui_card/.test(hudCs) && /ui_cta/.test(hudCs), '漂移风格 HUD：数字图集 / 圆角卡片 / 青蓝主按钮');
 for (const f of ['unity/Assets/Resources/UI/digits.png', 'unity/Assets/Resources/UI/ui_card.png', 'unity/Assets/Resources/UI/ui_glass.png', 'unity/Assets/Resources/UI/ui_cta.png', 'unity/Assets/Resources/UI/ui_btn_dark.png', 'unity/Assets/Resources/UI/petal.png']) ok(exists(f), '界面 / 大厅贴图：' + f.split('/').pop());

@@ -223,7 +223,7 @@ namespace Marszm80.StarSugarRush
             cgo.transform.localScale = Vector3.one * 0.84f;
             cgo.AddComponent<MeshFilter>().sharedMesh = KartFactory.BuildChibi(team);
             var cmr = cgo.AddComponent<MeshRenderer>();
-            cmr.sharedMaterial = TrackBuilder.ToonVertexMat();
+            cmr.sharedMaterial = TrackBuilder.ToonDriverMat();
             cmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             cmr.receiveShadows = false;
             character = cgo.transform;

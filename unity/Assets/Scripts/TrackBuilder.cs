@@ -84,6 +84,17 @@ namespace Marszm80.StarSugarRush
             return toonV;
         }
 
+        private static Material toonDriver;
+        /// <summary>车手专用顶点色 toon 材质：压低高光强度（避免黑发 / 皮鞋上出现突兀的白色高光斑），保留柔和高光与边缘光。</summary>
+        public static Material ToonDriverMat()
+        {
+            if (toonDriver != null) return toonDriver;
+            toonDriver = new Material(ResMat("Toon", "MARSZM80/Toon", ref toonBase));
+            if (toonDriver.HasProperty("_VertexColor")) toonDriver.SetFloat("_VertexColor", 1f);
+            SetToonBase(toonDriver, Color.white, 0.14f, 0.30f, 0.66f, 0.95f);
+            return toonDriver;
+        }
+
         /// <summary>顶点色无光照材质：发光部件（灯球、霓虹招牌、星星、冰晶）。</summary>
         public static Material GlowVertexMat()
         {

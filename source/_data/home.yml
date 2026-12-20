@@ -1,4 +1,4 @@
-# 首页数据 · 大片式展示页的文案与模块配置
+# 首页数据 · 大片式展示页的文案与模块配置（双作联映：星糖飞车 × 钢铁防线）
 brand: MARSZM80
 brandSub: GAMES
 brandMark: M8
@@ -6,61 +6,110 @@ launchYear: 2026
 
 nav:
   - { label: 游戏, en: GAMES, href: "/#games" }
-  - { label: 世界, en: WORLDS, href: "/#worlds" }
-  - { label: 玩法, en: ARCADE, href: "/#arcade" }
+  - { label: 星糖飞车, en: RACING, href: "/#worlds" }
+  - { label: 钢铁防线, en: TANK, href: "/#tank" }
   - { label: 操控, en: CONTROL, href: "/#control" }
 
+# 首页 Hero 双作轮播舞台：每部作品一个 tab，切换标题 / 文案 / 数据 / 背景媒体 / CTA
 hero:
-  kicker: MARSZM80 GAMES · VOL.01
-  eyebrow: 原创游戏作品集 · ORIGINAL GAME SHOWCASE
+  kicker: MARSZM80 GAMES · DOUBLE FEATURE
+  eyebrow: 双作联映 · RACING × TANK SHOWCASE
   status: NOW PLAYING
   title: 星糖飞车
   titleEn: STAR SUGAR RUSH
-  tagline: 一口氮气，甜到飞起。
-  desc: 落日把城市染成粉紫色，霓虹灯牌在赛道两侧亮起。踩下油门，把整条街甩在身后——首部原创 Q 版伪 3D 竞速作品，现已上线。
-  primaryLabel: 立即进入游戏
-  secondaryLabel: 探索这部作品
-  stats:
-    - { value: "04", label: 主题赛道, en: WORLDS }
-    - { value: "04", label: 可选车手, en: DRIVERS }
-    - { value: "03", label: 玩法模式, en: MODES }
-    - { value: "330", label: 氮气极速 km/h, en: TOP SPEED }
   scrollHint: SCROLL TO EXPLORE
+  tabs:
+    - slug: star-sugar-rush
+      vol: "01"
+      title: 星糖飞车
+      titleEn: STAR SUGAR RUSH
+      tagline: 一口氮气，甜到飞起。
+      desc: 落日把城市染成粉紫色，霓虹灯牌在赛道两侧亮起。踩下油门，把整条街甩在身后——首部原创 Q 版伪 3D 竞速作品，现已上线。
+      primaryLabel: 立即进入游戏
+      secondaryLabel: 探索星糖飞车
+      href: /games/star-sugar-rush/
+      secondaryHref: "#worlds"
+      poster: /images/games/star-sugar-rush/hero-poster.jpg
+      video: /videos/sugar-rush-reel.mp4
+      sideLeft: ORIGINAL GAME SHOWCASE · VOL.01
+      sideRight: SCROLL · TILT · DRIFT · BOOST
+      stats:
+        - { value: "04", label: 主题赛道, en: WORLDS }
+        - { value: "04", label: 可选车手, en: DRIVERS }
+        - { value: "03", label: 玩法模式, en: MODES }
+        - { value: "330", label: 氮气极速 km/h, en: TOP SPEED }
+    - slug: steel-vanguard
+      vol: "02"
+      title: 钢铁防线
+      titleEn: STEEL VANGUARD
+      tagline: 经典坦克大战，像素重生。
+      desc: 砖墙、钢墙与雄鹰基地，六大战区、四类敌军与六种道具。驾驶坦克守住最后一道防线——第二部原创 2D 像素射击作品，现已上线。
+      primaryLabel: 直达战场
+      secondaryLabel: 查看战场档案
+      href: /games/steel-vanguard/
+      secondaryHref: "#tank"
+      poster: /images/games/steel-vanguard/hero-poster.jpg
+      sideLeft: SECOND FEATURE · VOL.02
+      sideRight: DEFEND · AIM · FIRE · SURVIVE
+      stats:
+        - { value: "06", label: 手工战区, en: BATTLEFIELDS }
+        - { value: "04", label: 敌军类型, en: ENEMY TYPES }
+        - { value: "06", label: 战场道具, en: POWER-UPS }
+        - { value: "02", label: 作战模式, en: MODES }
 
 marquee:
   - DRIFT & CHARGE
   - NITRO BOOST
-  - PERFECT START
-  - TILT TO STEER
-  - 4 WORLDS
-  - 6 KARTS
-  - STAR SUGAR RUSH
+  - STEEL VANGUARD
+  - DEFEND THE EAGLE
+  - 6 BATTLEFIELDS
+  - TANK BATTLE
+  - 4 WORLDS · 6 ZONES
+  - TWO GAMES · ONE ARCADE
 
 sections:
   games:
     index: "01"
     kicker: NOW SHOWING
     title: 正在上映的游戏
-    desc: 不只是一份列表——每部作品都是一块专属银幕。点开海报，直接坐进驾驶座。
+    desc: 不只是一份列表——每部作品都是一块专属银幕。从霓虹赛道到像素战场，点开海报直接开玩。
   worlds:
     index: "02"
-    kicker: FOUR WORLDS
+    kicker: FOUR WORLDS · STAR SUGAR RUSH
+    badge: 星糖飞车 · 竞速世界
     title: 四重世界，四种心跳
     desc: 从霓虹落日到极光雪原，每一条赛道都有自己的光线、气味与节奏。
   arcade:
     index: "03"
-    kicker: ARCADE FEEL
+    kicker: ARCADE FEEL · STAR SUGAR RUSH
+    badge: 星糖飞车 · 核心玩法
     title: 把弯道，变成一次爆发
     desc: 完美起步、漂移集气、涡轮小喷、全速氮气——四段节奏环环相扣，让超车变成一门可以练习的艺术。
   control:
     index: "04"
-    kicker: PICK UP & PLAY
+    kicker: PICK UP & PLAY · STAR SUGAR RUSH
+    badge: 星糖飞车 · 操控方式
     title: 从桌面，到掌心
     desc: 大屏用键盘，小屏用触屏；当设备有陀螺仪时，左右方向键会消失——倾斜手机，就是你的方向盘。
+  tank:
+    index: "05"
+    kicker: SECOND FEATURE · STEEL VANGUARD
+    badge: 钢铁防线 · 像素战场
+    title: 钢铁防线，像素战场
+    desc: 第二部作品把镜头从霓虹赛道切到 13×13 的像素棋盘——砖墙、钢墙、雄鹰基地与四类敌军，一部可以双人同屏的经典坦克大战。
+    featuresKicker: SIGNATURE MECHANICS · STEEL VANGUARD
+    featuresTitle: 四件事，守住整条防线
+    featuresDesc: 经典攻防、六种道具、四类敌军与顺滑的键盘 / 触屏操作，每一环都围绕「守住基地」展开。
+    worldsKicker: SIX BATTLEFIELDS
+    worldsTitle: 六大战区，六种战场
+    worldsDesc: 从翠谷前线的红砖迷宫到极光雪岭的冰面与树林，六张手工关卡各自拥有独立的主题配色与地形组合，通关后循环加难。
+    controlsKicker: HOW TO PLAY · STEEL VANGUARD
+    controlsTitle: 键盘双打，也能掌上开火
+    controlsDesc: 单人、同屏双人与手机触屏三套操控方式，随设备自动切换侧栏 / 顶栏布局与触控按钮。
   cta:
-    kicker: READY TO RACE
-    title: 现在，踩下油门
-    desc: 四条主题赛道的光影、四首循环配乐，以及一场随时可以开始的比赛，都在等你。
+    kicker: TWO GAMES · READY TO PLAY
+    title: 选一部，现在就开玩
+    desc: 四重霓虹赛道与六张像素战区同时在线；无论想踩下油门漂移过弯，还是守住雄鹰基地击退坦克洪流，点一下就能开局。
 
 upcoming:
   index: "03"

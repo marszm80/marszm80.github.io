@@ -708,3 +708,207 @@ img, video { max-width: 100%; display: block; }
   .hero-video, .marquee-track, .up-orbs i, .phone-mock, .reveal { animation: none !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* =========================================================
+   HERO · 双作轮播（星糖飞车 × 钢铁防线）
+   ========================================================= */
+.hero-slide-media { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0.8s; }
+.hero-slide-media.active { opacity: 1; visibility: visible; }
+.hero-slide-media[data-game="steel-vanguard"] .hero-fallback { animation: heroZoom 34s ease-in-out infinite alternate; }
+.hero-slide-media[data-game="steel-vanguard"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px), linear-gradient(90deg, rgba(5, 8, 16, 0.55), transparent 46%);
+}
+.hero .hero-title-cn {
+  background-image: linear-gradient(180deg, #fffdf4 0%, var(--h-grad1, #ffe9a8) 40%, var(--h-grad2, #ffb36b) 68%, var(--h-grad3, #ff6ba8) 100%);
+  transition: filter 0.5s ease;
+}
+.hero[data-hero-game="steel-vanguard"] {
+  --h-grad1: #ffe9a8; --h-grad2: #ffc04a; --h-grad3: #ff7a2e;
+}
+.hero[data-hero-game="steel-vanguard"] .hero-title-cn { filter: drop-shadow(0 6px 0 rgba(28, 14, 6, 0.94)) drop-shadow(0 20px 38px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 60px rgba(255, 160, 46, 0.32)); }
+.hero[data-hero-game="steel-vanguard"] .hero-title-en { color: #ffd257; text-shadow: 0 2px 0 #2a1305, 0 0 26px rgba(255, 181, 46, 0.45); }
+.hero[data-hero-game="steel-vanguard"] .hero-title-en i { color: #8feaff; }
+.hero[data-hero-game="steel-vanguard"] .hero-vol { color: #ffd257; border-color: rgba(255, 190, 80, 0.65); }
+.hero[data-hero-game="steel-vanguard"] .live-dot { background: #ffb52e; box-shadow: 0 0 0 4px rgba(255, 181, 46, 0.22); }
+.hero[data-hero-game="steel-vanguard"] .hero-corner b { color: #ffd257; }
+.hero-title-cn.swap { animation: heroTitleIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes heroTitleIn { from { opacity: 0; transform: skew(-5deg) rotate(-1.5deg) translateY(16px); } to { opacity: 1; transform: skew(-5deg) rotate(-1.5deg) translateY(0); } }
+.hero-copy-swap { animation: heroCopyIn 0.45s ease; }
+@keyframes heroCopyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.hero-tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-tab {
+  position: relative; display: flex; align-items: center; gap: 12px; min-width: 210px; padding: 10px 14px 10px 12px; border-radius: 16px; text-align: left;
+  background: rgba(10, 7, 28, 0.5); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; cursor: pointer;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.28s, border-color 0.28s, box-shadow 0.28s;
+}
+.hero-tab:hover { transform: translateY(-2px); background: rgba(20, 14, 48, 0.62); border-color: rgba(255, 255, 255, 0.34); }
+.hero-tab.active { background: linear-gradient(110deg, rgba(255, 227, 110, 0.2), rgba(255, 95, 162, 0.12)); border-color: rgba(255, 227, 110, 0.7); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.ht-num { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 13px; color: #1c0d3f; background: var(--yellow); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+.hero-tab[data-slug="steel-vanguard"] .ht-num { background: linear-gradient(180deg, #ffe07a, #ffb52e 55%, #ff8c26); color: #241407; }
+.ht-body { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.ht-body b { font-size: 15px; font-weight: 900; letter-spacing: 0.02em; color: #fff; white-space: nowrap; }
+.ht-body small { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; color: #cfc6e8; margin-top: 3px; white-space: nowrap; }
+.ht-go { margin-left: auto; font-family: var(--font-mono); font-size: 13px; color: rgba(255, 255, 255, 0.55); transition: transform 0.25s, color 0.25s; }
+.hero-tab.active .ht-go { color: var(--yellow); transform: translateX(3px); }
+.hero-tab.active[data-slug="steel-vanguard"] { background: linear-gradient(110deg, rgba(255, 181, 46, 0.24), rgba(99, 228, 255, 0.1)); border-color: rgba(255, 190, 80, 0.78); }
+.hero-tab.active[data-slug="steel-vanguard"] .ht-go { color: #ffd257; }
+.hero-stats:not(.active) { display: none; }
+
+/* 章节作品标签 */
+.game-tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; font-weight: 700; color: #ffe9b8; }
+.game-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--g-accent, var(--pink)); box-shadow: 0 0 8px var(--g-accent, var(--pink)); }
+
+/* =========================================================
+   TANK · 钢铁防线专题
+   ========================================================= */
+.tank-section {
+  color: #fff6e2;
+  background: #060b14;
+  background-image:
+    radial-gradient(circle at 14% 8%, rgba(255, 181, 46, 0.13), transparent 40%),
+    radial-gradient(circle at 88% 58%, rgba(99, 228, 255, 0.09), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 46px);
+  border-top: 1px solid rgba(255, 181, 46, 0.16);
+  border-bottom: 1px solid rgba(255, 181, 46, 0.14);
+}
+.tank-head .sec-head-body h2 { color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 0 46px rgba(255, 160, 46, 0.22); }
+.tank-head .sec-head-body .sec-kicker { color: #ffcf8a; }
+.tank-head .sec-index { color: var(--yellow); }
+.tank-sub { margin-top: clamp(46px, 5.6vw, 82px); }
+.tank-sub:first-of-type { margin-top: 0; }
+.sub-head { margin-bottom: 22px; }
+.sub-head .sec-kicker { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.18em; color: #ffcf8a; font-weight: 700; }
+.sub-head .sec-kicker::before { content: ""; width: 18px; height: 2px; background: linear-gradient(90deg, #ffb52e, transparent); }
+.sub-head h3 { margin: 8px 0 8px; font-size: clamp(25px, 2.5vw, 38px); font-weight: 900; line-height: 1.16; color: #fff; }
+.sub-head p { margin: 0; max-width: 660px; color: #b8c2d6; font-size: 13px; line-height: 1.8; }
+.tank-section .feature-tab { background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.09); }
+.tank-section .feature-tab:hover { background: rgba(255, 255, 255, 0.065); }
+.tank-section .feature-tab.active { background: linear-gradient(100deg, rgba(255, 181, 46, 0.2), rgba(99, 228, 255, 0.07)); border-color: rgba(255, 195, 90, 0.45); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+.tank-section .ft-body small { color: #ffcf8a; }
+.tank-section .ft-body b { color: #fff6e2; }
+.tank-section .ft-body > span { color: #bfc9dd; }
+.tank-section .ft-num { color: rgba(255, 255, 255, 0.24); }
+.tank-section .feature-tab.active .ft-num { color: #ffb52e; }
+.tank-section .ft-progress i { background: linear-gradient(90deg, #ffb52e, #63e4ff); }
+.tank-section .fs-frame { border-color: rgba(255, 181, 46, 0.32); background: #070d18; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 181, 46, 0.12); }
+.tank-section .fs-top i { background: #ffb52e; box-shadow: 0 0 8px #ffb52e; }
+.tank-section .fs-bottom small { color: #ffcf8a; }
+.tank-section .fs-thumb.active { border-color: #ffb52e; box-shadow: 0 0 0 2px rgba(255, 181, 46, 0.24); }
+.tank-section .fs-thumb span { color: #ffe9b8; }
+.tank-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; opacity: 0.55; }
+.tank-section .btn-cine-primary { background: linear-gradient(100deg, #ffe07a, #ffb52e 52%, #ff8a26); color: #241407; border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 14px 34px rgba(255, 160, 46, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+.tank-section .btn-cine-primary .btn-play { background: #241407; color: #ffd257; }
+.tank-section .btn-text span { color: #ffb52e; }
+
+/* 六大战区卡片 */
+.tank-zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); }
+.tank-zone {
+  position: relative; overflow: hidden; min-height: 182px; padding: 16px 18px 16px; border-radius: 20px;
+  background: linear-gradient(155deg, #142033, #0a1220 78%);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--z-main) 46%, #0b1422) 0%, #0a1220 76%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+}
+.tank-zone:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--z-accent) 65%, transparent); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.46); }
+.tank-zone .tz-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.24) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.24) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(5, 9, 16, 0.72) 100%);
+  background-size: 22px 22px, 22px 22px, 100% 100%;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+}
+.tank-zone .tz-top { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tz-idx { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 30px; line-height: 1; color: var(--z-accent, #ffb52e); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+.tz-en { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.66); text-align: right; }
+.tank-zone .tz-body { position: relative; z-index: 1; margin-top: 26px; }
+.tank-zone h3 { margin: 0 0 6px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 900; color: #fffaf0; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.tz-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: rgba(6, 10, 18, 0.55); border: 1px solid color-mix(in srgb, var(--z-accent) 45%, transparent); font-size: 10px; font-weight: 800; color: var(--z-accent); margin-bottom: 7px; }
+.tz-tag i { width: 5px; height: 5px; border-radius: 1px; background: var(--z-accent); }
+.tank-zone p { margin: 0; font-size: 12px; line-height: 1.72; color: #c6d0e2; max-width: 340px; }
+
+/* 钢铁防线操控卡片 */
+.tank-control-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tank-ctl-card { background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022)); }
+.tank-ctl-card .cc-ico { background: linear-gradient(145deg, #ffe07a, #ff9a2e); box-shadow: 0 8px 20px rgba(255, 170, 50, 0.26); }
+.tank-ctl-card .cc-ico.cyan { background: linear-gradient(145deg, #8ff2ff, #4aa8ff); box-shadow: 0 8px 20px rgba(99, 200, 255, 0.26); }
+.tank-ctl-card .key-item kbd { background: linear-gradient(180deg, #2b3a55, #152033); border-color: rgba(140, 180, 235, 0.35); color: #ffd257; }
+.tank-ctl-card .new-pill { background: linear-gradient(120deg, #ffe07a, #ffb52e); color: #241407; }
+.tank-ctl-card .keys-grid { margin-top: auto; }
+.tank-demo { position: relative; height: 148px; margin-bottom: 16px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(140, 180, 235, 0.16); background: #0a1322; background-image: linear-gradient(90deg, rgba(99, 228, 255, 0.06) 1px, transparent 1px), linear-gradient(0deg, rgba(99, 228, 255, 0.06) 1px, transparent 1px); background-size: 18px 18px; }
+.tank-demo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255, 190, 80, 0.16), transparent 62%); }
+.tkm-tank { position: absolute; left: 50%; top: 45%; width: 36px; height: 36px; z-index: 1; animation: tkmMove 4.4s ease-in-out infinite alternate; }
+@keyframes tkmMove { from { transform: translate(-50%, -50%) translateX(-42px); } to { transform: translate(-50%, -50%) translateX(38px); } }
+.tkm-hull { position: absolute; left: 6px; top: 12px; width: 24px; height: 18px; border-radius: 5px; background: linear-gradient(180deg, #ffe07a, #ffb52e 55%, #c27516); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 0 0 2px #5a3210, 0 4px 0 2px rgba(0, 0, 0, 0.28); }
+.tkm-turret { position: absolute; left: 12px; top: 8px; width: 12px; height: 12px; border-radius: 5px; background: linear-gradient(180deg, #ffe9a8, #ffb52e); box-shadow: 0 0 0 2px #5a3210; }
+.tkm-barrel { position: absolute; left: 16px; top: -8px; width: 4px; height: 18px; border-radius: 2px; background: #ffe9a8; box-shadow: 0 0 0 2px #5a3210; }
+.tkm-tread { position: absolute; top: 10px; width: 6px; height: 22px; border-radius: 3px; background: repeating-linear-gradient(180deg, #2b3346 0 3px, #4a5670 3px 5px); box-shadow: 0 0 0 1.5px #10151f; }
+.tkm-tread.tl { left: 1px; } .tkm-tread.tr { right: 1px; }
+.tkm-pad { position: absolute; left: 12px; bottom: 12px; width: 56px; height: 56px; border-radius: 14px; background: rgba(17, 27, 46, 0.92); border: 1.5px solid #3f5a85; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); display: grid; place-items: center; }
+.tkm-pad i { position: absolute; font-style: normal; font-size: 8px; color: #9fb6d6; line-height: 1; }
+.tkm-pad .up { top: 4px; } .tkm-pad .down { bottom: 4px; } .tkm-pad .left { left: 5px; } .tkm-pad .right { right: 5px; }
+.tkm-knob { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(180deg, #3b5684, #22344f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 10px rgba(99, 228, 255, 0.2); animation: tkmKnob 2.1s ease-in-out infinite; }
+@keyframes tkmKnob { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-6px); } }
+.tkm-fire { position: absolute; right: 14px; bottom: 16px; width: 58px; height: 44px; border-radius: 11px; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #241407; background: linear-gradient(180deg, #ffe07a, #ffb52e 50%, #ff9426); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(154, 68, 12, 0.55), 0 0 20px rgba(255, 181, 46, 0.28); animation: tkmFire 1.5s ease-in-out infinite; }
+@keyframes tkmFire { 0%, 100% { filter: brightness(1); transform: translateY(0); } 50% { filter: brightness(1.14); transform: translateY(-2px); } }
+
+.tank-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(30px, 3.4vw, 46px); padding: 20px 24px; border-radius: 22px; background: linear-gradient(100deg, rgba(255, 181, 46, 0.14), rgba(99, 228, 255, 0.07)); border: 1px solid rgba(255, 181, 46, 0.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.tank-cta b { display: block; font-size: clamp(17px, 1.5vw, 21px); font-weight: 900; color: #fff; margin-bottom: 4px; }
+.tank-cta span { color: #c3cde0; font-size: 12.5px; line-height: 1.6; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cta-actions .btn-cine { height: 50px; padding: 0 22px; font-size: 14px; }
+
+/* 底部双作按钮（钢防琥珀风） */
+.btn-cine.btn-tank { background: linear-gradient(100deg, #ffe07a, #ffb52e 50%, #ff8a26); color: #241407; border-color: rgba(255, 255, 255, 0.65); box-shadow: 0 14px 34px rgba(255, 150, 40, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+.btn-cine.btn-tank .btn-play { background: #241407; color: #ffd257; }
+.btn-cine.btn-tank:hover { transform: translateY(-3px); box-shadow: 0 20px 44px rgba(255, 150, 40, 0.46), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+
+/* =========================================================
+   RESPONSIVE · 双作大厅新增模块
+   ========================================================= */
+@media (max-width: 1024px) {
+  .tank-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tank-control-grid { grid-template-columns: 1fr 1fr; }
+  .tank-control-grid .tank-ctl-card.is-touch { grid-column: 1 / -1; }
+  .tank-control-grid .tank-demo { height: 132px; }
+}
+@media (max-width: 900px) {
+  .hero-tabs { gap: 9px; margin-top: 22px; }
+  .hero-tab { flex: 1 1 200px; min-width: 0; padding: 9px 11px; }
+  .ht-body b { font-size: 14px; }
+  .hero-tab .ht-go { display: none; }
+  .hero-stats { gap: 14px; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .hero-tab { flex: 1 1 100%; }
+  .tank-zones { grid-template-columns: 1fr; }
+  .tank-zone { min-height: 158px; }
+  .tank-control-grid { grid-template-columns: 1fr; }
+  .tank-cta { padding: 18px 16px; }
+  .tank-cta .cta-actions .btn-cine { flex: 1 1 100%; justify-content: center; }
+  .hero .hero-tabs { width: 100%; }
+  .hero-title-cn { font-size: clamp(64px, 17vw, 112px); }
+}
+
+/* 钢铁防线 Hero 主按钮与标题随作品切换为琥珀色 */
+.hero[data-hero-game="steel-vanguard"] #heroPrimary {
+  background: linear-gradient(100deg, #ffe07a, #ffb52e 52%, #ff8a26); color: #241407; border-color: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 14px 34px rgba(255, 150, 40, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.hero[data-hero-game="steel-vanguard"] #heroPrimary .btn-play { background: #241407; color: #ffd257; }
+.hero[data-hero-game="steel-vanguard"] .hero-tab.active { background: linear-gradient(110deg, rgba(255, 181, 46, 0.24), rgba(99, 228, 255, 0.1)); border-color: rgba(255, 190, 80, 0.78); }
+
+/* 钢铁防线 Hero 主按钮与标题随作品切换为琥珀色 */
+.hero[data-hero-game="steel-vanguard"] #heroPrimary {
+  background: linear-gradient(100deg, #ffe07a, #ffb52e 52%, #ff8a26); color: #241407; border-color: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 14px 34px rgba(255, 150, 40, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.hero[data-hero-game="steel-vanguard"] #heroPrimary .btn-play { background: #241407; color: #ffd257; }
+.hero[data-hero-game="steel-vanguard"] .hero-tab.active { background: linear-gradient(110deg, rgba(255, 181, 46, 0.24), rgba(99, 228, 255, 0.1)); border-color: rgba(255, 190, 80, 0.78); }

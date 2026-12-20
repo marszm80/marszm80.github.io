@@ -56,42 +56,91 @@
     revealEls.forEach((el) => el.classList.add('in'));
   }
 
-  // ---------- Hero video ----------
-  const heroVideo = $('#heroVideo');
-  if (heroVideo) {
-    const tryPlay = () => { const p = heroVideo.play(); if (p && p.catch) p.catch(() => {}); };
-    tryPlay();
-    document.addEventListener('pointerdown', tryPlay, { once: true });
-    if ('IntersectionObserver' in window) {
-      const hio = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) tryPlay(); else { try { heroVideo.pause(); } catch (e) {} }
-        });
-      }, { threshold: 0.05 });
-      const hero = $('.hero');
-      if (hero) hio.observe(hero);
-    }
-  }
+  // ---------- Hero: 双作轮播（文案 / 数据 / 背景媒体 / CTA） ----------
+  const heroEl = $('.hero');
+  const heroTabs = $$('.hero-tab');
+  const heroSlides = $$('.hero-slide-media');
+  const heroStatsSets = $$('.hero-stats');
+  const heroTitleCn = $('#heroTitleCn'), heroTitleEn = $('#heroTitleEn'), heroTagline = $('#heroTagline'), heroDesc = $('#heroDesc');
+  const heroVol = $('#heroVol'), heroPrimary = $('#heroPrimary'), heroSecondary = $('#heroSecondary');
+  const heroPrimaryLabel = $('#heroPrimaryLabel'), heroSecondaryLabel = $('#heroSecondaryLabel');
+  const heroSideLeft = $('#heroSideLeft'), heroSideRight = $('#heroSideRight');
+  const heroVideos = $$('.hero-video');
+  let heroIndex = 0, heroVisible = true, heroAutoTimer = 0, heroAutoStopped = false;
 
-  // ---------- Count-up numbers ----------
-  const counters = $$('.hstat b[data-count]');
-  const animateCount = (el) => {
-    const raw = el.getAttribute('data-count') || '';
-    const target = parseInt(raw, 10);
-    if (!isFinite(target)) { el.textContent = raw; return; }
-    const pad = /^0\d/.test(raw) ? raw.length : 0;
-    const dur = 1200, t0 = performance.now();
-    const tick = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      let v = String(Math.round(target * eased));
-      if (pad) v = v.padStart(pad, '0');
-      el.textContent = v;
-      if (p < 1) requestAnimationFrame(tick); else el.textContent = raw;
-    };
-    requestAnimationFrame(tick);
+  const animateStats = (scope) => {
+    if (!scope) return;
+    $$('.hstat b[data-count]', scope).forEach((el) => {
+      const raw = el.getAttribute('data-count') || '';
+      const target = parseInt(raw, 10);
+      if (!isFinite(target) || reduceMotion) { el.textContent = raw; return; }
+      const pad = /^0\d/.test(raw) ? raw.length : 0;
+      const dur = 900, t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        let v = String(Math.round(target * eased));
+        if (pad) v = v.padStart(pad, '0');
+        el.textContent = v;
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = raw;
+      };
+      requestAnimationFrame(tick);
+    });
   };
-  if (counters.length && !reduceMotion) setTimeout(() => counters.forEach(animateCount), 900);
+
+  const setHeroVideo = () => {
+    heroVideos.forEach((v, i) => {
+      const slide = v.closest('.hero-slide-media');
+      const active = slide && slide.classList.contains('active');
+      if (i === heroIndex && active && heroVisible) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      else { try { v.pause(); } catch (e) {} }
+    });
+  };
+
+  const restartAnim = (el, cls) => {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  };
+
+  const setHero = (idx, user) => {
+    if (!heroTabs.length) return;
+    heroIndex = ((idx % heroTabs.length) + heroTabs.length) % heroTabs.length;
+    const tab = heroTabs[heroIndex];
+    const d = tab.dataset;
+    heroTabs.forEach((t, i) => { const on = i === heroIndex; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    heroSlides.forEach((s, i) => s.classList.toggle('active', i === heroIndex));
+    heroStatsSets.forEach((s, i) => s.classList.toggle('active', i === heroIndex));
+    if (heroEl) heroEl.setAttribute('data-hero-game', d.slug || '');
+    if (heroTitleCn) { heroTitleCn.textContent = d.title || ''; heroTitleCn.setAttribute('data-text', d.title || ''); restartAnim(heroTitleCn, 'swap'); }
+    restartAnim(heroTitleEn, 'hero-copy-swap');
+    restartAnim(heroTagline, 'hero-copy-swap');
+    restartAnim(heroDesc, 'hero-copy-swap');
+    const setTxt = (el, val) => { if (el && val != null) el.textContent = val; };
+    setTxt(heroTitleEn, d.titleEn); setTxt(heroTagline, d.tagline); setTxt(heroDesc, d.desc);
+    setTxt(heroVol, d.vol);
+    setTxt(heroPrimaryLabel, d.primaryLabel); setTxt(heroSecondaryLabel, d.secondaryLabel);
+    if (heroPrimary && d.href) heroPrimary.setAttribute('href', d.href);
+    if (heroSecondary && d.secondary) heroSecondary.setAttribute('href', d.secondary);
+    setTxt(heroSideLeft, d.sideLeft); setTxt(heroSideRight, d.sideRight);
+    animateStats(heroStatsSets[heroIndex]);
+    setHeroVideo();
+    if (user) { heroAutoStopped = true; clearInterval(heroAutoTimer); }
+  };
+
+  if (heroTabs.length) {
+    heroTabs.forEach((t, i) => t.addEventListener('click', () => setHero(i, true)));
+    if (!reduceMotion && heroTabs.length > 1) {
+      heroAutoTimer = setInterval(() => { if (!heroAutoStopped && !document.hidden && heroVisible) setHero(heroIndex + 1, false); }, 9000);
+    }
+    if ('IntersectionObserver' in window && heroEl) {
+      new IntersectionObserver((entries) => { entries.forEach((en) => { heroVisible = en.isIntersecting; setHeroVideo(); }); }, { threshold: 0.05 }).observe(heroEl);
+    }
+    document.addEventListener('visibilitychange', setHeroVideo);
+    setTimeout(() => animateStats(heroStatsSets[0]), 900);
+    setHeroVideo();
+  }
 
   // ---------- Film cards: hover video preview ----------
   if (finePointer && !reduceMotion) {
@@ -119,54 +168,51 @@
     });
   }
 
-  // ---------- Feature tabs (arcade) ----------
-  const featureTabs = $$('.feature-tab');
-  const featureThumbs = $$('.fs-thumb');
-  const shots = $$('.fs-img');
-  const fsEn = $('#fsEn'), fsTitle = $('#fsTitle'), fsIndex = $('#fsIndex');
-  const featureData = featureTabs.map((tab) => {
-    const body = $('.ft-body', tab) || tab;
-    return { en: ($('small', body) || {}).textContent || '', title: ($('b', body) || {}).textContent || '' };
-  });
-  let autoTimer = 0, current = 0;
-  const setFeature = (idx, user) => {
-    if (!featureTabs.length) return;
-    current = ((idx % featureTabs.length) + featureTabs.length) % featureTabs.length;
-    featureTabs.forEach((t, i) => {
-      const on = i === current;
-      t.classList.toggle('active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on) { // 重新触发进度条动画
-        const bar = $('.ft-progress i', t);
-        if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
-      }
+  // ---------- Feature tabs（每个 [data-showcase] 独立：星糖飞车 / 钢铁防线） ----------
+  const initShowcase = (root) => {
+    const tabs = $$('.feature-tab', root);
+    const thumbs = $$('.fs-thumb', root);
+    const imgs = $$('.fs-img', root);
+    const fsEn = $('.fs-en', root), fsTitle = $('.fs-title', root), fsIndex = $('.fs-index', root);
+    if (!tabs.length) return;
+    const data = tabs.map((tab) => {
+      const body = $('.ft-body', tab) || tab;
+      return { en: ($('small', body) || {}).textContent || '', title: ($('b', body) || {}).textContent || '' };
     });
-    featureThumbs.forEach((t, i) => t.classList.toggle('active', i === current));
-    shots.forEach((img, i) => img.classList.toggle('active', i === current));
-    const d = featureData[current] || {};
-    if (fsEn) fsEn.textContent = d.en;
-    if (fsTitle) fsTitle.textContent = d.title;
-    if (fsIndex) fsIndex.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(featureTabs.length).padStart(2, '0');
-    if (user) scheduleFeature();
+    let current = 0, timer = 0;
+    const schedule = () => {
+      clearInterval(timer);
+      if (reduceMotion || tabs.length < 2) return;
+      timer = setInterval(() => set(current + 1, false), 7000);
+    };
+    const set = (idx, user) => {
+      current = ((idx % tabs.length) + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => {
+        const on = i === current;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) {
+          const bar = $('.ft-progress i', t);
+          if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+        }
+      });
+      thumbs.forEach((t, i) => t.classList.toggle('active', i === current));
+      imgs.forEach((img, i) => img.classList.toggle('active', i === current));
+      const d = data[current] || {};
+      if (fsEn) fsEn.textContent = d.en;
+      if (fsTitle) fsTitle.textContent = d.title;
+      if (fsIndex) fsIndex.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(tabs.length).padStart(2, '0');
+      if (user) schedule();
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => set(i, true)));
+    thumbs.forEach((t, i) => t.addEventListener('click', () => set(i, true)));
+    root.addEventListener('pointerenter', () => clearInterval(timer));
+    root.addEventListener('pointerleave', schedule);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(timer); else schedule(); });
+    set(0, false);
+    schedule();
   };
-  const scheduleFeature = () => {
-    clearInterval(autoTimer);
-    if (reduceMotion || featureTabs.length < 2) return;
-    autoTimer = setInterval(() => setFeature(current + 1), 7000);
-  };
-  featureTabs.forEach((t, i) => t.addEventListener('click', () => setFeature(i, true)));
-  featureThumbs.forEach((t, i) => t.addEventListener('click', () => setFeature(i, true)));
-  if (featureTabs.length) {
-    scheduleFeature();
-    const arcade = $('.arcade-section');
-    if (arcade) {
-      arcade.addEventListener('pointerenter', () => clearInterval(autoTimer));
-      arcade.addEventListener('pointerleave', () => scheduleFeature());
-    }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(autoTimer); else scheduleFeature(); });
-  } else {
-    // 首页没有章节数据时（例如其它页面）不做处理
-  }
+  $$('[data-showcase]').forEach(initShowcase);
 
   // ---------- Phone gyro demo ----------
   const phone = $('#phoneMock'), pmBar = $('#pmBar'), pmKart = $('.pm-kart');

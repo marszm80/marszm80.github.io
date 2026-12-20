@@ -111,6 +111,9 @@ Unity 工程包含：
 - **音频**：`TankAudio.cs` 实时合成 3 首原创芯片进行曲 / 战斗 BGM 与 16 个像素街机音效（射击、砖 / 钢命中、大小爆炸、道具、冻结、过关、失败等）。
 - **工程**：独立 Unity 工程 `unity-tank/`（与 `unity/` 星糖飞车共用最小 WebGL 模块清单），`MARSZM80 → Build Tank WebGL` 一键输出到
   `source/play/steel-vanguard/unity-build/`；模板同样内置 JSPI 触控回归修复、安全区与 bfcache 重载；详情见 [`unity-tank/README.md`](unity-tank/README.md)。
+- **首页大厅升级为「双作联映」**：Hero 改为双作轮播舞台（星糖飞车 / 钢铁防线 两个 tab，切换标题、文案、四项数据、背景视频/海报与 CTA，9s 自动轮换、点击后固定）；
+  全部章节加上作品标签（星糖飞车 · 竞速世界 / 核心玩法 / 操控方式）；新增《钢铁防线》专题区（`#tank`）：4 个玩法特性 Tab + 战场画面切换、六大战区主题卡片、
+  三套操控卡片（含 CSS 像素坦克 + 虚拟方向区 + 开火键演示）与直达战场 CTA；页尾同时提供两部作品入口。
 
 ### 8. Kenney.nl 免费 CC0 资源
 - **Particle Pack**：`source/play/star-sugar-rush/assets/kenney/particles/`（25 张贴图，用于漂移白烟、火花、星糖爆裂、尾焰余烬的着色粒子）

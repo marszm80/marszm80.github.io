@@ -2,9 +2,21 @@
   const home = site.data.home || {};
   const games = (site.data.games || []).filter(g => g && g.slug).slice().sort((a, b) => (a.order || 99) - (b.order || 99));
   const featured = games[0] || {};
+  const tank = games.find(g => g.slug === 'steel-vanguard') || games[1] || {};
   const section = (home.sections || {});
   const coming = home.upcoming || {};
-  const ctaHref = featured.slug ? `/games/${featured.slug}/` : '#games';
+  const hero = home.hero || {};
+  const heroTabs = (hero.tabs && hero.tabs.length) ? hero.tabs : [{
+    slug: featured.slug || 'featured', vol: '01',
+    title: hero.title || featured.title || '星糖飞车', titleEn: hero.titleEn || featured.en || '',
+    tagline: hero.tagline || featured.tagline || '', desc: hero.desc || featured.summary || '',
+    primaryLabel: hero.primaryLabel || '立即进入游戏', secondaryLabel: hero.secondaryLabel || '探索这部作品',
+    href: `/games/${featured.slug || ''}/`, secondaryHref: '#worlds',
+    poster: featured.backdrop || '/images/games/star-sugar-rush/hero-poster.jpg', video: featured.reel || '',
+    sideLeft: 'ORIGINAL GAME SHOWCASE · VOL.01', sideRight: 'SCROLL · TILT · DRIFT · BOOST', stats: hero.stats || []
+  }];
+  const firstHero = heroTabs[0] || {};
+  const ctaHref = firstHero.href || (featured.slug ? `/games/${featured.slug}/` : '#games');
   const featureShots = [
     (featured.gallery && featured.gallery[0] && featured.gallery[0].src) || '/images/games/star-sugar-rush/drift.jpg',
     (featured.gallery && featured.gallery[1] && featured.gallery[1].src) || '/images/games/star-sugar-rush/nitro.jpg',
@@ -14,7 +26,19 @@
   const tracks = featured.tracks || [];
   const features = featured.features || [];
   const controls = featured.controls || [];
-  const statCount = (home.hero && home.hero.stats && home.hero.stats.length) || 0;
+  const tankFeatures = tank.features || [];
+  const tankFeatureShots = tankFeatures.map((f, i) => f.image || (tank.gallery && tank.gallery[i] && tank.gallery[i].src) || '/images/games/steel-vanguard/gallery-battle.jpg');
+  const tankControls = tank.controls || [];
+  const tankStages = tank.stages || [];
+  const tankHref = tank.slug ? `/games/${tank.slug}/` : '#games';
+  const tankPlay = tank.playUrl || tankHref;
+  const tankCtlFoot = ['方向键 / WASD 移动 · 空格连发 · Esc 暂停', '同屏双打 · 各自三条命与独立分数', '竖屏 / 横屏自动适配 · 双指同时移动与开火'];
+  const secTank = section.tank || {};
+  const secArcade = section.arcade || {};
+  const secWorlds = section.worlds || {};
+  const secControl = section.control || {};
+  const secGames = section.games || {};
+  const secCta = section.cta || {};
 %>
 <div class="boot" id="boot" aria-hidden="true">
   <div class="boot-inner">
@@ -27,64 +51,89 @@
 <%- partial('_partial/nav', { home: home, isGame: false, navCtaHref: ctaHref }) %>
 
 <main id="main">
-  <!-- ================= HERO ================= -->
-  <section class="hero" id="top" aria-label="<%= home.hero.title %>">
-    <div class="hero-media" aria-hidden="true">
-      <div class="hero-fallback" style="background-image:url('<%= (home.hero && home.hero.poster) || featured.backdrop || '/images/games/star-sugar-rush/hero-poster.jpg' %>')"></div>
-      <% if (featured.reel) { %>
-      <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="<%= featured.backdrop || '/images/games/star-sugar-rush/hero-poster.jpg' %>">
-        <source src="<%= featured.reel %>" type="video/mp4" />
-      </video>
-      <% } %>
+  <!-- ================= HERO · 双作轮播舞台 ================= -->
+  <section class="hero" id="top" data-hero-game="<%= firstHero.slug || '' %>" aria-label="<%= firstHero.title %>">
+    <div class="hero-media" id="heroMedia" aria-hidden="true">
+      <% heroTabs.forEach(function (ht, i) { %>
+      <div class="hero-slide-media <%= i === 0 ? 'active' : '' %>" data-hero="<%= i %>" data-game="<%= ht.slug || '' %>">
+        <div class="hero-fallback" style="background-image:url('<%= ht.poster %>')"></div>
+        <% if (ht.video) { %>
+        <video class="hero-video" muted loop playsinline preload="metadata" poster="<%= ht.poster %>"<%= i === 0 ? ' autoplay' : '' %>>
+          <source src="<%= ht.video %>" type="video/mp4" />
+        </video>
+        <% } %>
+      </div>
+      <% }); %>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-vignette" aria-hidden="true"></div>
     <div class="hero-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="hero-side hero-side-left" aria-hidden="true">ORIGINAL GAME SHOWCASE · VOL.01</div>
-    <div class="hero-side hero-side-right" aria-hidden="true">SCROLL · TILT · DRIFT · BOOST</div>
+    <div class="hero-side hero-side-left" id="heroSideLeft" aria-hidden="true"><%= firstHero.sideLeft || 'ORIGINAL GAME SHOWCASE · VOL.01' %></div>
+    <div class="hero-side hero-side-right" id="heroSideRight" aria-hidden="true"><%= firstHero.sideRight || 'SCROLL · TILT · DRIFT · BOOST' %></div>
 
     <div class="hero-inner">
       <div class="hero-topline">
         <span class="live-dot"></span>
-        <span><%= home.hero.kicker %></span>
+        <span><%= hero.kicker || 'MARSZM80 GAMES · DOUBLE FEATURE' %></span>
         <span class="sep">/</span>
-        <span class="dim"><%= home.hero.eyebrow %></span>
+        <span class="dim"><%= hero.eyebrow || '原创游戏作品集 · ORIGINAL GAME SHOWCASE' %></span>
+        <span class="sep">/</span>
+        <span class="dim"><%= String(games.length).padStart(2, '0') %> TITLES LIVE</span>
       </div>
       <div class="hero-title-wrap">
-        <span class="hero-vol" aria-hidden="true">01</span>
+        <span class="hero-vol" id="heroVol" aria-hidden="true"><%= firstHero.vol || '01' %></span>
         <h1 class="hero-title">
-          <span class="hero-title-cn" data-text="<%= home.hero.title %>"><%= home.hero.title %></span>
-          <span class="hero-title-en"><i>★</i> <%= home.hero.titleEn %> <i>★</i></span>
+          <span class="hero-title-cn" id="heroTitleCn" data-text="<%= firstHero.title %>"><%= firstHero.title %></span>
+          <span class="hero-title-en"><i>★</i> <span id="heroTitleEn"><%= firstHero.titleEn %></span> <i>★</i></span>
         </h1>
       </div>
-      <p class="hero-tagline"><%= home.hero.tagline %></p>
-      <p class="hero-desc"><%= home.hero.desc %></p>
+      <p class="hero-tagline" id="heroTagline"><%= firstHero.tagline %></p>
+      <p class="hero-desc" id="heroDesc"><%= firstHero.desc %></p>
       <div class="hero-actions">
-        <a class="btn-cine btn-cine-primary" href="<%= ctaHref %>" data-magnet>
+        <a class="btn-cine btn-cine-primary" id="heroPrimary" href="<%= firstHero.href || ctaHref %>" data-magnet>
           <span class="btn-play" aria-hidden="true">▶</span>
-          <span><%= home.hero.primaryLabel %></span>
+          <span id="heroPrimaryLabel"><%= firstHero.primaryLabel || '立即进入游戏' %></span>
           <span class="btn-arrow" aria-hidden="true">→</span>
         </a>
-        <a class="btn-cine btn-cine-ghost" href="#games" data-magnet>
-          <span><%= home.hero.secondaryLabel %></span>
+        <a class="btn-cine btn-cine-ghost" id="heroSecondary" href="<%= firstHero.secondaryHref || '#games' %>" data-magnet>
+          <span id="heroSecondaryLabel"><%= firstHero.secondaryLabel || '探索这部作品' %></span>
           <span class="btn-arrow" aria-hidden="true">↓</span>
         </a>
       </div>
+      <% if (heroTabs.length > 1) { %>
+      <div class="hero-tabs" role="tablist" aria-label="切换作品">
+        <% heroTabs.forEach(function (ht, i) { %>
+        <button type="button" class="hero-tab <%= i === 0 ? 'active' : '' %>" role="tab" aria-selected="<%= i === 0 ? 'true' : 'false' %>" data-hero="<%= i %>"
+          data-title="<%= ht.title %>" data-title-en="<%= ht.titleEn %>" data-tagline="<%= ht.tagline %>" data-desc="<%= ht.desc %>"
+          data-vol="<%= ht.vol || ('0' + (i + 1)) %>" data-href="<%= ht.href %>" data-secondary="<%= ht.secondaryHref || '#games' %>"
+          data-primary-label="<%= ht.primaryLabel || '立即进入游戏' %>" data-secondary-label="<%= ht.secondaryLabel || '探索这部作品' %>"
+          data-side-left="<%= ht.sideLeft || '' %>" data-side-right="<%= ht.sideRight || '' %>" data-slug="<%= ht.slug || '' %>">
+          <span class="ht-num">0<%= i + 1 %></span>
+          <span class="ht-body"><b><%= ht.title %></b><small><%= ht.titleEn %></small></span>
+          <span class="ht-go" aria-hidden="true">→</span>
+        </button>
+        <% }); %>
+      </div>
+      <% } %>
     </div>
 
     <div class="hero-foot">
-      <div class="hero-stats">
-        <% (home.hero.stats || []).forEach(function (st) { %>
-        <div class="hstat">
-          <b data-count="<%= st.value %>"><%= st.value %></b>
-          <span><%= st.label %></span>
-          <small><%= st.en %></small>
+      <div class="hero-stats-wrap">
+        <% heroTabs.forEach(function (ht, i) { %>
+        <div class="hero-stats <%= i === 0 ? 'active' : '' %>" data-hero="<%= i %>">
+          <% (ht.stats || []).forEach(function (st) { %>
+          <div class="hstat">
+            <b data-count="<%= st.value %>"><%= st.value %></b>
+            <span><%= st.label %></span>
+            <small><%= st.en %></small>
+          </div>
+          <% }); %>
         </div>
         <% }); %>
       </div>
       <a class="scroll-cue" href="#games" aria-label="向下滚动">
         <span class="mouse"><i></i></span>
-        <span><%= home.hero.scrollHint %></span>
+        <span><%= hero.scrollHint || 'SCROLL TO EXPLORE' %></span>
       </a>
     </div>
     <div class="hero-corner" aria-hidden="true">
@@ -105,11 +154,11 @@
   <!-- ================= GAMES · 大片式作品模块 ================= -->
   <section class="section games-section" id="games">
     <div class="sec-head reveal">
-      <span class="sec-index"><%= section.games.index %></span>
+      <span class="sec-index"><%= secGames.index %></span>
       <div class="sec-head-body">
-        <span class="sec-kicker"><%= section.games.kicker %></span>
-        <h2><%= section.games.title %></h2>
-        <p><%= section.games.desc %></p>
+        <span class="sec-kicker"><%= secGames.kicker %></span>
+        <h2><%= secGames.title %></h2>
+        <p><%= secGames.desc %></p>
       </div>
       <div class="sec-count"><b><%= String(games.length).padStart(2, '0') %></b><span>TITLES LIVE</span></div>
     </div>
@@ -149,13 +198,14 @@
             <a class="btn-cine btn-cine-primary" href="/games/<%= g.slug %>/" data-magnet>
               <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            <% if (gi === 0) { %><a class="btn-text" href="#worlds">先看看这片世界 <span>↓</span></a><% } %>
+            <% if (gi === 0) { %><a class="btn-text" href="#worlds">先看看星糖飞车 <span>↓</span></a><% } %>
+            <% if (gi === 1) { %><a class="btn-text" href="#tank">先看看钢铁防线 <span>↓</span></a><% } %>
           </div>
         </div>
       </article>
       <% }); %>
 
-      <!-- 预留作品位：后续添加新游戏只需在 games.yml 追加，这里始终保留一个“下一部作品”模块 -->
+      <!-- 预留作品位：后续添加新游戏只需在 games.yml 追加 -->
       <article class="film-card film-upcoming reveal flip">
         <div class="film-media upcoming-media" aria-hidden="true">
           <div class="up-orbs"><i></i><i></i><i></i></div>
@@ -180,7 +230,7 @@
             <span class="pulse-dot"></span><%= coming.note %>
           </div>
           <div class="film-actions">
-            <a class="btn-text" href="#finale">先去玩《<%= featured.title %>》 <span>→</span></a>
+            <a class="btn-text" href="#tank">先去看看《<%= tank.title || featured.title %>》 <span>→</span></a>
           </div>
         </div>
       </article>
@@ -188,14 +238,15 @@
   </section>
 
   <% if (tracks.length) { %>
-  <!-- ================= WORLDS ================= -->
+  <!-- ================= WORLDS · 星糖飞车 ================= -->
   <section class="section worlds-section" id="worlds">
     <div class="sec-head reveal">
-      <span class="sec-index"><%= section.worlds.index %></span>
+      <span class="sec-index"><%= secWorlds.index %></span>
       <div class="sec-head-body">
-        <span class="sec-kicker"><%= section.worlds.kicker %></span>
-        <h2><%= section.worlds.title %></h2>
-        <p><%= section.worlds.desc %></p>
+        <% if (secWorlds.badge) { %><span class="game-tag"><i></i><%= secWorlds.badge %></span><% } %>
+        <span class="sec-kicker"><%= secWorlds.kicker %></span>
+        <h2><%= secWorlds.title %></h2>
+        <p><%= secWorlds.desc %></p>
       </div>
     </div>
     <div class="worlds-grid">
@@ -223,19 +274,20 @@
   <% } %>
 
   <% if (features.length) { %>
-  <!-- ================= ARCADE ================= -->
-  <section class="section arcade-section" id="arcade">
+  <!-- ================= ARCADE · 星糖飞车核心玩法 ================= -->
+  <section class="section arcade-section" id="arcade" data-showcase="racing" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff;--g-accent3:#ffe36e">
     <div class="arcade-wrap">
       <div class="arcade-left">
         <div class="sec-head compact reveal">
-          <span class="sec-index"><%= section.arcade.index %></span>
+          <span class="sec-index"><%= secArcade.index %></span>
           <div class="sec-head-body">
-            <span class="sec-kicker"><%= section.arcade.kicker %></span>
-            <h2><%= section.arcade.title %></h2>
-            <p><%= section.arcade.desc %></p>
+            <% if (secArcade.badge) { %><span class="game-tag"><i></i><%= secArcade.badge %></span><% } %>
+            <span class="sec-kicker"><%= secArcade.kicker %></span>
+            <h2><%= secArcade.title %></h2>
+            <p><%= secArcade.desc %></p>
           </div>
         </div>
-        <div class="feature-tabs" role="tablist" aria-label="核心玩法">
+        <div class="feature-tabs" role="tablist" aria-label="星糖飞车核心玩法">
           <% features.forEach(function (f, i) { %>
           <button type="button" class="feature-tab reveal <%= i === 0 ? 'active' : '' %>" data-feature="<%= i %>" role="tab" aria-selected="<%= i === 0 ? 'true' : 'false' %>" style="--d:<%= i %>">
             <span class="ft-num">0<%= i + 1 %></span>
@@ -256,16 +308,16 @@
             <img class="fs-img <%= i === 0 ? 'active' : '' %>" data-shot="<%= i %>" src="<%= src %>" alt="<%= features[i] ? features[i].title : '玩法画面' %>" loading="lazy" />
             <% }); %>
             <div class="fs-scan" aria-hidden="true"></div>
-            <div class="fs-top"><span><i></i> LIVE GAMEPLAY</span><span id="fsIndex">01 / 0<%= features.length %></span></div>
+            <div class="fs-top"><span><i></i> LIVE GAMEPLAY · STAR SUGAR RUSH</span><span class="fs-index" id="fsIndex">01 / 0<%= features.length %></span></div>
             <div class="fs-bottom">
               <div>
-                <small id="fsEn"><%= features[0].en %></small>
-                <b id="fsTitle"><%= features[0].title %></b>
+                <small class="fs-en" id="fsEn"><%= features[0].en %></small>
+                <b class="fs-title" id="fsTitle"><%= features[0].title %></b>
               </div>
               <span class="fs-icon"><img src="<%= features[0].icon %>" alt="" /></span>
             </div>
           </div>
-          <div class="fs-thumbs" role="tablist" aria-label="切换玩法画面">
+          <div class="fs-thumbs" role="tablist" aria-label="切换星糖飞车玩法画面">
             <% features.forEach(function (f, i) { %>
             <button type="button" class="fs-thumb <%= i === 0 ? 'active' : '' %>" data-feature="<%= i %>" aria-label="<%= f.title %>">
               <img src="<%= featureShots[i] %>" alt="" loading="lazy" /><span>0<%= i + 1 %></span>
@@ -279,14 +331,15 @@
   <% } %>
 
   <% if (controls.length) { %>
-  <!-- ================= CONTROL ================= -->
+  <!-- ================= CONTROL · 星糖飞车 ================= -->
   <section class="section control-section" id="control">
     <div class="sec-head reveal">
-      <span class="sec-index"><%= section.control.index %></span>
+      <span class="sec-index"><%= secControl.index %></span>
       <div class="sec-head-body">
-        <span class="sec-kicker"><%= section.control.kicker %></span>
-        <h2><%= section.control.title %></h2>
-        <p><%= section.control.desc %></p>
+        <% if (secControl.badge) { %><span class="game-tag"><i></i><%= secControl.badge %></span><% } %>
+        <span class="sec-kicker"><%= secControl.kicker %></span>
+        <h2><%= secControl.title %></h2>
+        <p><%= secControl.desc %></p>
       </div>
     </div>
     <div class="control-grid">
@@ -349,6 +402,145 @@
   </section>
   <% } %>
 
+  <% if (tankFeatures.length || tankStages.length || tankControls.length) { %>
+  <!-- ================= TANK · 钢铁防线专题 ================= -->
+  <section class="section tank-section" id="tank" style="--g-accent:#ffb52e;--g-accent2:#63e4ff;--g-accent3:#ffe46b">
+    <div class="sec-head tank-head reveal">
+      <span class="sec-index"><%= secTank.index || '05' %></span>
+      <div class="sec-head-body">
+        <% if (secTank.badge) { %><span class="game-tag"><i></i><%= secTank.badge %></span><% } %>
+        <span class="sec-kicker"><%= secTank.kicker || 'SECOND FEATURE · STEEL VANGUARD' %></span>
+        <h2><%= secTank.title || '钢铁防线，像素战场' %></h2>
+        <p><%= secTank.desc %></p>
+      </div>
+    </div>
+
+    <% if (tankFeatures.length) { %>
+    <div class="tank-sub tank-sub-features" data-showcase="tank">
+      <div class="arcade-wrap tank-arcade-wrap">
+        <div class="arcade-left">
+          <div class="sub-head reveal">
+            <span class="sec-kicker"><%= secTank.featuresKicker || 'SIGNATURE MECHANICS · STEEL VANGUARD' %></span>
+            <h3><%= secTank.featuresTitle || '四件事，守住整条防线' %></h3>
+            <p><%= secTank.featuresDesc %></p>
+          </div>
+          <div class="feature-tabs" role="tablist" aria-label="钢铁防线玩法特性">
+            <% tankFeatures.forEach(function (f, i) { %>
+            <button type="button" class="feature-tab reveal <%= i === 0 ? 'active' : '' %>" data-feature="<%= i %>" role="tab" aria-selected="<%= i === 0 ? 'true' : 'false' %>" style="--d:<%= i %>">
+              <span class="ft-num">0<%= i + 1 %></span>
+              <span class="ft-body">
+                <small><%= f.en %></small>
+                <b><%= f.title %></b>
+                <span><%= f.desc %></span>
+              </span>
+              <span class="ft-progress" aria-hidden="true"><i></i></span>
+            </button>
+            <% }); %>
+          </div>
+        </div>
+        <div class="arcade-right reveal">
+          <div class="feature-stage">
+            <div class="fs-frame tank-frame">
+              <% tankFeatureShots.forEach(function (src, i) { %>
+              <img class="fs-img <%= i === 0 ? 'active' : '' %>" data-shot="<%= i %>" src="<%= src %>" alt="<%= tankFeatures[i] ? tankFeatures[i].title : '钢铁防线玩法画面' %>" loading="lazy" />
+              <% }); %>
+              <div class="fs-scan" aria-hidden="true"></div>
+              <div class="fs-top"><span><i></i> BATTLEFIELD FOOTAGE · STEEL VANGUARD</span><span class="fs-index">01 / 0<%= tankFeatures.length %></span></div>
+              <div class="fs-bottom">
+                <div>
+                  <small class="fs-en"><%= tankFeatures[0].en %></small>
+                  <b class="fs-title"><%= tankFeatures[0].title %></b>
+                </div>
+                <span class="fs-icon"><img src="<%= tankFeatures[0].icon %>" alt="" /></span>
+              </div>
+            </div>
+            <div class="fs-thumbs" role="tablist" aria-label="切换钢铁防线玩法画面">
+              <% tankFeatures.forEach(function (f, i) { %>
+              <button type="button" class="fs-thumb <%= i === 0 ? 'active' : '' %>" data-feature="<%= i %>" aria-label="<%= f.title %>">
+                <img src="<%= tankFeatureShots[i] %>" alt="" loading="lazy" /><span>0<%= i + 1 %></span>
+              </button>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <% if (tankStages.length) { %>
+    <div class="tank-sub tank-sub-zones">
+      <div class="sub-head reveal">
+        <span class="sec-kicker"><%= secTank.worldsKicker || 'SIX BATTLEFIELDS' %></span>
+        <h3><%= secTank.worldsTitle || '六大战区，六种战场' %></h3>
+        <p><%= secTank.worldsDesc %></p>
+      </div>
+      <div class="tank-zones">
+        <% tankStages.forEach(function (st, i) { %>
+        <article class="tank-zone reveal" style="--d:<%= i %>;--z-main:<%= st.theme || '#2f9b62' %>;--z-accent:<%= st.accent || '#ffb52e' %>">
+          <div class="tz-grid" aria-hidden="true"></div>
+          <div class="tz-top">
+            <span class="tz-idx"><%= st.index %></span>
+            <span class="tz-en"><%= st.en %></span>
+          </div>
+          <div class="tz-body">
+            <h3><%= st.name %></h3>
+            <span class="tz-tag"><i></i><%= st.tag %></span>
+            <p><%= st.desc %></p>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <% if (tankControls.length) { %>
+    <div class="tank-sub tank-sub-controls">
+      <div class="sub-head reveal">
+        <span class="sec-kicker"><%= secTank.controlsKicker || 'HOW TO PLAY · STEEL VANGUARD' %></span>
+        <h3><%= secTank.controlsTitle || '键盘双打，也能掌上开火' %></h3>
+        <p><%= secTank.controlsDesc %></p>
+      </div>
+      <div class="control-grid tank-control-grid">
+        <% tankControls.forEach(function (c, i) { %>
+        <article class="control-card reveal tank-ctl-card <%= i === 2 ? 'is-touch' : '' %>" style="--d:<%= i %>">
+          <div class="cc-head">
+            <span class="cc-ico <%= c.icoClass || '' %>"><img src="<%= c.icon %>" alt="" loading="lazy" /></span>
+            <div><small><%= c.en %></small><h3><%= c.title %></h3></div>
+            <% if (c.pill) { %><span class="new-pill"><%= c.pill %></span><% } %>
+          </div>
+          <p><%= c.desc %></p>
+          <% if (i === 2) { %>
+          <div class="tank-demo" aria-hidden="true">
+            <div class="tkm-tank"><i class="tkm-barrel"></i><i class="tkm-turret"></i><i class="tkm-hull"></i><i class="tkm-tread tl"></i><i class="tkm-tread tr"></i></div>
+            <div class="tkm-pad"><i class="up">▲</i><i class="left">◀</i><i class="right">▶</i><i class="down">▼</i><span class="tkm-knob"></span></div>
+            <div class="tkm-fire">开火</div>
+          </div>
+          <% } %>
+          <div class="keys-grid">
+            <% (c.keys || []).forEach(function (k, ki) { %>
+            <div class="key-item" style="--d:<%= ki %>"><kbd><%= k.k %></kbd><span><%= k.v %></span></div>
+            <% }); %>
+          </div>
+          <div class="cc-foot"><%= tankCtlFoot[i] || '' %></div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <div class="tank-cta reveal">
+      <div>
+        <b>准备好守住雄鹰基地了吗？</b>
+        <span>六张手工战区、双人同屏与手机触屏都已就绪，点一下直接开战。</span>
+      </div>
+      <div class="cta-actions">
+        <a class="btn-cine btn-cine-primary" href="<%= tankPlay %>" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>直接开战</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a class="btn-cine btn-cine-ghost" href="<%= tankHref %>" data-magnet><span>查看钢铁防线档案</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
   <!-- ================= FINALE ================= -->
   <section class="finale" id="finale">
     <div class="finale-bg" aria-hidden="true">
@@ -356,17 +548,19 @@
     </div>
     <div class="finale-shade" aria-hidden="true"></div>
     <div class="finale-inner reveal">
-      <span class="sec-kicker"><%= section.cta.kicker %></span>
-      <h2><%= section.cta.title %></h2>
-      <p><%= section.cta.desc %></p>
+      <span class="sec-kicker"><%= secCta.kicker || 'READY TO PLAY' %></span>
+      <h2><%= secCta.title || '现在，选一部开玩' %></h2>
+      <p><%= secCta.desc %></p>
       <div class="finale-actions">
-        <a class="btn-cine btn-cine-primary btn-xl" href="<%= ctaHref %>" data-magnet>
-          <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
+        <% games.forEach(function (g, gi) { %>
+        <a class="btn-cine <%= gi === 0 ? 'btn-cine-primary' : 'btn-tank' %> btn-xl" href="/games/<%= g.slug %>/" data-magnet>
+          <span class="btn-play" aria-hidden="true">▶</span><span>进入《<%= g.title %>》</span><span class="btn-arrow" aria-hidden="true">→</span>
         </a>
+        <% }); %>
         <a class="btn-cine btn-cine-ghost" href="#top" data-magnet><span>回到开头</span><span class="btn-arrow" aria-hidden="true">↑</span></a>
       </div>
       <div class="finale-badges">
-        <span>4 WORLDS</span><i>✦</i><span>6 KARTS</span><i>✦</i><span>3 MODES</span><i>✦</i><span>GYRO READY</span>
+        <span><%= games.length %> GAMES</span><i>✦</i><span>RACING × TANK</span><i>✦</i><span>10 STAGES</span><i>✦</i><span>KEYBOARD · TOUCH · GYRO</span>
       </div>
     </div>
   </section>

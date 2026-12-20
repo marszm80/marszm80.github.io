@@ -50,7 +50,10 @@ for (const g of games) {
 const tankGame = games.find((g) => g.slug === 'steel-vanguard');
 ok(!!tankGame && tankGame.order === 2 && tankGame.playUrl === '/play/steel-vanguard/unity-build/index.html', '第二部作品《钢铁防线》已登记并指向 Unity 2D 构建');
 ok(!!tankGame && /坦克大战/.test(tankGame.description + tankGame.summary) && (tankGame.features || []).length === 4, '《钢铁防线》定位为经典坦克大战 2D 像素玩法');
-ok(homeDoc.hero && homeDoc.hero.title && homeDoc.hero.titleEn, '首页 Hero 数据完整');
+const heroTabsData = (homeDoc.hero && homeDoc.hero.tabs) || [];
+ok(!!homeDoc.hero && heroTabsData.length >= 2 && heroTabsData.every((t) => t.title && t.titleEn && (t.stats || []).length >= 3 && t.href), '首页 Hero 双作轮播数据完整（标题 / 文案 / 数据 / 链接）');
+ok(heroTabsData.some((t) => t.slug === 'star-sugar-rush') && heroTabsData.some((t) => t.slug === 'steel-vanguard'), 'Hero tabs 同时覆盖 星糖飞车 与 钢铁防线');
+ok(!!(homeDoc.sections && homeDoc.sections.tank && homeDoc.sections.tank.title && homeDoc.sections.tank.featuresTitle), '首页含钢铁防线专题模块配置');
 ok((homeDoc.marquee || []).length >= 4, '首页跑马灯文案');
 ok(homeDoc.sections && homeDoc.sections.games && homeDoc.sections.worlds && homeDoc.sections.arcade && homeDoc.sections.control, '首页模块配置（games / worlds / arcade / control）');
 ok(!!homeDoc.upcoming, '已预留“下一部作品”模块');
@@ -67,6 +70,17 @@ ok(/worlds-section/.test(homeHtml) && /worlds-grid/.test(homeHtml), '首页含�
 ok(/arcade-section/.test(homeHtml) && /feature-tab/.test(homeHtml), '首页含互动玩法模块');
 ok(/gyro-card/.test(homeHtml) && /phone-mock/.test(homeHtml), '首页含体感转向模块与手机演示');
 ok(/film-upcoming/.test(homeHtml), '首页含“下一部作品”预留银幕');
+ok(/class="hero-tab/.test(homeHtml) && /data-slug="steel-vanguard"/.test(homeHtml) && /data-slug="star-sugar-rush"/.test(homeHtml) && /hero-slide-media/.test(homeHtml), '首页 Hero 含双作切换 tab 与双层背景媒体');
+ok(/id="tank"/.test(homeHtml) && /tank-section/.test(homeHtml) && (homeHtml.match(/class="tank-zone /g) || []).length === 6, '首页含钢铁防线专题与 6 大战区卡片');
+ok(/data-showcase="tank"/.test(homeHtml) && /tank-demo/.test(homeHtml) && (homeHtml.match(/tank-ctl-card/g) || []).length === 3, '首页含钢铁防线玩法 Tab 展示与三套操控卡片');
+ok(/data-title="钢铁防线"/.test(homeHtml) && /data-hero="1"/.test(homeHtml) && /data-hero="0"/.test(homeHtml), '首页 Hero 两套数据与文案属性就绪');
+ok(/钢铁防线，像素战场/.test(homeHtml) && /守住整条防线/.test(homeHtml) && /六大战区，六种战场/.test(homeHtml), '首页包含坦克大战玩法介绍（特性 / 战区 / 操控）');
+ok(/class="game-tag/.test(homeHtml) && /钢铁防线 · 像素战场/.test(homeHtml) && /星糖飞车 · 竞速世界/.test(homeHtml), '首页各章节带作品标签区分');
+ok(/btn-tank/.test(homeHtml) && (homeHtml.match(/进入《/g) || []).length >= 2, '首页结尾 CTA 同时提供两部作品入口');
+const homeCss = read('themes/portal/source/css/portal.css');
+const homeJs = read('themes/portal/source/js/portal.js');
+ok(/\.hero-slide-media/.test(homeCss) && /\.tank-zones/.test(homeCss) && /\.tank-demo/.test(homeCss) && /\.btn-cine\.btn-tank/.test(homeCss), '双作大厅样式：Hero 轮播层 / 战区卡片 / 坦克触控演示 / 双 CTA');
+ok(/const setHero =/.test(homeJs) && /heroTabs/.test(homeJs) && /const initShowcase =/.test(homeJs) && /\[data-showcase\]/.test(homeJs), '双作大厅交互：Hero 切换与多作品玩法 Tab 独立轮播');
 ok(/<title>[^<]*<\/title>/.test(homeHtml) && /<title>[^<]*<\/title>/.test(gameHtml), '首页与游戏页均生成 <title>');
 ok(/<iframe[\s\S]*play\/star-sugar-rush/.test(gameHtml), '游戏页嵌入可玩构建 iframe');
 ok(/allow="[^"]*gyroscope[^"]*accelerometer/.test(gameHtml) || /allow="[^"]*gyroscope/.test(gameHtml), 'iframe 授权 gyroscope / accelerometer');
@@ -123,7 +137,7 @@ ok(exists('source/play/star-sugar-rush/assets/kenney/LICENSE-Kenney-Particle-Pac
 console.log('\n[5/7] 媒体资源（截图 / 演示短片）');
 for (const f of ['themes/portal/source/videos/sugar-rush-reel.mp4', 'themes/portal/source/images/games/star-sugar-rush/hero-poster.jpg', 'themes/portal/source/images/games/star-sugar-rush/neon.jpg', 'themes/portal/source/images/games/star-sugar-rush/candy.jpg', 'themes/portal/source/images/games/star-sugar-rush/lantern.jpg', 'themes/portal/source/images/games/star-sugar-rush/aurora.jpg', 'themes/portal/source/images/games/star-sugar-rush/drift.jpg', 'themes/portal/source/images/games/star-sugar-rush/nitro.jpg', 'themes/portal/source/images/games/star-sugar-rush/gyro.jpg']) ok(size(f) > 10000, `${f.split('/').pop()} (${(size(f) / 1024).toFixed(0)} KB)`);
 ok(/videos\/sugar-rush-reel\.mp4/.test(homeHtml), '首页引用演示短片');
-for (const f of ['cover.jpg', 'backdrop.jpg', 'gallery-menu.jpg', 'gallery-stage.jpg', 'gallery-battle.jpg', 'gallery-pause.jpg']) ok(size('themes/portal/source/images/games/steel-vanguard/' + f) > 20000, `坦克大战站点配图：${f} (${(size('themes/portal/source/images/games/steel-vanguard/' + f) / 1024).toFixed(0)} KB)`);
+for (const f of ['cover.jpg', 'backdrop.jpg', 'hero-poster.jpg', 'gallery-menu.jpg', 'gallery-stage.jpg', 'gallery-battle.jpg', 'gallery-squad.jpg', 'gallery-touch.jpg', 'gallery-pause.jpg']) ok(size('themes/portal/source/images/games/steel-vanguard/' + f) > 20000, `坦克大战站点配图：${f} (${(size('themes/portal/source/images/games/steel-vanguard/' + f) / 1024).toFixed(0)} KB)`);
 ok(exists('images/games/steel-vanguard/cover.jpg') && exists('images/games/steel-vanguard/gallery-battle.jpg'), '坦克大战配图已同步至根目录 images/');
 const kLicense = fs.readdirSync(path.join(root, 'source/play/star-sugar-rush/assets/kenney'));
 ok(kLicense.some((f) => f.startsWith('LICENSE-Kenney')), 'Kenney CC0 许可文件随资源一并存放');

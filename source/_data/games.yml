@@ -234,24 +234,28 @@
       value: 已上线，持续打磨
   features:
     - en: CLASSIC DEFENSE
+      image: /images/games/steel-vanguard/gallery-battle.jpg
       title: 经典攻防
       icon: /images/kenney/icons/target.png
       desc: >-
         13×13 棋盘战场：砖墙可被四分之一逐块击碎，钢墙需三级火力洞穿，水面阻挡履带、树林掩护行踪、冰面打滑。
         守住底部雄鹰基地并击退每关 16–20 辆敌军，基地失守或全员阵亡即告失败。
     - en: POWER-UPS
+      image: /images/games/steel-vanguard/gallery-menu.jpg
       title: 六种道具
       icon: /images/kenney/icons/star.png
       desc: >-
         击破闪烁的奖励坦克会掉落道具：火力星升级弹速与双发并在三级击穿钢墙，护盾头盔提供 10 秒无敌，
         时钟冻结全场敌军，钢铲把基地砖墙换成钢墙 15 秒，手雷全屏清场，增援坦克直接 +1 生命。
     - en: ENEMY CORPS
+      image: /images/games/steel-vanguard/gallery-squad.jpg
       title: 四类敌军
       icon: /images/kenney/icons/power.png
       desc: >-
         轻型坦克稳扎稳打，紫色快速坦克绕后抢位，红色火力坦克射速惊人且弹速极快，重甲坦克需要命中四次并会随血量变色。
         敌人会主动贴近基地、追击玩家，并在最后一批冲锋时触发警报横幅。
     - en: SMOOTH CONTROL
+      image: /images/games/steel-vanguard/gallery-touch.jpg
       title: 顺滑操作
       icon: /images/kenney/icons/gamepad.png
       desc: >-
@@ -268,6 +272,49 @@
       title: 双人合作
       desc: 同屏双打，两位玩家各自三条命与独立分数、火力等级。1P 方向键 + 空格，2P WASD + F，一起守住基地。
       meta: 同屏双人 · 独立计分 · 键盘
+  stages:
+    - index: "01"
+      name: 翠谷前线
+      en: VERDANT FRONT
+      tag: 经典砖墙迷宫
+      desc: 绿野与红砖的第一课：熟悉砖墙四角破坏与钢柱掩体，击退 18 辆敌军。
+      theme: "#2f9b62"
+      accent: "#ffb52e"
+    - index: "02"
+      name: 黄沙要塞
+      en: DUNE FORTRESS
+      tag: 沙海绿洲水道
+      desc: 水道把战场切成两半：子弹能越过水面，履带却不能；沙色砖墙与钢柱交错。
+      theme: "#c08a3e"
+      accent: "#ffe46b"
+    - index: "03"
+      name: 霜原防线
+      en: FROST LINE
+      tag: 冰面与针叶林
+      desc: 大片冰面让坦克带惯性滑行，树林遮挡视野——学会预判刹车与伏击。
+      theme: "#6fa6cf"
+      accent: "#9ff2ff"
+    - index: "04"
+      name: 霓虹夜港
+      en: NEON HARBOR
+      tag: 霓虹紫夜水网
+      desc: 紫夜霓虹下的水网与钢桥，视野更暗、通道更窄，考验走位与节奏。
+      theme: "#9a4bd6"
+      accent: "#ff6bd0"
+    - index: "05"
+      name: 熔炉工厂
+      en: FOUNDRY WORKS
+      tag: 钢梁与封闭厂房
+      desc: 大片钢墙围出中央厂房，只有三级火力才能撕开缺口，敌军火力密集。
+      theme: "#c25a2e"
+      accent: "#ffb52e"
+    - index: "06"
+      name: 极光雪岭
+      en: AURORA RIDGE
+      tag: 极光下的冰雪要塞
+      desc: 夜色极光与冰面交错，砖墙泛着紫色寒光，是进入循环加难前的最终试炼。
+      theme: "#4568c8"
+      accent: "#8dffcf"
   gallery:
     - src: /images/games/steel-vanguard/gallery-menu.jpg
       title: 标题界面与吸引模式战场
@@ -278,6 +325,12 @@
     - src: /images/games/steel-vanguard/gallery-battle.jpg
       title: 四类敌军与砖墙攻防
       en: BATTLE IN PROGRESS
+    - src: /images/games/steel-vanguard/gallery-squad.jpg
+      title: 多辆敌军同场交锋
+      en: SQUAD ASSAULT
+    - src: /images/games/steel-vanguard/gallery-touch.jpg
+      title: 手机横屏触控开火
+      en: TOUCH CONTROLS
     - src: /images/games/steel-vanguard/gallery-pause.jpg
       title: 暂停面板与音量滑杆
       en: PAUSE & SETTINGS

@@ -86,6 +86,7 @@ ok(/钢铁防线 · 3D 坦克对战/.test(homeHtml) && /打完一场对战/.test
 ok(/class="game-tag/.test(homeHtml) && /钢铁防线 · 3D 坦克对战/.test(homeHtml) && /星糖飞车 · 竞速世界/.test(homeHtml), '首页各章节带作品标签区分');
 ok(/btn-tank/.test(homeHtml) && (homeHtml.match(/进入《/g) || []).length >= 2, '首页结尾 CTA 同时提供两部作品入口');
 ok(!/GitHub 源码/.test(homeHtml) && !/github\.com\/marszm80/.test(homeHtml), '首页不显示 GitHub 源码入口');
+ok(!/github\.com\/marszm80/.test(read('themes/portal/layout/_partial/footer.ejs')), '页脚模板不再包含 GitHub 仓库链接');
 ok(/class="showcase-wrap"/.test(homeHtml) && /class="showcase-bar"/.test(homeHtml) && (homeHtml.match(/class="game-pick /g) || []).length === 2 && /data-pick="star-sugar-rush"/.test(homeHtml) && /data-pick="steel-vanguard"/.test(homeHtml), '首页含作品档案切换条（星糖飞车 / 钢铁防线）');
 ok((homeHtml.match(/class="showcase-panel[^"]*" data-game="star-sugar-rush"/g) || []).length === 1 && (homeHtml.match(/class="showcase-panel" data-game="steel-vanguard"/g) || []).length === 1, '首页含两个可切换的作品介绍面板（默认仅赛车面板激活）');
 ok(/id="worlds" data-part="worlds"/.test(homeHtml) && /id="arcade" data-showcase="racing" data-part="features"/.test(homeHtml) && /id="control" data-part="controls"/.test(homeHtml), '赛车面板包含世界 / 玩法 / 操控三个章节');
@@ -105,10 +106,10 @@ ok(/<title>[^<]*<\/title>/.test(homeHtml) && /<title>[^<]*<\/title>/.test(gameHt
 ok(/<iframe[\s\S]*play\/star-sugar-rush/.test(gameHtml), '游戏页嵌入可玩构建 iframe');
 ok(/allow="[^"]*gyroscope[^"]*accelerometer/.test(gameHtml) || /allow="[^"]*gyroscope/.test(gameHtml), 'iframe 授权 gyroscope / accelerometer');
 const tankHtml = read('games/steel-vanguard/index.html');
+ok(!/GitHub 源码/.test(tankHtml) && !/github\.com\/marszm80/.test(tankHtml) && !/GitHub 源码/.test(read('games/star-sugar-rush/index.html')) && !/GitHub 源码/.test(read('404.html')), '游戏页与 404 页也不显示 GitHub 源码入口（全站隐藏）');
 ok(/<iframe[\s\S]*play\/steel-vanguard\/unity-build\/index\.html/.test(tankHtml), '《钢铁防线》游戏页嵌入 Unity WebGL iframe');
 ok(/stage-rotate-tip[\s\S]*旋转手机获得完整战场视野/.test(tankHtml) && /正在部署 3D 战场/.test(tankHtml), '《钢铁防线》游戏页使用专属竖屏提示与加载文案');
 ok(/title>钢铁防线/.test(tankHtml) || /<title>[^<]*钢铁防线/.test(tankHtml), '《钢铁防线》游戏页标题正确');
-ok(/GitHub 源码/.test(tankHtml), '游戏页页脚仍保留 GitHub 源码入口（仅首页隐藏）');
 ok(/<article class="film-card[^>]*>/.test(homeHtml) && /\/games\/steel-vanguard\//.test(homeHtml) && /钢铁防线/.test(homeHtml), '首页作品银幕已出现第二部作品《钢铁防线》');
 ok(/TITLES LIVE/.test(homeHtml) && /<b>02<\/b>/.test(homeHtml), '首页作品计数自动更新为 02');
 ok(/gallery|drift/.test(gameHtml), '游戏页含图集与玩法说明');

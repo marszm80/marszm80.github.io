@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070512" />
-  <meta name="description" content="经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。 逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。" />
+  <meta name="description" content="参考 Unity Learn「Tanks」课程玩法重新设计的 3D 等轴坦克对决：四款坦克、三张主题战场、三种对战编成， 选车入场后按住蓄力、松手炮击，让炮弹划出弧线把对手轰出掩体——先取 3 回合者赢下对战。" />
   <meta property="og:title" content="钢铁防线 STEEL VANGUARD · MARSZM80 GAMES" />
-  <meta property="og:description" content="经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。 逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。" />
+  <meta property="og:description" content="参考 Unity Learn「Tanks」课程玩法重新设计的 3D 等轴坦克对决：四款坦克、三张主题战场、三种对战编成， 选车入场后按住蓄力、松手炮击，让炮弹划出弧线把对手轰出掩体——先取 3 回合者赢下对战。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://marszm80.github.io" />
   <meta property="og:image" content="https://marszm80.github.io/images/games/steel-vanguard/backdrop.jpg" />
@@ -67,7 +67,7 @@
           <span class="pl-kicker">NOW LOADING · STEEL VANGUARD</span>
           <b>钢铁防线</b>
           <span class="pl-bar"><i></i></span>
-          <small>正在部署战场…</small>
+          <small>正在部署 3D 战场…</small>
         </div>
       </div>
       <iframe
@@ -83,11 +83,11 @@
 
     <div class="stage-strip">
       
-      <div class="ss-item"><small>PLAYER GUIDE</small><span>小屏设备自动启用左侧方向区 + 右侧开火键，双指可同时移动与开火；竖屏 / 横屏均自动适配。</span></div>
+      <div class="ss-item"><small>PLAYER GUIDE</small><span>小屏设备自动出现左侧虚拟摇杆与右侧蓄力开火键，双指可同时驾驶与蓄力；竖屏 / 横屏均自动适配取景与控件大小。</span></div>
       
-      <div class="ss-item"><small>DEFEND THE EAGLE</small><span>底部雄鹰基地被击毁或全员生命耗尽即失败；闪烁的奖励坦克掉落火力、护盾、冻结、钢墙、手雷与增援。</span></div>
+      <div class="ss-item"><small>CHARGE &amp; FIRE</small><span>按住开火键蓄力、松手炮击：蓄得越久射程越远，炮弹沿弧线落下并造成范围伤害；掩体能挡炮，也会成为你的掩体。</span></div>
       
-      <div class="ss-item"><small>CO-OP</small><span>桌面端可同屏双打：1P 方向键 + 空格 / J，2P WASD + F；Esc / P 或右上角按钮暂停并调节音乐 / 音效音量。</span></div>
+      <div class="ss-item"><small>FIRST TO THREE</small><span>每回合击毁对方全部坦克得 1 分，先取 3 回合赢下对战；结算面板记录回合比分、开火次数、命中次数与造成伤害。</span></div>
       
     </div>
   </section>
@@ -97,14 +97,14 @@
     <div class="g-about-head reveal">
       <span class="sec-kicker">ABOUT THE GAME</span>
       <h2>关于《钢铁防线》</h2>
-      <p class="g-tagline">经典坦克大战，像素重生。</p>
+      <p class="g-tagline">蓄力炮击，3D 坦克对决。</p>
     </div>
     <div class="g-about-grid">
       <div class="g-about-text reveal">
-        <p class="g-lead">经典坦克大战的砖墙、钢墙与雄鹰基地，装进 Unity 2D 像素引擎：六大战区、四类敌军、六种道具与双人同屏合作。 逐像素程序化绘制的坦克、爆炸与地形，配合原创芯片军乐与顺滑的 60 帧操作。</p>
-        <p>《钢铁防线》是一部向 8-bit 坦克大战黄金年代致敬的原创 2D 像素射击游戏：你驾驶承袭经典轮廓的 Q 版装甲坦克， 在 13×13 的棋盘战场上守住底部雄鹰基地，击退一波又一波来犯敌军。砖墙可以逐角击碎，钢墙需要三级火力才能洞穿， 水面阻挡履带、树林掩护行踪、冰面让坦克打滑；闪烁的奖励坦克被击破后会掉落六种道具——火力星、护盾头盔、 时间冻结钟、堡垒钢铲、全屏手雷与增援坦克。敌军分为轻型、快速、火力与四血重甲四类，会绕墙追击玩家与基地， 关卡从翠谷前线推进到黄沙要塞、霜原防线、霓虹夜港、熔炉工厂与极光雪岭，共 6 张手工战区并持续循环加难。 所有坦克、砖块、水面、爆炸、道具与高光贴图均由 Unity 运行时 C# 逐像素绘制，界面中文标签为矢量字体渲染 PNG； 三首原创芯片配乐与全部音效实时合成。桌面端支持单人闯关与同屏双人合作（1P 方向键 + 空格 / 2P WASD + F）， 小屏设备自动切换左侧虚拟方向区与右侧开火键，支持多点触控边移动边开火；暂停面板可调节音乐与音效音量。 游戏采用 2D 渲染与独立 HitStop / 震屏 / 粒子反馈，最高分自动保存在本地。</p>
+        <p class="g-lead">参考 Unity Learn「Tanks」课程玩法重新设计的 3D 等轴坦克对决：四款坦克、三张主题战场、三种对战编成， 选车入场后按住蓄力、松手炮击，让炮弹划出弧线把对手轰出掩体——先取 3 回合者赢下对战。</p>
+        <p>《钢铁防线》是一部 3D 等轴视角的坦克对战游戏：在悬浮海岛竞技场里驾驶 Q 版坦克，与 AI 敌军或身边的朋友来一场蓄力炮击对决。 开局先选对战编成（单人 1v1、单人 1v3、双人 2v2）、作战难度（新兵 / 老兵 / 王牌）、四款坦克与三张主题战场， 随后进入回合制比赛——每回合把对方坦克全部击毁得 1 分，先取 3 回合者赢下整场对战。 战斗围绕「按住开火键蓄力、松开炮击」展开：蓄力越久炮弹初速越快、射程越远；炮弹沿抛物线飞行，落点产生范围爆炸， 离爆心越近伤害越高，掩体能挡下炮火也会成为你的掩体；世界空间的蓄力条、弹道预览点与落点光圈实时显示这一炮的去向。 游隼（轻型侦察）、铁砧（标准主战）、重锤（重型突击）与蜂刺（狙击炮艇）四款坦克各有速度、转向、火力、装甲、 蓄力时间与爆炸半径差异；击毁坦克会掉落装甲修复、护盾、速射与引擎超频四种补给，AI 也会争抢。 AI 会按难度调整瞄准误差、蓄力质量与开火节奏，会追瞄、绕掩体与抢补给；翠谷营地、黄沙遗迹与月面基地三张战场 各自拥有独立的配色、光影、掩体布局与场景装饰。所有竞技场、坦克、掩体、补给与火焰爆炸都由 Unity 运行时 C# 程序化建模渲染 （低多边形卡通着色，少量网格合并绘制），配合原创配乐与引擎 / 蓄力循环音。 桌面端 WASD + 空格、双人再添方向键 + Enter；手机与平板自动切换左侧虚拟摇杆与右侧蓄力开火键，支持双指同时操作。</p>
         <div class="g-badges">
-          <span>经典坦克大战</span><span>6 大手工战区</span><span>4 类敌军</span><span>6 种道具</span><span>双人同屏</span><span>程序化像素</span><span>原创配乐</span>
+          <span>3D 等轴对战</span><span>4 款坦克</span><span>3 张主题战场</span><span>3 种对战编成</span><span>蓄力弧线炮击</span><span>4 种战场补给</span><span>原创配乐</span>
         </div>
         
       </div>
@@ -112,13 +112,13 @@
         <div class="gmc-top"><span>GAME FILE</span><b>02</b></div>
         <dl>
           
-          <div><dt>类型</dt><dd>2D 像素 · 固定视角射击</dd></div>
+          <div><dt>类型</dt><dd>3D 等轴 · 回合制坦克对战</dd></div>
           
-          <div><dt>引擎</dt><dd>Unity 6 · WebGL（WASM）</dd></div>
+          <div><dt>引擎</dt><dd>Unity 6 · WebGL 2（WASM）</dd></div>
           
-          <div><dt>模式</dt><dd>单人闯关 / 双人合作</dd></div>
+          <div><dt>模式</dt><dd>单人 1v1 / 1v3 · 双人 2v2</dd></div>
           
-          <div><dt>操控</dt><dd>键盘 · 多点触控</dd></div>
+          <div><dt>操控</dt><dd>键盘 · 虚拟摇杆 + 蓄力键</dd></div>
           
           <div><dt>语言</dt><dd>简体中文</dd></div>
           
@@ -137,38 +137,38 @@
       <span class="sec-index">02</span>
       <div class="sec-head-body">
         <span class="sec-kicker">SIGNATURE MECHANICS</span>
-        <h2>四个动作，守住整条防线</h2>
-        <p>从经典砖墙、钢墙与雄鹰基地出发，加入顺滑手感、阶段反馈与现代触屏体验。</p>
+        <h2>四个动作，打完一场对战</h2>
+        <p>选车入场、蓄力炮击、掩体走位、补给争夺——参考 Tanks 玩法重新设计的完整对战循环。</p>
       </div>
     </div>
     <div class="g-feature-grid">
       
       <article class="g-feature-card reveal" style="--d:0">
         <div class="gfc-top"><span class="gfc-num">01</span><span class="gfc-ico"><img src="/images/kenney/icons/target.png" alt="" loading="lazy" /></span></div>
-        <small>CLASSIC DEFENSE</small>
-        <h3>经典攻防</h3>
-        <p>13×13 棋盘战场：砖墙可被四分之一逐块击碎，钢墙需三级火力洞穿，水面阻挡履带、树林掩护行踪、冰面打滑。 守住底部雄鹰基地并击退每关 16–20 辆敌军，基地失守或全员阵亡即告失败。</p>
+        <small>CHARGE &amp; FIRE</small>
+        <h3>蓄力弧线炮击</h3>
+        <p>按住开火键蓄力、松手炮击：蓄得越久初速越快、射程越远。炮弹沿抛物线飞行，落点范围爆炸并按距离衰减伤害； 蓄力条、弹道预览点与落点光圈实时显示这一炮的轨迹，掩体会挡下炮弹也会被弹开。</p>
       </article>
       
       <article class="g-feature-card reveal" style="--d:1">
         <div class="gfc-top"><span class="gfc-num">02</span><span class="gfc-ico"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span></div>
-        <small>POWER-UPS</small>
-        <h3>六种道具</h3>
-        <p>击破闪烁的奖励坦克会掉落道具：火力星升级弹速与双发并在三级击穿钢墙，护盾头盔提供 10 秒无敌， 时钟冻结全场敌军，钢铲把基地砖墙换成钢墙 15 秒，手雷全屏清场，增援坦克直接 +1 生命。</p>
+        <small>FOUR TANKS</small>
+        <h3>四款坦克</h3>
+        <p>游隼轻快、铁砧均衡、重锤厚重、蜂刺射速惊人：速度、转向、火力、装甲、蓄力时间与爆炸半径各不相同。 开局在菜单里试驾切换，并用速度 / 火力 / 装甲三项属性条直观对比。</p>
       </article>
       
       <article class="g-feature-card reveal" style="--d:2">
         <div class="gfc-top"><span class="gfc-num">03</span><span class="gfc-ico"><img src="/images/kenney/icons/power.png" alt="" loading="lazy" /></span></div>
-        <small>ENEMY CORPS</small>
-        <h3>四类敌军</h3>
-        <p>轻型坦克稳扎稳打，紫色快速坦克绕后抢位，红色火力坦克射速惊人且弹速极快，重甲坦克需要命中四次并会随血量变色。 敌人会主动贴近基地、追击玩家，并在最后一批冲锋时触发警报横幅。</p>
+        <small>FIELD PICKUPS</small>
+        <h3>战场补给</h3>
+        <p>击毁坦克会在原地掉落补给：装甲修复恢复 35% 生命，护盾 7 秒内挡下炮火，速射让装填时间缩短一半以上， 引擎超频提升 38% 速度——AI 也会抢补给，走位时要顺手带走。</p>
       </article>
       
       <article class="g-feature-card reveal" style="--d:3">
         <div class="gfc-top"><span class="gfc-num">04</span><span class="gfc-ico"><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span></div>
-        <small>SMOOTH CONTROL</small>
-        <h3>顺滑操作</h3>
-        <p>转向自动对齐通道中心，冰面带惯性滑行；按住开火自动连发并带前置冷却。桌面支持双人同屏， 手机与平板自动显示左侧虚拟方向区与右侧开火键，支持双指同时移动与开火，暂停面板可调音量。</p>
+        <small>ROUNDS &amp; SQUADS</small>
+        <h3>编成与战场</h3>
+        <p>单人 1v1、单人 1v3、双人 2v2 三种编成，新兵 / 老兵 / 王牌三档 AI；翠谷营地、黄沙遗迹与月面基地三张战场 各有独立光影、掩体与装饰。每回合淘汰对手得 1 分，先取 3 回合者获胜。</p>
       </article>
       
     </div>
@@ -184,8 +184,8 @@
       <span class="sec-index">03</span>
       <div class="sec-head-body">
         <span class="sec-kicker">HOW TO PLAY</span>
-        <h2>键盘与触屏，随时开战</h2>
-        <p>桌面键盘单人 / 双人同屏，手机与平板自动切换虚拟方向区与开火键。</p>
+        <h2>键盘或触屏，随时开战</h2>
+        <p>桌面端 WASD + 空格（双人再添方向键 + Enter），手机与平板自动切换虚拟摇杆与蓄力开火键。</p>
       </div>
     </div>
     <div class="g-control-grid">
@@ -196,16 +196,16 @@
           <div><small>SINGLE KEYBOARD</small><h3>键盘单人</h3></div>
           
         </div>
-        <p>方向键或 WASD 移动坦克，空格 / J 开火（按住可自动连发），Enter 开始，Esc / P 暂停。</p>
+        <p>W / S 前进后退、A / D 转向，按住空格蓄力、松开炮击；单人模式下方向键与左 Ctrl 同样可用。</p>
         <div class="keys-grid">
           
-          <div class="key-item" style="--d:0"><kbd>方向键 / WASD</kbd><span>移动坦克</span></div>
+          <div class="key-item" style="--d:0"><kbd>W A S D</kbd><span>驾驶坦克</span></div>
           
-          <div class="key-item" style="--d:1"><kbd>Space / J</kbd><span>开火（按住连发）</span></div>
+          <div class="key-item" style="--d:1"><kbd>Space</kbd><span>按住蓄力 · 松开炮击</span></div>
           
           <div class="key-item" style="--d:2"><kbd>Esc / P</kbd><span>暂停与设置</span></div>
           
-          <div class="key-item" style="--d:3"><kbd>Enter</kbd><span>开始 / 重开</span></div>
+          <div class="key-item" style="--d:3"><kbd>Enter</kbd><span>菜单开始 / 结算再战</span></div>
           
         </div>
       </article>
@@ -213,19 +213,19 @@
       <article class="control-card reveal touch-card" style="--d:1">
         <div class="cc-head">
           <span class="cc-ico "><img src="/images/kenney/icons/joystick.png" alt="" loading="lazy" /></span>
-          <div><small>CO-OP 2P</small><h3>双人合作</h3></div>
-          <span class="new-pill">同屏双打</span>
+          <div><small>TWO PLAYERS</small><h3>双人同屏</h3></div>
+          <span class="new-pill">2v2 编成</span>
         </div>
-        <p>一台键盘两个人：1P 使用方向键 + 空格 / J，2P 使用 WASD + F，各自三条命、独立分数与火力等级。</p>
+        <p>选择「双人 · 2v2」编成：青色涂装与 1P / 2P 标记区分两台友军坦克，两人一起迎战两辆 AI 敌军。</p>
         <div class="keys-grid">
           
-          <div class="key-item" style="--d:0"><kbd>1P 方向键</kbd><span>移动</span></div>
+          <div class="key-item" style="--d:0"><kbd>1P W A S D</kbd><span>驾驶</span></div>
           
-          <div class="key-item" style="--d:1"><kbd>1P Space / J</kbd><span>开火</span></div>
+          <div class="key-item" style="--d:1"><kbd>1P Space</kbd><span>蓄力炮击</span></div>
           
-          <div class="key-item" style="--d:2"><kbd>2P WASD</kbd><span>移动</span></div>
+          <div class="key-item" style="--d:2"><kbd>2P 方向键</kbd><span>驾驶</span></div>
           
-          <div class="key-item" style="--d:3"><kbd>2P F / 右 Shift</kbd><span>开火</span></div>
+          <div class="key-item" style="--d:3"><kbd>2P Enter / 右 Ctrl</kbd><span>蓄力炮击</span></div>
           
         </div>
       </article>
@@ -236,16 +236,16 @@
           <div><small>TOUCH</small><h3>触屏操控</h3></div>
           <span class="new-pill">小屏自动启用</span>
         </div>
-        <p>手机与平板自动显示左侧虚拟方向区（按住滑动转向）与右侧开火键，支持双指同时移动和开火；竖屏自动切换紧凑顶栏。</p>
+        <p>小屏设备自动出现左下虚拟摇杆与右下开火键：左手推杆驾驶，右手按住蓄力、松开炮击，支持双指同时操作。</p>
         <div class="keys-grid">
           
-          <div class="key-item" style="--d:0"><kbd>左下方向区</kbd><span>按住 / 滑动转向</span></div>
+          <div class="key-item" style="--d:0"><kbd>左下 虚拟摇杆</kbd><span>上下前进后退 · 左右转向</span></div>
           
-          <div class="key-item" style="--d:1"><kbd>右下 开火</kbd><span>按住连发</span></div>
+          <div class="key-item" style="--d:1"><kbd>右下 开火键</kbd><span>按住蓄力 · 松开炮击</span></div>
           
-          <div class="key-item" style="--d:2"><kbd>右上 暂停</kbd><span>暂停 / 音量</span></div>
+          <div class="key-item" style="--d:2"><kbd>右上 暂停键</kbd><span>暂停 / 音量</span></div>
           
-          <div class="key-item" style="--d:3"><kbd>双指</kbd><span>边移动边开火</span></div>
+          <div class="key-item" style="--d:3"><kbd>双指</kbd><span>边驾驶边蓄力炮击</span></div>
           
         </div>
       </article>
@@ -255,28 +255,28 @@
     <div class="g-gallery">
       
       <figure class="g-shot reveal" style="--d:0">
-        <img src="/images/games/steel-vanguard/gallery-menu.jpg" alt="标题界面与吸引模式战场" loading="lazy" />
-        <figcaption><small>TITLE &amp; ATTRACT MODE</small><b>标题界面与吸引模式战场</b></figcaption>
+        <img src="/images/games/steel-vanguard/gallery-menu.jpg" alt="标题界面与吸引模式演示战" loading="lazy" />
+        <figcaption><small>TITLE &amp; ATTRACT MODE</small><b>标题界面与吸引模式演示战</b></figcaption>
       </figure>
       
       <figure class="g-shot reveal" style="--d:1">
-        <img src="/images/games/steel-vanguard/gallery-stage.jpg" alt="关卡开场幕布 STAGE 01" loading="lazy" />
-        <figcaption><small>STAGE CURTAIN</small><b>关卡开场幕布 STAGE 01</b></figcaption>
+        <img src="/images/games/steel-vanguard/gallery-stage.jpg" alt="选择坦克与黄沙遗迹战场" loading="lazy" />
+        <figcaption><small>TANK &amp; BATTLEFIELD SELECT</small><b>选择坦克与黄沙遗迹战场</b></figcaption>
       </figure>
       
       <figure class="g-shot reveal" style="--d:2">
-        <img src="/images/games/steel-vanguard/gallery-battle.jpg" alt="四类敌军与砖墙攻防" loading="lazy" />
-        <figcaption><small>BATTLE IN PROGRESS</small><b>四类敌军与砖墙攻防</b></figcaption>
+        <img src="/images/games/steel-vanguard/gallery-battle.jpg" alt="翠谷营地 1v1 炮击命中" loading="lazy" />
+        <figcaption><small>BATTLE IN PROGRESS</small><b>翠谷营地 1v1 炮击命中</b></figcaption>
       </figure>
       
       <figure class="g-shot reveal" style="--d:3">
-        <img src="/images/games/steel-vanguard/gallery-squad.jpg" alt="多辆敌军同场交锋" loading="lazy" />
-        <figcaption><small>SQUAD ASSAULT</small><b>多辆敌军同场交锋</b></figcaption>
+        <img src="/images/games/steel-vanguard/gallery-squad.jpg" alt="月面基地 2v2 编成混战" loading="lazy" />
+        <figcaption><small>SQUAD BATTLE</small><b>月面基地 2v2 编成混战</b></figcaption>
       </figure>
       
       <figure class="g-shot reveal" style="--d:4">
-        <img src="/images/games/steel-vanguard/gallery-touch.jpg" alt="手机横屏触控开火" loading="lazy" />
-        <figcaption><small>TOUCH CONTROLS</small><b>手机横屏触控开火</b></figcaption>
+        <img src="/images/games/steel-vanguard/gallery-touch.jpg" alt="手机横屏：虚拟摇杆与蓄力开火" loading="lazy" />
+        <figcaption><small>TOUCH CONTROLS</small><b>手机横屏：虚拟摇杆与蓄力开火</b></figcaption>
       </figure>
       
       <figure class="g-shot reveal" style="--d:5">
@@ -297,9 +297,9 @@
         <h2>制作信息</h2>
         <dl class="g-credit-list">
           
-          <div><dt>策划 / 程序 / 像素美术 / 音频</dt><dd>MARSZM80 原创制作：所有坦克、地形、爆炸、道具贴图均由 C# 在 Unity 运行时逐像素生成；3 首原创芯片配乐与 16 个音效实时合成</dd></div>
+          <div><dt>策划 / 程序 / 3D 建模 / 音频</dt><dd>MARSZM80 原创制作：竞技场、坦克、掩体、补给与爆炸特效全部由 C# 在 Unity 运行时程序化建模渲染；配乐与音效实时合成</dd></div>
           
-          <div><dt>玩法致敬</dt><dd>以 8-bit 经典坦克大战（Battle City 式砖墙 / 钢墙 / 雄鹰基地 / 护盾与奖励坦克）为灵感重新设计，未使用任何原作素材、名称或商标</dd></div>
+          <div><dt>玩法参考</dt><dd>玩法参考 Unity Learn 官方课程「Tanks：Make a battle game for web and mobile」并重新设计战场、坦克与操作，未使用课程素材</dd></div>
           
           <div><dt>站点框架</dt><dd>与《星糖飞车》共用 Hexo 数据驱动门户：新增作品只需在 games.yml 追加条目并放入 WebGL 构建，首页与游戏页自动生成</dd></div>
           

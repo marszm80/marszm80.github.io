@@ -3,18 +3,19 @@ using UnityEngine;
 
 namespace Marszm80.SteelVanguard
 {
-    /// <summary>全程序化音频：3 首原创战场 BGM（标题进行曲 / 战斗 A / 战斗 B）+ 16 个像素街机音效，静态音量增益层与暂停闪避。</summary>
+    /// <summary>全程序化音频：3 首原创战场 BGM + 引擎 / 蓄力循环 + 炮击、爆炸、命中、回合胜负等音效，静态增益层与暂停闪避。</summary>
     public static class TankAudio
     {
         private const int SR = 32000;
         private static Transform root;
-        private static AudioSource bgm, sfx;
+        private static AudioSource bgm, sfx, engine, charge;
         private static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private static string currentSong = "";
-        private static bool ready;
+        private static bool ready, loopsReady;
         public static float MusicGain = 0.82f;
         public static float SfxGain = 0.88f;
         private static float duck = 1f, duckTarget = 1f;
+        private static float engineVol, chargeVol;
 
         public static void Init(GameObject host)
         {
@@ -23,7 +24,9 @@ namespace Marszm80.SteelVanguard
             go.transform.SetParent(host.transform, false);
             root = go.transform;
             bgm = MakeSource("BGM", 0.5f, true, 64);
-            sfx = MakeSource("SFX", 0.9f, false, 128);
+            sfx = MakeSource("SFX", 0.92f, false, 120);
+            engine = MakeSource("Engine", 0f, true, 90);
+            charge = MakeSource("Charge", 0f, true, 88);
             ready = true;
         }
 
@@ -36,10 +39,22 @@ namespace Marszm80.SteelVanguard
             return s;
         }
 
+        static void EnsureLoops()
+        {
+            if (loopsReady || !ready) return;
+            loopsReady = true;
+            engine.clip = MakeEngineLoop();
+            charge.clip = MakeChargeLoop();
+            engine.Play(); charge.Play();
+        }
+
         public static void Nudge()
         {
             if (!ready) return;
+            EnsureLoops();
             if (bgm.clip != null && !bgm.isPlaying) bgm.Play();
+            if (engine.clip != null && !engine.isPlaying) engine.Play();
+            if (charge.clip != null && !charge.isPlaying) charge.Play();
         }
 
         public static void SetMusicGain(float v) { MusicGain = Mathf.Clamp01(v); ApplyVolumes(); }
@@ -56,6 +71,7 @@ namespace Marszm80.SteelVanguard
         public static void PlaySong(string id)
         {
             if (!ready) return;
+            EnsureLoops();
             if (currentSong == id && bgm.clip != null)
             {
                 if (!bgm.isPlaying) bgm.Play();
@@ -83,6 +99,11 @@ namespace Marszm80.SteelVanguard
 
         public static void Sfx(string name)
         {
+            SfxPitched(name, 1f, 1f);
+        }
+
+        public static void SfxPitched(string name, float pitch, float vol)
+        {
             if (!ready) return;
             if (!clips.TryGetValue("sfx:" + name, out var clip))
             {
@@ -90,8 +111,30 @@ namespace Marszm80.SteelVanguard
                 if (clip == null) return;
                 clips["sfx:" + name] = clip;
             }
-            sfx.pitch = 0.97f + Random.value * 0.06f;
-            sfx.PlayOneShot(clip, Mathf.Clamp01(SfxGain * duck));
+            sfx.pitch = Mathf.Clamp(pitch * (0.97f + Random.value * 0.05f), 0.5f, 2.2f);
+            sfx.PlayOneShot(clip, Mathf.Clamp01(SfxGain * duck * vol));
+        }
+
+        /// <summary>每帧更新引擎 / 蓄力循环（speedPct 0..1，chargePct 0..1）。</summary>
+        public static void TickLoops(float dt, float speedPct, bool charging, float chargePct, bool active)
+        {
+            if (!ready) return;
+            EnsureLoops();
+            float sg = SfxGain * duck;
+            float tv = active ? 0.035f + speedPct * 0.075f : 0f;
+            engineVol = Mathf.Lerp(engineVol, tv * sg, 1f - Mathf.Exp(-dt * 7f));
+            engine.volume = engineVol;
+            engine.pitch = 0.72f + speedPct * 1.05f;
+            float cv = (active && charging) ? (0.05f + 0.075f * chargePct) * sg : 0f;
+            chargeVol = Mathf.Lerp(chargeVol, cv, 1f - Mathf.Exp(-dt * 18f));
+            charge.volume = chargeVol;
+            charge.pitch = 0.72f + chargePct * 1.35f;
+        }
+
+        public static void StopLoops()
+        {
+            engineVol = 0f; chargeVol = 0f;
+            if (ready) { engine.volume = 0f; charge.volume = 0f; }
         }
 
         // ==================== 合成基础 ====================
@@ -109,7 +152,6 @@ namespace Marszm80.SteelVanguard
         }
         static float MidiF(float midi) => 440f * Mathf.Pow(2f, (midi - 69f) / 12f);
 
-        // wave: 0 sine, 1 triangle, 2 pulse/square, 3 saw, 4 pluck, 5 bell(FM)
         static float Osc(float phase, float freq, int wave)
         {
             float x = phase - Mathf.Floor(phase);
@@ -155,15 +197,15 @@ namespace Marszm80.SteelVanguard
         static void AddKick(float[] buf, float startSec, float amp)
         {
             int start = (int)(startSec * SR);
-            int n = (int)(0.26f * SR);
+            int n = (int)(0.3f * SR);
             float phase = 0f;
             for (int i = 0; i < n && start + i < buf.Length; i++)
             {
                 if (start + i < 0) continue;
                 float t = i / (float)SR;
-                float f = 46f + 118f * Mathf.Exp(-t * 27f);
+                float f = 42f + 120f * Mathf.Exp(-t * 24f);
                 phase += f / SR;
-                float env = Mathf.Exp(-t * 11f) * Mathf.Min(1f, t / 0.002f);
+                float env = Mathf.Exp(-t * 10f) * Mathf.Min(1f, t / 0.002f);
                 buf[start + i] += Mathf.Sin(2f * Mathf.PI * phase) * env * amp;
             }
         }
@@ -224,56 +266,95 @@ namespace Marszm80.SteelVanguard
             return MakeClip("sfx_" + name, buf);
         }
 
+        // ==================== 循环音 ====================
+        static AudioClip MakeEngineLoop()
+        {
+            int n = SR / 2;
+            var buf = new float[n];
+            const float f0 = 46f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR;
+                float v = 0f, h = 1f;
+                for (int k = 1; k <= 8; k++)
+                {
+                    v += Mathf.Sin(2f * Mathf.PI * f0 * k * t + k * 0.4f) * h / k;
+                    h *= 0.78f;
+                }
+                float pulse = 0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 17f * t);
+                buf[i] = v * 0.34f * pulse;
+            }
+            int fade = SR / 60;
+            for (int i = 0; i < fade; i++) { float f = i / (float)fade; buf[i] *= f; buf[n - 1 - i] *= f; }
+            return MakeClip("loop_engine3d", buf);
+        }
+
+        static AudioClip MakeChargeLoop()
+        {
+            int n = SR / 2;
+            var buf = new float[n];
+            const float f0 = 180f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR;
+                float v = Mathf.Sin(2f * Mathf.PI * f0 * t) * 0.4f + Mathf.Sin(2f * Mathf.PI * f0 * 2f * t) * 0.22f + Mathf.Sin(2f * Mathf.PI * f0 * 3f * t) * 0.12f;
+                float trem = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 24f * t);
+                buf[i] = v * trem * 0.6f;
+            }
+            int fade = SR / 80;
+            for (int i = 0; i < fade; i++) { float f = i / (float)fade; buf[i] *= f; buf[n - 1 - i] *= f; }
+            return MakeClip("loop_charge3d", buf);
+        }
+
         // ==================== 音效定义 ====================
         static AudioClip MakeSfx(string name)
         {
             switch (name)
             {
                 case "ui":
-                    return BuildSfx(name, 0.09f, b => { AddNote(b, 0f, 0.07f, 660f, 0.5f, 2, 0.002f, 44f); });
+                    return BuildSfx(name, 0.09f, b => { AddNote(b, 0f, 0.07f, 680f, 0.5f, 2, 0.002f, 44f); });
                 case "select":
                     return BuildSfx(name, 0.24f, b => { AddNote(b, 0f, 0.09f, 740f, 0.5f, 2, 0.002f, 36f); AddNote(b, 0.07f, 0.16f, 1110f, 0.5f, 2, 0.002f, 26f); });
-                case "shoot":
-                    return BuildSfx(name, 0.16f, b =>
+                case "go":
+                    return BuildSfx(name, 0.55f, b => { AddNote(b, 0f, 0.45f, 784f, 0.55f, 2, 0.004f, 5.5f); AddNote(b, 0f, 0.45f, 1046f, 0.4f, 1, 0.004f, 5f); AddNote(b, 0.02f, 0.4f, 1568f, 0.3f, 0, 0.004f, 7f); });
+                case "cannon":
+                    return BuildSfx(name, 0.5f, b =>
                     {
-                        AddSweep(b, 0f, 0.13f, 980f, 320f, 0.6f, 2, 0.55f);
-                        AddNoise(b, 0f, 0.08f, 0.3f, 30f, 11);
-                        AddKick(b, 0f, 0.25f);
+                        AddSweep(b, 0f, 0.34f, 240f, 62f, 0.75f, 3, 0.55f);
+                        AddNoise(b, 0f, 0.3f, 0.68f, 11f, 19, 110f, 0.28f);
+                        AddKick(b, 0f, 0.8f);
+                        AddSweep(b, 0.03f, 0.22f, 1300f, 420f, 0.18f, 2, 0.7f);
                     });
-                case "eshoot":
-                    return BuildSfx(name, 0.2f, b =>
+                case "explosion":
+                    return BuildSfx(name, 1.05f, b =>
                     {
-                        AddSweep(b, 0f, 0.16f, 480f, 170f, 0.55f, 3, 0.6f);
-                        AddNoise(b, 0f, 0.07f, 0.22f, 32f, 13);
+                        AddKick(b, 0f, 0.85f);
+                        AddNoise(b, 0f, 0.85f, 0.7f, 4.2f, 37, 88f, 0.22f);
+                        AddSweep(b, 0f, 0.75f, 170f, 36f, 0.6f, 3, 0.55f);
+                        AddKick(b, 0.13f, 0.5f);
+                        AddNoise(b, 0.12f, 0.55f, 0.4f, 5.5f, 41);
                     });
-                case "brick":
-                    return BuildSfx(name, 0.26f, b =>
-                    {
-                        AddNoise(b, 0f, 0.2f, 0.55f, 16f, 21, 240f, 0.35f);
-                        AddSweep(b, 0f, 0.14f, 220f, 90f, 0.35f, 1, 0.7f);
-                    });
-                case "steel":
-                    return BuildSfx(name, 0.3f, b =>
-                    {
-                        AddNote(b, 0f, 0.24f, 2350f, 0.32f, 5, 0.001f, 22f);
-                        AddNote(b, 0.005f, 0.2f, 3130f, 0.22f, 5, 0.001f, 26f);
-                        AddNoise(b, 0f, 0.09f, 0.32f, 30f, 27, 1500f, 0.3f);
-                    });
-                case "explodeS":
+                case "explode_small":
                     return BuildSfx(name, 0.42f, b =>
                     {
                         AddNoise(b, 0f, 0.34f, 0.6f, 11f, 31, 130f, 0.25f);
                         AddKick(b, 0f, 0.5f);
                         AddSweep(b, 0f, 0.3f, 220f, 60f, 0.4f, 1, 0.6f);
                     });
-                case "explodeL":
-                    return BuildSfx(name, 0.95f, b =>
+                case "clank":
+                    return BuildSfx(name, 0.3f, b =>
                     {
-                        AddKick(b, 0f, 0.75f);
-                        AddNoise(b, 0f, 0.8f, 0.65f, 4.4f, 37, 90f, 0.22f);
-                        AddSweep(b, 0f, 0.7f, 170f, 38f, 0.55f, 3, 0.55f);
-                        AddKick(b, 0.12f, 0.45f);
-                        AddNoise(b, 0.12f, 0.5f, 0.35f, 6f, 41);
+                        AddNote(b, 0f, 0.24f, 2350f, 0.32f, 5, 0.001f, 22f);
+                        AddNote(b, 0.005f, 0.2f, 3130f, 0.22f, 5, 0.001f, 26f);
+                        AddNoise(b, 0f, 0.09f, 0.32f, 30f, 27, 1500f, 0.3f);
+                    });
+                case "hit":
+                    return BuildSfx(name, 0.2f, b => { AddSweep(b, 0f, 0.16f, 320f, 110f, 0.6f, 2, 0.6f); AddNoise(b, 0f, 0.12f, 0.35f, 22f, 33); });
+                case "pickup":
+                    return BuildSfx(name, 0.6f, b =>
+                    {
+                        float[] n = { 72, 76, 79, 84, 88, 91 };
+                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.055f, 0.36f, MidiF(n[i]), 0.34f, 2, 0.003f, 7f);
                     });
                 case "spawn":
                     return BuildSfx(name, 0.42f, b =>
@@ -281,66 +362,42 @@ namespace Marszm80.SteelVanguard
                         float[] n = { 84, 88, 91, 96 };
                         for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.055f, 0.24f, MidiF(n[i]), 0.3f, 5, 0.002f, 10f);
                     });
-                case "pickup":
-                    return BuildSfx(name, 0.62f, b =>
+                case "round_win":
+                    return BuildSfx(name, 1.35f, b =>
                     {
-                        float[] n = { 72, 76, 79, 84, 88, 91 };
-                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.055f, 0.36f, MidiF(n[i]), 0.34f, 2, 0.003f, 7f);
-                        AddNoise(b, 0.05f, 0.3f, 0.1f, 9f, 43);
+                        float[] n = { 72, 76, 79, 84, 88, 91, 96 };
+                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.075f, 0.5f, MidiF(n[i]), 0.38f, 2, 0.004f, 4.5f);
+                        AddNote(b, 0.52f, 0.7f, MidiF(72), 0.2f, 1, 0.01f, 2.2f);
+                        AddNote(b, 0.52f, 0.7f, MidiF(79), 0.18f, 1, 0.01f, 2.2f);
+                        AddNote(b, 0.52f, 0.7f, MidiF(84), 0.18f, 5, 0.01f, 2.4f);
                     });
-                case "shield":
-                    return BuildSfx(name, 0.55f, b =>
+                case "round_lose":
+                    return BuildSfx(name, 1.15f, b =>
                     {
-                        AddSweep(b, 0f, 0.42f, 520f, 1900f, 0.35f, 0, 0.7f);
-                        AddNote(b, 0.08f, 0.4f, MidiF(84), 0.3f, 5, 0.004f, 6f);
-                        AddNote(b, 0.16f, 0.35f, MidiF(91), 0.24f, 5, 0.004f, 7f);
+                        float[] n = { 67, 63, 60, 55, 51 };
+                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.13f, 0.5f, MidiF(n[i]), 0.4f, 3, 0.005f, 3.6f);
+                        AddNoise(b, 0.5f, 0.5f, 0.14f, 4f, 67);
                     });
-                case "freeze":
-                    return BuildSfx(name, 0.7f, b =>
+                case "match_win":
+                    return BuildSfx(name, 2.2f, b =>
                     {
-                        float[] n = { 96, 93, 89, 86, 84 };
-                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.065f, 0.42f, MidiF(n[i]), 0.28f, 5, 0.002f, 7f);
-                        AddNoise(b, 0f, 0.5f, 0.08f, 8f, 47, 3200f, 0.6f);
+                        float[] n = { 72, 72, 76, 79, 84, 88, 91, 96, 96 };
+                        float[] at = { 0f, 0.09f, 0.18f, 0.27f, 0.38f, 0.5f, 0.62f, 0.74f, 1.0f };
+                        for (int i = 0; i < n.Length; i++) AddNote(b, at[i], 0.65f, MidiF(n[i]), 0.38f, 2, 0.004f, 3.8f);
+                        AddNote(b, 1.0f, 1.0f, MidiF(72), 0.24f, 1, 0.01f, 1.8f);
+                        AddNote(b, 1.0f, 1.0f, MidiF(76), 0.2f, 1, 0.01f, 1.8f);
+                        AddNote(b, 1.0f, 1.0f, MidiF(79), 0.2f, 1, 0.01f, 1.8f);
+                        AddNote(b, 1.0f, 1.0f, MidiF(84), 0.22f, 5, 0.01f, 2.0f);
+                        AddNoise(b, 1.0f, 0.7f, 0.12f, 4f, 61);
                     });
-                case "life":
-                    return BuildSfx(name, 0.62f, b =>
+                case "match_lose":
+                    return BuildSfx(name, 2.1f, b =>
                     {
-                        float[] n = { 76, 79, 84, 88, 91 };
-                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.07f, 0.4f, MidiF(n[i]), 0.34f, 2, 0.003f, 7f);
-                    });
-                case "baseHit":
-                    return BuildSfx(name, 0.55f, b =>
-                    {
-                        AddNote(b, 0f, 0.16f, 880f, 0.5f, 2, 0.002f, 14f);
-                        AddNote(b, 0.16f, 0.3f, 660f, 0.5f, 2, 0.002f, 9f);
-                        AddNoise(b, 0f, 0.2f, 0.3f, 16f, 51);
-                    });
-                case "grenade":
-                    return BuildSfx(name, 1.0f, b =>
-                    {
-                        AddSweep(b, 0f, 0.34f, 1500f, 180f, 0.45f, 3, 0.5f);
-                        AddNoise(b, 0.2f, 0.7f, 0.6f, 4.5f, 57, 80f, 0.3f);
-                        AddKick(b, 0.22f, 0.7f); AddKick(b, 0.42f, 0.45f);
-                    });
-                case "stageClear":
-                    return BuildSfx(name, 1.75f, b =>
-                    {
-                        float[] n = { 72, 76, 79, 84, 79, 84, 88, 91, 96 };
-                        float[] at = { 0f, 0.11f, 0.22f, 0.33f, 0.5f, 0.58f, 0.66f, 0.74f, 0.88f };
-                        for (int i = 0; i < n.Length; i++) AddNote(b, at[i], 0.55f, MidiF(n[i]), 0.36f, 2, 0.004f, 4.2f);
-                        AddNote(b, 0.9f, 0.8f, MidiF(72), 0.22f, 1, 0.01f, 2f);
-                        AddNote(b, 0.9f, 0.8f, MidiF(79), 0.2f, 1, 0.01f, 2f);
-                        AddNote(b, 0.9f, 0.8f, MidiF(84), 0.2f, 4, 0.01f, 2f);
-                        AddNoise(b, 0.9f, 0.5f, 0.12f, 5f, 61);
-                    });
-                case "gameOver":
-                    return BuildSfx(name, 1.8f, b =>
-                    {
-                        float[] n = { 67, 63, 60, 55, 51, 48 };
-                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.16f, 0.55f, MidiF(n[i]), 0.4f, 3, 0.005f, 3.4f);
-                        AddNote(b, 0.95f, 0.85f, MidiF(36), 0.35f, 1, 0.01f, 1.8f);
-                        AddNote(b, 0.95f, 0.85f, MidiF(43), 0.25f, 1, 0.01f, 1.8f);
-                        AddNoise(b, 0.9f, 0.6f, 0.14f, 4f, 67);
+                        float[] n = { 67, 63, 60, 55, 51, 48, 43 };
+                        for (int i = 0; i < n.Length; i++) AddNote(b, i * 0.16f, 0.6f, MidiF(n[i]), 0.42f, 3, 0.005f, 3.2f);
+                        AddNote(b, 1.15f, 0.9f, MidiF(31), 0.36f, 1, 0.01f, 1.6f);
+                        AddNote(b, 1.15f, 0.9f, MidiF(38), 0.26f, 1, 0.01f, 1.6f);
+                        AddNoise(b, 1.1f, 0.7f, 0.15f, 3.5f, 67);
                     });
                 default:
                     return BuildSfx(name, 0.1f, b => { AddNote(b, 0f, 0.08f, 700f, 0.4f, 2, 0.002f, 30f); });
@@ -356,7 +413,6 @@ namespace Marszm80.SteelVanguard
             public int[] arpSteps; public int arpOct; public int arpWave; public float arpAmp; public float arpDecay = 4.6f;
             public int[] kicks; public int[] snares; public int[] hats; public float drumAmp; public float hatAmp;
         }
-
         static readonly int[] Major = { 0, 2, 4, 5, 7, 9, 11 };
         static readonly int[] Minor = { 0, 2, 3, 5, 7, 8, 10 };
         static readonly int[] NoSteps = new int[0];
@@ -378,14 +434,14 @@ namespace Marszm80.SteelVanguard
                 case "battle_a":
                     return new SongCfg
                     {
-                        bpm = 148f, bars = 16, root = 45, scale = Minor, prog = new[] { 0, 5, 3, 4 },
+                        bpm = 146f, bars = 16, root = 45, scale = Minor, prog = new[] { 0, 5, 3, 4 },
                         melody = new[] { 7, -1, 9, 10, 12, -1, 10, 9, 7, -1, 9, 7, 5, -1, 4, 5, 7, -1, 9, 10, 12, 14, 12, -1, 10, 9, 10, 12, 9, -1, 7, -1 },
                         leadOct = 1, leadAmp = 0.2f, leadDecay = 2.9f, leadWave = 2, leadDur = 1.2f,
                         bassSteps = new[] { 0, 2, 4, 6, 8, 10, 12, 14 }, bassOct = 0, bassWave = 3, bassAmp = 0.32f, bassDecay = 3.2f, bassDur = 1.6f,
                         arpSteps = new[] { 1, 3, 5, 7, 9, 11, 13, 15 }, arpOct = 2, arpWave = 2, arpAmp = 0.06f, arpDecay = 5f,
                         kicks = new[] { 0, 4, 8, 12 }, snares = new[] { 4, 12 }, hats = new[] { 0, 2, 4, 6, 8, 10, 12, 14 }, drumAmp = 0.62f, hatAmp = 0.065f
                     };
-                default: // battle_b
+                default:
                     return new SongCfg
                     {
                         bpm = 132f, bars = 16, root = 43, scale = Minor, prog = new[] { 0, 3, 5, 4 },

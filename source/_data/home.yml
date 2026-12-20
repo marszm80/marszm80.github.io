@@ -42,27 +42,27 @@ hero:
       vol: "02"
       title: 钢铁防线
       titleEn: STEEL VANGUARD
-      tagline: 经典坦克大战，像素重生。
-      desc: 砖墙、钢墙与雄鹰基地，六大战区、四类敌军与六种道具。驾驶坦克守住最后一道防线——第二部原创 2D 像素射击作品，现已上线。
+      tagline: 蓄力炮击，3D 坦克对决。
+      desc: 驾驶 Q 版坦克驶入悬浮海岛竞技场，按住蓄力、松手炮击，让炮弹划出弧线把对手轰出掩体——第二部原创 3D 等轴坦克对战，现已上线。
       primaryLabel: 直达战场
       secondaryLabel: 查看战场档案
       href: /games/steel-vanguard/
       secondaryHref: "#tank"
       poster: /images/games/steel-vanguard/hero-poster.jpg
       sideLeft: SECOND FEATURE · VOL.02
-      sideRight: DEFEND · AIM · FIRE · SURVIVE
+      sideRight: AIM · CHARGE · FIRE · SURVIVE
       stats:
-        - { value: "06", label: 手工战区, en: BATTLEFIELDS }
-        - { value: "04", label: 敌军类型, en: ENEMY TYPES }
-        - { value: "06", label: 战场道具, en: POWER-UPS }
-        - { value: "02", label: 作战模式, en: MODES }
+        - { value: "04", label: 可选坦克, en: TANKS }
+        - { value: "03", label: 主题战场, en: ARENAS }
+        - { value: "03", label: 对战编成, en: SQUADS }
+        - { value: "04", label: 战场补给, en: POWER-UPS }
 
 marquee:
   - DRIFT & CHARGE
   - NITRO BOOST
   - STEEL VANGUARD
-  - DEFEND THE EAGLE
-  - 6 BATTLEFIELDS
+  - CHARGE & FIRE
+  - 3 ARENAS · 4 TANKS
   - TANK BATTLE
   - 4 WORLDS · 6 ZONES
   - TWO GAMES · ONE ARCADE
@@ -72,7 +72,7 @@ sections:
     index: "01"
     kicker: NOW SHOWING
     title: 正在上映的游戏
-    desc: 不只是一份列表——每部作品都是一块专属银幕。从霓虹赛道到像素战场，点开海报直接开玩。
+    desc: 不只是一份列表——每部作品都是一块专属银幕。从霓虹赛道到 3D 坦克竞技场，点开海报直接开玩。
   worlds:
     index: "02"
     kicker: FOUR WORLDS · STAR SUGAR RUSH
@@ -94,29 +94,29 @@ sections:
   tank:
     index: "05"
     kicker: SECOND FEATURE · STEEL VANGUARD
-    badge: 钢铁防线 · 像素战场
-    title: 钢铁防线，像素战场
-    desc: 第二部作品把镜头从霓虹赛道切到 13×13 的像素棋盘——砖墙、钢墙、雄鹰基地与四类敌军，一部可以双人同屏的经典坦克大战。
+    badge: 钢铁防线 · 3D 坦克对战
+    title: 钢铁防线，等轴对决
+    desc: 第二部作品把镜头从霓虹赛道切到 3D 等轴竞技场——四款坦克、三张主题战场与蓄力弧线炮击，可以单挑 AI，也能双人同屏对战。
     featuresKicker: SIGNATURE MECHANICS · STEEL VANGUARD
-    featuresTitle: 四件事，守住整条防线
-    featuresDesc: 经典攻防、六种道具、四类敌军与顺滑的键盘 / 触屏操作，每一环都围绕「守住基地」展开。
-    worldsKicker: SIX BATTLEFIELDS
-    worldsTitle: 六大战区，六种战场
-    worldsDesc: 从翠谷前线的红砖迷宫到极光雪岭的冰面与树林，六张手工关卡各自拥有独立的主题配色与地形组合，通关后循环加难。
+    featuresTitle: 四件事，打完一场对战
+    featuresDesc: 蓄力弧线炮击、四款坦克、战场补给与三档对战编成，每一环都围绕「先取 3 回合」展开。
+    worldsKicker: THREE BATTLEFIELDS
+    worldsTitle: 三张战场，三种打法
+    worldsDesc: 从翠谷营地的树篱木箱，到黄沙遗迹的残柱沙墙，再到月面基地的幽蓝晶簇——每张战场都有独立配色、光影与掩体布局。
     controlsKicker: HOW TO PLAY · STEEL VANGUARD
-    controlsTitle: 键盘双打，也能掌上开火
-    controlsDesc: 单人、同屏双人与手机触屏三套操控方式，随设备自动切换侧栏 / 顶栏布局与触控按钮。
+    controlsTitle: 键盘双打，也能掌上蓄力
+    controlsDesc: 键盘单人、同屏双人与手机虚拟摇杆触控三套操控方式，随设备自动切换布局与控件大小。
   cta:
     kicker: TWO GAMES · READY TO PLAY
     title: 选一部，现在就开玩
-    desc: 四重霓虹赛道与六张像素战区同时在线；无论想踩下油门漂移过弯，还是守住雄鹰基地击退坦克洪流，点一下就能开局。
+    desc: 四重霓虹赛道与三张 3D 坦克战场同时在线；无论想踩下油门漂移过弯，还是选一辆坦克蓄力开炮，点一下就能开局。
 
 upcoming:
   index: "03"
   title: 下一部作品
   en: NEXT PROJECT
   status: IN DEVELOPMENT
-  desc: 新的世界与玩法正在搭建中。竞速与坦克大战已经就位，下一块银幕会是什么类型——很快就会与你见面。
+  desc: 新的世界与玩法正在搭建中。竞速与 3D 坦克对战已经就位，下一块银幕会是什么类型——很快就会与你见面。
   note: 作品位已预留 · 数据驱动即插即用
 
 footer:

@@ -49,11 +49,37 @@ namespace Marszm80.SteelVanguard.EditorTools
             }
         }
 
+        static void EnsureMat(string path, string shaderName)
+        {
+            if (File.Exists(path)) return;
+            var sh = Shader.Find(shaderName);
+            if (sh == null)
+            {
+                Debug.LogWarning("[MARSZM80] built-in shader not found: " + shaderName);
+                return;
+            }
+            var m = new Material(sh) { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+            AssetDatabase.CreateAsset(m, path);
+            Debug.Log("[MARSZM80] created material " + path + " (" + shaderName + ")");
+        }
+
+        static void EnsureMats()
+        {
+            const string dir = "Assets/Resources/Mats";
+            Directory.CreateDirectory(dir);
+            EnsureMat(dir + "/Toon.mat", "MARSZM80/Toon");
+            EnsureMat(dir + "/UnlitV.mat", "MARSZM80/UnlitVertex");
+            EnsureMat(dir + "/Glow.mat", "MARSZM80/Glow");
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
         [MenuItem("MARSZM80/Build Tank WebGL")]
         public static void Build()
         {
             EnsureUiImport();
             EnsureFontImport();
+            EnsureMats();
             const string sceneDir = "Assets/Scenes";
             const string scenePath = "Assets/Scenes/Main.unity";
             Directory.CreateDirectory(sceneDir);

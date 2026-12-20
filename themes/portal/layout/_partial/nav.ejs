@@ -5,7 +5,7 @@
   </a>
   <nav class="nav-links" id="navLinks" aria-label="主导航">
     <% (home.nav || []).forEach(function (item) { %>
-      <a href="<%= item.href %>"<%= isGame && item.href.indexOf('/#') === 0 ? ' data-home-anchor="' + item.href.replace('/#', '#') + '"' : '' %>><span><%= item.label %></span><small><%= item.en %></small></a>
+      <a href="<%= item.href %>"<%= isGame && item.href.indexOf('/#') === 0 ? ' data-home-anchor="' + item.href.replace('/#', '#') + '"' : '' %><%= item.pick ? ' data-pick-game=' + item.pick : '' %><%= item.scroll ? ' data-scroll-target=' + item.scroll : '' %>><span><%= item.label %></span><small><%= item.en %></small></a>
     <% }); %>
     <a class="nav-cta" href="<%= navCtaHref %>"><span><%= isGame ? '全部游戏' : '进入游戏' %></span><i>↗</i></a>
   </nav>

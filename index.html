@@ -36,11 +36,11 @@
     
       <a href="/#games"><span>游戏</span><small>GAMES</small></a>
     
-      <a href="/#worlds"><span>星糖飞车</span><small>RACING</small></a>
+      <a href="/?game=star-sugar-rush#showcase" data-pick-game=star-sugar-rush><span>星糖飞车</span><small>RACING</small></a>
     
-      <a href="/#tank"><span>钢铁防线</span><small>TANK</small></a>
+      <a href="/?game=steel-vanguard#showcase" data-pick-game=steel-vanguard><span>钢铁防线</span><small>TANK</small></a>
     
-      <a href="/#control"><span>操控</span><small>CONTROL</small></a>
+      <a href="/#control" data-scroll-target=controls><span>操控</span><small>CONTROLS</small></a>
     
     <a class="nav-cta" href="/games/star-sugar-rush/"><span>进入游戏</span><i>↗</i></a>
   </nav>
@@ -105,7 +105,7 @@
         </a>
       </div>
       
-      <div class="hero-tabs" role="tablist" aria-label="切换作品">
+      <div class="hero-tabs" role="tablist" aria-label="选择要展示的作品">
         
         <button type="button" class="hero-tab active" role="tab" aria-selected="true" data-hero="0"
           data-title="星糖飞车" data-title-en="STAR SUGAR RUSH" data-tagline="一口氮气，甜到飞起。" data-desc="落日把城市染成粉紫色，霓虹灯牌在赛道两侧亮起。踩下油门，把整条街甩在身后——首部原创 Q 版伪 3D 竞速作品，现已上线。"
@@ -255,7 +255,7 @@
 
     <div class="film-list">
       
-      <article class="film-card reveal " style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff;--g-accent3:#ffe36e">
+      <article class="film-card reveal " data-film-game="star-sugar-rush" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff;--g-accent3:#ffe36e">
         <a class="film-media" href="/games/star-sugar-rush/" aria-label="进入 星糖飞车">
           <img class="film-poster" src="/images/games/star-sugar-rush/neon.jpg" alt="星糖飞车 游戏画面" loading="lazy" />
           <video class="film-video" muted loop playsinline preload="none" poster="/images/games/star-sugar-rush/neon.jpg" data-hover-video><source src="/videos/sugar-rush-reel.mp4" type="video/mp4" /></video>
@@ -288,13 +288,12 @@
             <a class="btn-cine btn-cine-primary" href="/games/star-sugar-rush/" data-magnet>
               <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            <a class="btn-text" href="#worlds">先看看星糖飞车 <span>↓</span></a>
-            
+            <a class="btn-text" href="#showcase" data-pick-game="star-sugar-rush">先看看《星糖飞车》的玩法 <span>↓</span></a>
           </div>
         </div>
       </article>
       
-      <article class="film-card reveal flip" style="--g-accent:#ffb52e;--g-accent2:#63e4ff;--g-accent3:#ffe46b">
+      <article class="film-card reveal flip" data-film-game="steel-vanguard" style="--g-accent:#ffb52e;--g-accent2:#63e4ff;--g-accent3:#ffe46b">
         <a class="film-media" href="/games/steel-vanguard/" aria-label="进入 钢铁防线">
           <img class="film-poster" src="/images/games/steel-vanguard/cover.jpg" alt="钢铁防线 游戏画面" loading="lazy" />
           
@@ -327,8 +326,7 @@
             <a class="btn-cine btn-cine-primary" href="/games/steel-vanguard/" data-magnet>
               <span class="btn-play" aria-hidden="true">▶</span><span>进入游戏页面</span><span class="btn-arrow" aria-hidden="true">→</span>
             </a>
-            
-            <a class="btn-text" href="#tank">先看看钢铁防线 <span>↓</span></a>
+            <a class="btn-text" href="#showcase" data-pick-game="steel-vanguard">先看看《钢铁防线》的玩法 <span>↓</span></a>
           </div>
         </div>
       </article>
@@ -359,605 +357,646 @@
             <span class="pulse-dot"></span>作品位已预留 · 数据驱动即插即用
           </div>
           <div class="film-actions">
-            <a class="btn-text" href="#tank">先去看看《钢铁防线》 <span>→</span></a>
+            <a class="btn-text" href="#showcase" data-pick-game="steel-vanguard">先去《钢铁防线》专题看看 <span>→</span></a>
           </div>
         </div>
       </article>
     </div>
   </section>
 
-  
-  <!-- ================= WORLDS · 星糖飞车 ================= -->
-  <section class="section worlds-section" id="worlds">
-    <div class="sec-head reveal">
-      <span class="sec-index">02</span>
-      <div class="sec-head-body">
-        <span class="game-tag"><i></i>星糖飞车 · 竞速世界</span>
-        <span class="sec-kicker">FOUR WORLDS · STAR SUGAR RUSH</span>
-        <h2>四重世界，四种心跳</h2>
-        <p>从霓虹落日到极光雪原，每一条赛道都有自己的光线、气味与节奏。</p>
+  <!-- ================= SHOWCASE · 按所选作品展示介绍 / 世界 / 玩法 / 操控 ================= -->
+  <div class="showcase-wrap" id="showcase" data-selected="star-sugar-rush">
+    <div class="showcase-bar">
+      <div class="showcase-bar-inner">
+        <div class="sb-label">
+          <span class="sec-kicker">GAME SHOWCASE · 作品档案</span>
+          <b>根据所选作品，切换下方介绍</b>
+        </div>
+        <div class="game-pick-list" role="tablist" aria-label="选择要查看的作品介绍">
+          
+          <button type="button" class="game-pick active" role="tab" aria-selected="true" data-pick="star-sugar-rush" data-hero="0"
+            style="--p-accent:#ff5fa2;--p-accent2:#5fe8ff">
+            <span class="gp-num">01</span>
+            <span class="gp-body">
+              <b>星糖飞车</b>
+              <small>STAR SUGAR RUSH · Q 版潮酷竞速</small>
+            </span>
+            <span class="gp-state" aria-hidden="true"></span>
+          </button>
+          
+          <button type="button" class="game-pick " role="tab" aria-selected="false" data-pick="steel-vanguard" data-hero="1"
+            style="--p-accent:#ffb52e;--p-accent2:#63e4ff">
+            <span class="gp-num">02</span>
+            <span class="gp-body">
+              <b>钢铁防线</b>
+              <small>STEEL VANGUARD · 2D 像素射击</small>
+            </span>
+            <span class="gp-state" aria-hidden="true"></span>
+          </button>
+          
+        </div>
       </div>
     </div>
-    <div class="worlds-grid">
-      
-      <article class="world-card reveal" style="--d:0">
-        <div class="world-img"><img src="/images/games/star-sugar-rush/neon.jpg" alt="霓虹环城 赛道" loading="lazy" /></div>
-        <div class="world-shade"></div>
-        <div class="world-top">
-          <span class="world-idx">01</span>
-          <span class="world-diff" aria-label="难度 2 / 5">难度&nbsp;★★<span>☆☆☆</span></span>
-        </div>
-        <div class="world-body">
-          <span class="world-en">NEON LOOP</span>
-          <h3>霓虹环城</h3>
-          <p class="world-tag">霓虹之下，速度至上</p>
-          <p class="world-desc">落日把天际线染成粉紫色，霓虹灯牌在路旁一路亮起。宽阔的街道与流畅的弯道，最适合第一次踩下油门。</p>
-          <div class="world-chips">
-            <span>宽阔街道</span><span>霓虹夜景</span><span>新手友好</span>
-          </div>
-        </div>
-      </article>
-      
-      <article class="world-card reveal" style="--d:1">
-        <div class="world-img"><img src="/images/games/star-sugar-rush/candy.jpg" alt="蜜糖森林 赛道" loading="lazy" /></div>
-        <div class="world-shade"></div>
-        <div class="world-top">
-          <span class="world-idx">02</span>
-          <span class="world-diff" aria-label="难度 3 / 5">难度&nbsp;★★★<span>☆☆</span></span>
-        </div>
-        <div class="world-body">
-          <span class="world-en">HONEYWOOD</span>
-          <h3>蜜糖森林</h3>
-          <p class="world-tag">甜度超标，弯道加倍</p>
-          <p class="world-desc">棒棒糖比树还高，纸杯蛋糕盖成了小屋。连续的小 S 弯像太妃糖一样拉长，记得用漂移把甜味甩出来。</p>
-          <div class="world-chips">
-            <span>连续 S 弯</span><span>糖果乐园</span><span>节奏轻快</span>
-          </div>
-        </div>
-      </article>
-      
-      <article class="world-card reveal" style="--d:2">
-        <div class="world-img"><img src="/images/games/star-sugar-rush/lantern.jpg" alt="云上灯会 赛道" loading="lazy" /></div>
-        <div class="world-shade"></div>
-        <div class="world-top">
-          <span class="world-idx">03</span>
-          <span class="world-diff" aria-label="难度 4 / 5">难度&nbsp;★★★★<span>☆</span></span>
-        </div>
-        <div class="world-body">
-          <span class="world-en">LANTERN FAIR</span>
-          <h3>云上灯会</h3>
-          <p class="world-tag">灯火入云，弯急心稳</p>
-          <p class="world-desc">暮色里的牌坊与层叠楼阁，红灯笼一路挂到天上。发卡弯和连续变向弯众多，是一张考验节奏的技术型赛道。</p>
-          <div class="world-chips">
-            <span>国风灯会</span><span>连续变向</span><span>节奏考验</span>
-          </div>
-        </div>
-      </article>
-      
-      <article class="world-card reveal" style="--d:3">
-        <div class="world-img"><img src="/images/games/star-sugar-rush/aurora.jpg" alt="极光冰原 赛道" loading="lazy" /></div>
-        <div class="world-shade"></div>
-        <div class="world-top">
-          <span class="world-idx">04</span>
-          <span class="world-diff" aria-label="难度 5 / 5">难度&nbsp;★★★★★<span></span></span>
-        </div>
-        <div class="world-body">
-          <span class="world-en">AURORA ICEWAY</span>
-          <h3>极光冰原</h3>
-          <p class="world-tag">极光作陪，冰上起飞</p>
-          <p class="world-desc">欧若拉在雪峰上空流动，冰晶与雪松在路旁闪光。高速长弯接连续变向，冰面让漂移集气更快，是车神的终极试炼。</p>
-          <div class="world-chips">
-            <span>高速长弯</span><span>极光雪原</span><span>终极试炼</span>
-          </div>
-        </div>
-      </article>
-      
-    </div>
-  </section>
-  
 
-  
-  <!-- ================= ARCADE · 星糖飞车核心玩法 ================= -->
-  <section class="section arcade-section" id="arcade" data-showcase="racing" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff;--g-accent3:#ffe36e">
-    <div class="arcade-wrap">
-      <div class="arcade-left">
-        <div class="sec-head compact reveal">
-          <span class="sec-index">03</span>
+    <!-- ========== 面板一：星糖飞车 ========== -->
+    <div class="showcase-panel is-active" data-game="star-sugar-rush" data-panel="racing">
+      
+      <!-- WORLDS 02 -->
+      <section class="section worlds-section" id="worlds" data-part="worlds">
+        <div class="sec-head reveal">
+          <span class="sec-index">02</span>
           <div class="sec-head-body">
-            <span class="game-tag"><i></i>星糖飞车 · 核心玩法</span>
-            <span class="sec-kicker">ARCADE FEEL · STAR SUGAR RUSH</span>
-            <h2>把弯道，变成一次爆发</h2>
-            <p>完美起步、漂移集气、涡轮小喷、全速氮气——四段节奏环环相扣，让超车变成一门可以练习的艺术。</p>
+            <span class="game-tag"><i></i>星糖飞车 · 竞速世界</span>
+            <span class="sec-kicker">FOUR WORLDS · STAR SUGAR RUSH</span>
+            <h2>四重世界，四种心跳</h2>
+            <p>从霓虹落日到极光雪原，每一条赛道都有自己的光线、气味与节奏。</p>
           </div>
         </div>
-        <div class="feature-tabs" role="tablist" aria-label="星糖飞车核心玩法">
+        <div class="worlds-grid">
           
-          <button type="button" class="feature-tab reveal active" data-feature="0" role="tab" aria-selected="true" style="--d:0">
-            <span class="ft-num">01</span>
-            <span class="ft-body">
-              <small>ROCKET START</small>
-              <b>完美起步</b>
-              <span>倒计时期间按住油门，起跑瞬间弹射冲刺。小焰的「火箭起步」还能把这段冲刺再延长 40%。</span>
-            </span>
-            <span class="ft-progress" aria-hidden="true"><i></i></span>
-          </button>
-          
-          <button type="button" class="feature-tab reveal " data-feature="1" role="tab" aria-selected="false" style="--d:1">
-            <span class="ft-num">02</span>
-            <span class="ft-body">
-              <small>DRIFT CHARGE</small>
-              <b>漂移集气</b>
-              <span>入弯按住漂移并打方向，随后松开方向让车身滑过弯道。0.45 秒变黄、1.05 秒变粉，松开即触发涡轮小喷。</span>
-            </span>
-            <span class="ft-progress" aria-hidden="true"><i></i></span>
-          </button>
-          
-          <button type="button" class="feature-tab reveal " data-feature="2" role="tab" aria-selected="false" style="--d:2">
-            <span class="ft-num">03</span>
-            <span class="ft-body">
-              <small>N2O BOOST</small>
-              <b>全速氮气</b>
-              <span>漂移集气、拾取星糖金币、压过路面加速带都会充能。能量满 100 后一键释放，三秒极速狂飙，表头直冲 330+ km/h。</span>
-            </span>
-            <span class="ft-progress" aria-hidden="true"><i></i></span>
-          </button>
-          
-          <button type="button" class="feature-tab reveal " data-feature="3" role="tab" aria-selected="false" style="--d:3">
-            <span class="ft-num">04</span>
-            <span class="ft-body">
-              <small>PERFECT LINE</small>
-              <b>弯道艺术</b>
-              <span>漂移会大幅抵消离心力，追尾相机还会提前看向弯心。压上宽阔的糖果色缓冲区会掉速，学会贴住内侧才能把每一秒都留在赛道上。</span>
-            </span>
-            <span class="ft-progress" aria-hidden="true"><i></i></span>
-          </button>
-          
-          <button type="button" class="feature-tab reveal " data-feature="4" role="tab" aria-selected="false" style="--d:4">
-            <span class="ft-num">05</span>
-            <span class="ft-body">
-              <small>Q-STYLE WORLD</small>
-              <b>Q 版主题世界</b>
-              <span>参考 Kenney.nl 免费 3D 资源（Toy Car / City / Food / Holiday / Fantasy Town / Racing Kit）重新设计并统一为自研 Toon 卡通着色：彩色玩具赛车 + 外露大车轮 + 猫耳兜帽大头车手与双尾焰、脚下软阴影；柔和曝光的樱花广场大厅里角色与座驾停在青色光环上，整套界面是深蓝圆角卡片 + 青蓝渐变按钮 + 斜体数字码表（参考《跑跑卡丁车：漂移》的清爽风格）；赛道两侧还有带表情的软云、灌木小花与星星气球，四条主题世界各有专属贴图路面、地标布景与天空穹顶，菜单选项全中文，比赛中可随时退出回大厅。</span>
-            </span>
-            <span class="ft-progress" aria-hidden="true"><i></i></span>
-          </button>
-          
-        </div>
-      </div>
-      <div class="arcade-right reveal">
-        <div class="feature-stage" id="featureStage">
-          <div class="fs-frame">
-            
-            <img class="fs-img active" data-shot="0" src="/images/games/star-sugar-rush/drift.jpg" alt="完美起步" loading="lazy" />
-            
-            <img class="fs-img " data-shot="1" src="/images/games/star-sugar-rush/nitro.jpg" alt="漂移集气" loading="lazy" />
-            
-            <img class="fs-img " data-shot="2" src="/images/games/star-sugar-rush/candy.jpg" alt="全速氮气" loading="lazy" />
-            
-            <img class="fs-img " data-shot="3" src="/images/games/star-sugar-rush/neon.jpg" alt="弯道艺术" loading="lazy" />
-            
-            <div class="fs-scan" aria-hidden="true"></div>
-            <div class="fs-top"><span><i></i> LIVE GAMEPLAY · STAR SUGAR RUSH</span><span class="fs-index" id="fsIndex">01 / 05</span></div>
-            <div class="fs-bottom">
-              <div>
-                <small class="fs-en" id="fsEn">ROCKET START</small>
-                <b class="fs-title" id="fsTitle">完美起步</b>
+          <article class="world-card reveal" style="--d:0">
+            <div class="world-img"><img src="/images/games/star-sugar-rush/neon.jpg" alt="霓虹环城 赛道" loading="lazy" /></div>
+            <div class="world-shade"></div>
+            <div class="world-top">
+              <span class="world-idx">01</span>
+              <span class="world-diff" aria-label="难度 2 / 5">难度&nbsp;★★<span>☆☆☆</span></span>
+            </div>
+            <div class="world-body">
+              <span class="world-en">NEON LOOP</span>
+              <h3>霓虹环城</h3>
+              <p class="world-tag">霓虹之下，速度至上</p>
+              <p class="world-desc">落日把天际线染成粉紫色，霓虹灯牌在路旁一路亮起。宽阔的街道与流畅的弯道，最适合第一次踩下油门。</p>
+              <div class="world-chips">
+                <span>宽阔街道</span><span>霓虹夜景</span><span>新手友好</span>
               </div>
-              <span class="fs-icon"><img src="/images/kenney/icons/power.png" alt="" /></span>
+            </div>
+          </article>
+          
+          <article class="world-card reveal" style="--d:1">
+            <div class="world-img"><img src="/images/games/star-sugar-rush/candy.jpg" alt="蜜糖森林 赛道" loading="lazy" /></div>
+            <div class="world-shade"></div>
+            <div class="world-top">
+              <span class="world-idx">02</span>
+              <span class="world-diff" aria-label="难度 3 / 5">难度&nbsp;★★★<span>☆☆</span></span>
+            </div>
+            <div class="world-body">
+              <span class="world-en">HONEYWOOD</span>
+              <h3>蜜糖森林</h3>
+              <p class="world-tag">甜度超标，弯道加倍</p>
+              <p class="world-desc">棒棒糖比树还高，纸杯蛋糕盖成了小屋。连续的小 S 弯像太妃糖一样拉长，记得用漂移把甜味甩出来。</p>
+              <div class="world-chips">
+                <span>连续 S 弯</span><span>糖果乐园</span><span>节奏轻快</span>
+              </div>
+            </div>
+          </article>
+          
+          <article class="world-card reveal" style="--d:2">
+            <div class="world-img"><img src="/images/games/star-sugar-rush/lantern.jpg" alt="云上灯会 赛道" loading="lazy" /></div>
+            <div class="world-shade"></div>
+            <div class="world-top">
+              <span class="world-idx">03</span>
+              <span class="world-diff" aria-label="难度 4 / 5">难度&nbsp;★★★★<span>☆</span></span>
+            </div>
+            <div class="world-body">
+              <span class="world-en">LANTERN FAIR</span>
+              <h3>云上灯会</h3>
+              <p class="world-tag">灯火入云，弯急心稳</p>
+              <p class="world-desc">暮色里的牌坊与层叠楼阁，红灯笼一路挂到天上。发卡弯和连续变向弯众多，是一张考验节奏的技术型赛道。</p>
+              <div class="world-chips">
+                <span>国风灯会</span><span>连续变向</span><span>节奏考验</span>
+              </div>
+            </div>
+          </article>
+          
+          <article class="world-card reveal" style="--d:3">
+            <div class="world-img"><img src="/images/games/star-sugar-rush/aurora.jpg" alt="极光冰原 赛道" loading="lazy" /></div>
+            <div class="world-shade"></div>
+            <div class="world-top">
+              <span class="world-idx">04</span>
+              <span class="world-diff" aria-label="难度 5 / 5">难度&nbsp;★★★★★<span></span></span>
+            </div>
+            <div class="world-body">
+              <span class="world-en">AURORA ICEWAY</span>
+              <h3>极光冰原</h3>
+              <p class="world-tag">极光作陪，冰上起飞</p>
+              <p class="world-desc">欧若拉在雪峰上空流动，冰晶与雪松在路旁闪光。高速长弯接连续变向，冰面让漂移集气更快，是车神的终极试炼。</p>
+              <div class="world-chips">
+                <span>高速长弯</span><span>极光雪原</span><span>终极试炼</span>
+              </div>
+            </div>
+          </article>
+          
+        </div>
+      </section>
+      
+
+      
+      <!-- FEATURES / ARCADE 03 -->
+      <section class="section arcade-section" id="arcade" data-showcase="racing" data-part="features" style="--g-accent:#ff5fa2;--g-accent2:#5fe8ff;--g-accent3:#ffe36e">
+        <div class="arcade-wrap">
+          <div class="arcade-left">
+            <div class="sec-head compact reveal">
+              <span class="sec-index">03</span>
+              <div class="sec-head-body">
+                <span class="game-tag"><i></i>星糖飞车 · 核心玩法</span>
+                <span class="sec-kicker">ARCADE FEEL · STAR SUGAR RUSH</span>
+                <h2>把弯道，变成一次爆发</h2>
+                <p>完美起步、漂移集气、涡轮小喷、全速氮气——四段节奏环环相扣，让超车变成一门可以练习的艺术。</p>
+              </div>
+            </div>
+            <div class="feature-tabs" role="tablist" aria-label="星糖飞车核心玩法">
+              
+              <button type="button" class="feature-tab reveal active" data-feature="0" role="tab" aria-selected="true" style="--d:0">
+                <span class="ft-num">01</span>
+                <span class="ft-body">
+                  <small>ROCKET START</small>
+                  <b>完美起步</b>
+                  <span>倒计时期间按住油门，起跑瞬间弹射冲刺。小焰的「火箭起步」还能把这段冲刺再延长 40%。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="1" role="tab" aria-selected="false" style="--d:1">
+                <span class="ft-num">02</span>
+                <span class="ft-body">
+                  <small>DRIFT CHARGE</small>
+                  <b>漂移集气</b>
+                  <span>入弯按住漂移并打方向，随后松开方向让车身滑过弯道。0.45 秒变黄、1.05 秒变粉，松开即触发涡轮小喷。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="2" role="tab" aria-selected="false" style="--d:2">
+                <span class="ft-num">03</span>
+                <span class="ft-body">
+                  <small>N2O BOOST</small>
+                  <b>全速氮气</b>
+                  <span>漂移集气、拾取星糖金币、压过路面加速带都会充能。能量满 100 后一键释放，三秒极速狂飙，表头直冲 330+ km/h。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="3" role="tab" aria-selected="false" style="--d:3">
+                <span class="ft-num">04</span>
+                <span class="ft-body">
+                  <small>PERFECT LINE</small>
+                  <b>弯道艺术</b>
+                  <span>漂移会大幅抵消离心力，追尾相机还会提前看向弯心。压上宽阔的糖果色缓冲区会掉速，学会贴住内侧才能把每一秒都留在赛道上。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="4" role="tab" aria-selected="false" style="--d:4">
+                <span class="ft-num">05</span>
+                <span class="ft-body">
+                  <small>Q-STYLE WORLD</small>
+                  <b>Q 版主题世界</b>
+                  <span>参考 Kenney.nl 免费 3D 资源（Toy Car / City / Food / Holiday / Fantasy Town / Racing Kit）重新设计并统一为自研 Toon 卡通着色：彩色玩具赛车 + 外露大车轮 + 猫耳兜帽大头车手与双尾焰、脚下软阴影；柔和曝光的樱花广场大厅里角色与座驾停在青色光环上，整套界面是深蓝圆角卡片 + 青蓝渐变按钮 + 斜体数字码表（参考《跑跑卡丁车：漂移》的清爽风格）；赛道两侧还有带表情的软云、灌木小花与星星气球，四条主题世界各有专属贴图路面、地标布景与天空穹顶，菜单选项全中文，比赛中可随时退出回大厅。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
             </div>
           </div>
-          <div class="fs-thumbs" role="tablist" aria-label="切换星糖飞车玩法画面">
-            
-            <button type="button" class="fs-thumb active" data-feature="0" aria-label="完美起步">
-              <img src="/images/games/star-sugar-rush/drift.jpg" alt="" loading="lazy" /><span>01</span>
-            </button>
-            
-            <button type="button" class="fs-thumb " data-feature="1" aria-label="漂移集气">
-              <img src="/images/games/star-sugar-rush/nitro.jpg" alt="" loading="lazy" /><span>02</span>
-            </button>
-            
-            <button type="button" class="fs-thumb " data-feature="2" aria-label="全速氮气">
-              <img src="/images/games/star-sugar-rush/candy.jpg" alt="" loading="lazy" /><span>03</span>
-            </button>
-            
-            <button type="button" class="fs-thumb " data-feature="3" aria-label="弯道艺术">
-              <img src="/images/games/star-sugar-rush/neon.jpg" alt="" loading="lazy" /><span>04</span>
-            </button>
-            
-            <button type="button" class="fs-thumb " data-feature="4" aria-label="Q 版主题世界">
-              <img src="" alt="" loading="lazy" /><span>05</span>
-            </button>
-            
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  
-
-  
-  <!-- ================= CONTROL · 星糖飞车 ================= -->
-  <section class="section control-section" id="control">
-    <div class="sec-head reveal">
-      <span class="sec-index">04</span>
-      <div class="sec-head-body">
-        <span class="game-tag"><i></i>星糖飞车 · 操控方式</span>
-        <span class="sec-kicker">PICK UP &amp; PLAY · STAR SUGAR RUSH</span>
-        <h2>从桌面，到掌心</h2>
-        <p>大屏用键盘，小屏用触屏；当设备有陀螺仪时，左右方向键会消失——倾斜手机，就是你的方向盘。</p>
-      </div>
-    </div>
-    <div class="control-grid">
-      <article class="control-card reveal keyboard-card">
-        <div class="cc-head">
-          <span class="cc-ico"><img src="/images/kenney/icons/gamepad.png" alt="" /></span>
-          <div><small>KEYBOARD</small><h3>键盘操控</h3></div>
-        </div>
-        <p>经典街机键位，适合大屏与键鼠玩家。</p>
-        <div class="keys-grid">
-          
-          <div class="key-item" style="--d:0"><kbd>W / ↑</kbd><span>油门</span></div>
-          
-          <div class="key-item" style="--d:1"><kbd>S / ↓</kbd><span>刹车</span></div>
-          
-          <div class="key-item" style="--d:2"><kbd>A D / ← →</kbd><span>转向</span></div>
-          
-          <div class="key-item" style="--d:3"><kbd>Shift / X</kbd><span>漂移</span></div>
-          
-          <div class="key-item" style="--d:4"><kbd>Space</kbd><span>氮气</span></div>
-          
-          <div class="key-item" style="--d:5"><kbd>R</kbd><span>复位</span></div>
-          
-        </div>
-        <div class="cc-foot">键盘 + 鼠标点击即可开始 · 无需安装</div>
-      </article>
-
-      <article class="control-card reveal touch-card">
-        <div class="cc-head">
-          <span class="cc-ico"><img src="/images/kenney/icons/joystick.png" alt="" /></span>
-          <div><small>TOUCH</small><h3>触屏操控</h3></div>
-        </div>
-        <p>手机与平板自动开启油门，左下转向、右下漂移 / 氮气 / 刹车，横屏游玩体验最佳。</p>
-        <div class="touch-demo" aria-hidden="true">
-          <div class="td-pad"><i class="td-key">◀</i><i class="td-key">▶</i></div>
-          <div class="td-road"><span></span><span></span><span></span><i class="td-kart"></i></div>
-          <div class="td-actions"><i>刹车</i><i class="nitro">氮气</i><i class="drift">漂移</i></div>
-        </div>
-        <div class="cc-foot">自动油门 · 横屏游玩体验最佳</div>
-      </article>
-
-      <article class="control-card reveal gyro-card">
-        <div class="cc-head">
-          <span class="cc-ico cyan"><img src="/images/kenney/icons/star.png" alt="" /></span>
-          <div><small>GYROSCOPE</small><h3>体感转向</h3></div>
-          <span class="new-pill">NEW</span>
-        </div>
-        <p>小屏设备检测到可用陀螺仪后自动启用，倾斜手机即可控制方向，左右方向键会自动隐藏；握姿不适时点击左下角体感条即可回正。</p>
-        <div class="gyro-demo">
-          <div class="phone-mock" id="phoneMock" aria-hidden="true">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="pm-sky"></div>
-              <div class="pm-road"><i></i><i></i><i></i></div>
-              <div class="pm-kart"><span></span></div>
-              <div class="pm-badge"><i></i>体感转向已开启</div>
-              <div class="pm-meter"><i id="pmBar"></i><b></b></div>
-            </div>
-          </div>
-          <ul class="gyro-points">
-            <li><b>01</b><span>倾斜手机即转向，自动校准回正</span></li>
-            <li><b>02</b><span>检测到陀螺仪后，左右键自动隐藏</span></li>
-            <li><b>03</b><span>漂移 / 氮气 / 刹车仍由右下按钮控制</span></li>
-            <li><b>04</b><span>无陀螺仪时自动回退到触屏左右键</span></li>
-          </ul>
-        </div>
-        <div class="cc-foot">需在 HTTPS 环境，iOS 首次使用会请求动作与方向权限</div>
-      </article>
-    </div>
-  </section>
-  
-
-  
-  <!-- ================= TANK · 钢铁防线专题 ================= -->
-  <section class="section tank-section" id="tank" style="--g-accent:#ffb52e;--g-accent2:#63e4ff;--g-accent3:#ffe46b">
-    <div class="sec-head tank-head reveal">
-      <span class="sec-index">05</span>
-      <div class="sec-head-body">
-        <span class="game-tag"><i></i>钢铁防线 · 像素战场</span>
-        <span class="sec-kicker">SECOND FEATURE · STEEL VANGUARD</span>
-        <h2>钢铁防线，像素战场</h2>
-        <p>第二部作品把镜头从霓虹赛道切到 13×13 的像素棋盘——砖墙、钢墙、雄鹰基地与四类敌军，一部可以双人同屏的经典坦克大战。</p>
-      </div>
-    </div>
-
-    
-    <div class="tank-sub tank-sub-features" data-showcase="tank">
-      <div class="arcade-wrap tank-arcade-wrap">
-        <div class="arcade-left">
-          <div class="sub-head reveal">
-            <span class="sec-kicker">SIGNATURE MECHANICS · STEEL VANGUARD</span>
-            <h3>四件事，守住整条防线</h3>
-            <p>经典攻防、六种道具、四类敌军与顺滑的键盘 / 触屏操作，每一环都围绕「守住基地」展开。</p>
-          </div>
-          <div class="feature-tabs" role="tablist" aria-label="钢铁防线玩法特性">
-            
-            <button type="button" class="feature-tab reveal active" data-feature="0" role="tab" aria-selected="true" style="--d:0">
-              <span class="ft-num">01</span>
-              <span class="ft-body">
-                <small>CLASSIC DEFENSE</small>
-                <b>经典攻防</b>
-                <span>13×13 棋盘战场：砖墙可被四分之一逐块击碎，钢墙需三级火力洞穿，水面阻挡履带、树林掩护行踪、冰面打滑。 守住底部雄鹰基地并击退每关 16–20 辆敌军，基地失守或全员阵亡即告失败。</span>
-              </span>
-              <span class="ft-progress" aria-hidden="true"><i></i></span>
-            </button>
-            
-            <button type="button" class="feature-tab reveal " data-feature="1" role="tab" aria-selected="false" style="--d:1">
-              <span class="ft-num">02</span>
-              <span class="ft-body">
-                <small>POWER-UPS</small>
-                <b>六种道具</b>
-                <span>击破闪烁的奖励坦克会掉落道具：火力星升级弹速与双发并在三级击穿钢墙，护盾头盔提供 10 秒无敌， 时钟冻结全场敌军，钢铲把基地砖墙换成钢墙 15 秒，手雷全屏清场，增援坦克直接 +1 生命。</span>
-              </span>
-              <span class="ft-progress" aria-hidden="true"><i></i></span>
-            </button>
-            
-            <button type="button" class="feature-tab reveal " data-feature="2" role="tab" aria-selected="false" style="--d:2">
-              <span class="ft-num">03</span>
-              <span class="ft-body">
-                <small>ENEMY CORPS</small>
-                <b>四类敌军</b>
-                <span>轻型坦克稳扎稳打，紫色快速坦克绕后抢位，红色火力坦克射速惊人且弹速极快，重甲坦克需要命中四次并会随血量变色。 敌人会主动贴近基地、追击玩家，并在最后一批冲锋时触发警报横幅。</span>
-              </span>
-              <span class="ft-progress" aria-hidden="true"><i></i></span>
-            </button>
-            
-            <button type="button" class="feature-tab reveal " data-feature="3" role="tab" aria-selected="false" style="--d:3">
-              <span class="ft-num">04</span>
-              <span class="ft-body">
-                <small>SMOOTH CONTROL</small>
-                <b>顺滑操作</b>
-                <span>转向自动对齐通道中心，冰面带惯性滑行；按住开火自动连发并带前置冷却。桌面支持双人同屏， 手机与平板自动显示左侧虚拟方向区与右侧开火键，支持双指同时移动与开火，暂停面板可调音量。</span>
-              </span>
-              <span class="ft-progress" aria-hidden="true"><i></i></span>
-            </button>
-            
-          </div>
-        </div>
-        <div class="arcade-right reveal">
-          <div class="feature-stage">
-            <div class="fs-frame tank-frame">
-              
-              <img class="fs-img active" data-shot="0" src="/images/games/steel-vanguard/gallery-battle.jpg" alt="经典攻防" loading="lazy" />
-              
-              <img class="fs-img " data-shot="1" src="/images/games/steel-vanguard/gallery-menu.jpg" alt="六种道具" loading="lazy" />
-              
-              <img class="fs-img " data-shot="2" src="/images/games/steel-vanguard/gallery-squad.jpg" alt="四类敌军" loading="lazy" />
-              
-              <img class="fs-img " data-shot="3" src="/images/games/steel-vanguard/gallery-touch.jpg" alt="顺滑操作" loading="lazy" />
-              
-              <div class="fs-scan" aria-hidden="true"></div>
-              <div class="fs-top"><span><i></i> BATTLEFIELD FOOTAGE · STEEL VANGUARD</span><span class="fs-index">01 / 04</span></div>
-              <div class="fs-bottom">
-                <div>
-                  <small class="fs-en">CLASSIC DEFENSE</small>
-                  <b class="fs-title">经典攻防</b>
+          <div class="arcade-right reveal">
+            <div class="feature-stage" id="featureStage">
+              <div class="fs-frame">
+                
+                <img class="fs-img active" data-shot="0" src="/images/games/star-sugar-rush/drift.jpg" alt="完美起步" loading="lazy" />
+                
+                <img class="fs-img " data-shot="1" src="/images/games/star-sugar-rush/nitro.jpg" alt="漂移集气" loading="lazy" />
+                
+                <img class="fs-img " data-shot="2" src="/images/games/star-sugar-rush/candy.jpg" alt="全速氮气" loading="lazy" />
+                
+                <img class="fs-img " data-shot="3" src="/images/games/star-sugar-rush/neon.jpg" alt="弯道艺术" loading="lazy" />
+                
+                <div class="fs-scan" aria-hidden="true"></div>
+                <div class="fs-top"><span><i></i> LIVE GAMEPLAY · STAR SUGAR RUSH</span><span class="fs-index" id="fsIndex">01 / 05</span></div>
+                <div class="fs-bottom">
+                  <div>
+                    <small class="fs-en" id="fsEn">ROCKET START</small>
+                    <b class="fs-title" id="fsTitle">完美起步</b>
+                  </div>
+                  <span class="fs-icon"><img src="/images/kenney/icons/power.png" alt="" /></span>
                 </div>
-                <span class="fs-icon"><img src="/images/kenney/icons/target.png" alt="" /></span>
               </div>
-            </div>
-            <div class="fs-thumbs" role="tablist" aria-label="切换钢铁防线玩法画面">
-              
-              <button type="button" class="fs-thumb active" data-feature="0" aria-label="经典攻防">
-                <img src="/images/games/steel-vanguard/gallery-battle.jpg" alt="" loading="lazy" /><span>01</span>
-              </button>
-              
-              <button type="button" class="fs-thumb " data-feature="1" aria-label="六种道具">
-                <img src="/images/games/steel-vanguard/gallery-menu.jpg" alt="" loading="lazy" /><span>02</span>
-              </button>
-              
-              <button type="button" class="fs-thumb " data-feature="2" aria-label="四类敌军">
-                <img src="/images/games/steel-vanguard/gallery-squad.jpg" alt="" loading="lazy" /><span>03</span>
-              </button>
-              
-              <button type="button" class="fs-thumb " data-feature="3" aria-label="顺滑操作">
-                <img src="/images/games/steel-vanguard/gallery-touch.jpg" alt="" loading="lazy" /><span>04</span>
-              </button>
-              
+              <div class="fs-thumbs" role="tablist" aria-label="切换星糖飞车玩法画面">
+                
+                <button type="button" class="fs-thumb active" data-feature="0" aria-label="完美起步">
+                  <img src="/images/games/star-sugar-rush/drift.jpg" alt="" loading="lazy" /><span>01</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="1" aria-label="漂移集气">
+                  <img src="/images/games/star-sugar-rush/nitro.jpg" alt="" loading="lazy" /><span>02</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="2" aria-label="全速氮气">
+                  <img src="/images/games/star-sugar-rush/candy.jpg" alt="" loading="lazy" /><span>03</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="3" aria-label="弯道艺术">
+                  <img src="/images/games/star-sugar-rush/neon.jpg" alt="" loading="lazy" /><span>04</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="4" aria-label="Q 版主题世界">
+                  <img src="" alt="" loading="lazy" /><span>05</span>
+                </button>
+                
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-    
+      </section>
+      
 
-    
-    <div class="tank-sub tank-sub-zones">
-      <div class="sub-head reveal">
-        <span class="sec-kicker">SIX BATTLEFIELDS</span>
-        <h3>六大战区，六种战场</h3>
-        <p>从翠谷前线的红砖迷宫到极光雪岭的冰面与树林，六张手工关卡各自拥有独立的主题配色与地形组合，通关后循环加难。</p>
-      </div>
-      <div class="tank-zones">
-        
-        <article class="tank-zone reveal" style="--d:0;--z-main:#2f9b62;--z-accent:#ffb52e">
-          <div class="tz-grid" aria-hidden="true"></div>
-          <div class="tz-top">
-            <span class="tz-idx">01</span>
-            <span class="tz-en">VERDANT FRONT</span>
+      
+      <!-- CONTROLS 04 -->
+      <section class="section control-section" id="control" data-part="controls">
+        <div class="sec-head reveal">
+          <span class="sec-index">04</span>
+          <div class="sec-head-body">
+            <span class="game-tag"><i></i>星糖飞车 · 操控方式</span>
+            <span class="sec-kicker">PICK UP &amp; PLAY · STAR SUGAR RUSH</span>
+            <h2>从桌面，到掌心</h2>
+            <p>大屏用键盘，小屏用触屏；当设备有陀螺仪时，左右方向键会消失——倾斜手机，就是你的方向盘。</p>
           </div>
-          <div class="tz-body">
-            <h3>翠谷前线</h3>
-            <span class="tz-tag"><i></i>经典砖墙迷宫</span>
-            <p>绿野与红砖的第一课：熟悉砖墙四角破坏与钢柱掩体，击退 18 辆敌军。</p>
-          </div>
-        </article>
-        
-        <article class="tank-zone reveal" style="--d:1;--z-main:#c08a3e;--z-accent:#ffe46b">
-          <div class="tz-grid" aria-hidden="true"></div>
-          <div class="tz-top">
-            <span class="tz-idx">02</span>
-            <span class="tz-en">DUNE FORTRESS</span>
-          </div>
-          <div class="tz-body">
-            <h3>黄沙要塞</h3>
-            <span class="tz-tag"><i></i>沙海绿洲水道</span>
-            <p>水道把战场切成两半：子弹能越过水面，履带却不能；沙色砖墙与钢柱交错。</p>
-          </div>
-        </article>
-        
-        <article class="tank-zone reveal" style="--d:2;--z-main:#6fa6cf;--z-accent:#9ff2ff">
-          <div class="tz-grid" aria-hidden="true"></div>
-          <div class="tz-top">
-            <span class="tz-idx">03</span>
-            <span class="tz-en">FROST LINE</span>
-          </div>
-          <div class="tz-body">
-            <h3>霜原防线</h3>
-            <span class="tz-tag"><i></i>冰面与针叶林</span>
-            <p>大片冰面让坦克带惯性滑行，树林遮挡视野——学会预判刹车与伏击。</p>
-          </div>
-        </article>
-        
-        <article class="tank-zone reveal" style="--d:3;--z-main:#9a4bd6;--z-accent:#ff6bd0">
-          <div class="tz-grid" aria-hidden="true"></div>
-          <div class="tz-top">
-            <span class="tz-idx">04</span>
-            <span class="tz-en">NEON HARBOR</span>
-          </div>
-          <div class="tz-body">
-            <h3>霓虹夜港</h3>
-            <span class="tz-tag"><i></i>霓虹紫夜水网</span>
-            <p>紫夜霓虹下的水网与钢桥，视野更暗、通道更窄，考验走位与节奏。</p>
-          </div>
-        </article>
-        
-        <article class="tank-zone reveal" style="--d:4;--z-main:#c25a2e;--z-accent:#ffb52e">
-          <div class="tz-grid" aria-hidden="true"></div>
-          <div class="tz-top">
-            <span class="tz-idx">05</span>
-            <span class="tz-en">FOUNDRY WORKS</span>
-          </div>
-          <div class="tz-body">
-            <h3>熔炉工厂</h3>
-            <span class="tz-tag"><i></i>钢梁与封闭厂房</span>
-            <p>大片钢墙围出中央厂房，只有三级火力才能撕开缺口，敌军火力密集。</p>
-          </div>
-        </article>
-        
-        <article class="tank-zone reveal" style="--d:5;--z-main:#4568c8;--z-accent:#8dffcf">
-          <div class="tz-grid" aria-hidden="true"></div>
-          <div class="tz-top">
-            <span class="tz-idx">06</span>
-            <span class="tz-en">AURORA RIDGE</span>
-          </div>
-          <div class="tz-body">
-            <h3>极光雪岭</h3>
-            <span class="tz-tag"><i></i>极光下的冰雪要塞</span>
-            <p>夜色极光与冰面交错，砖墙泛着紫色寒光，是进入循环加难前的最终试炼。</p>
-          </div>
-        </article>
-        
-      </div>
-    </div>
-    
+        </div>
+        <div class="control-grid">
+          <article class="control-card reveal keyboard-card">
+            <div class="cc-head">
+              <span class="cc-ico"><img src="/images/kenney/icons/gamepad.png" alt="" /></span>
+              <div><small>KEYBOARD</small><h3>键盘操控</h3></div>
+            </div>
+            <p>经典街机键位，适合大屏与键鼠玩家。</p>
+            <div class="keys-grid">
+              
+              <div class="key-item" style="--d:0"><kbd>W / ↑</kbd><span>油门</span></div>
+              
+              <div class="key-item" style="--d:1"><kbd>S / ↓</kbd><span>刹车</span></div>
+              
+              <div class="key-item" style="--d:2"><kbd>A D / ← →</kbd><span>转向</span></div>
+              
+              <div class="key-item" style="--d:3"><kbd>Shift / X</kbd><span>漂移</span></div>
+              
+              <div class="key-item" style="--d:4"><kbd>Space</kbd><span>氮气</span></div>
+              
+              <div class="key-item" style="--d:5"><kbd>R</kbd><span>复位</span></div>
+              
+            </div>
+            <div class="cc-foot">键盘 + 鼠标点击即可开始 · 无需安装</div>
+          </article>
 
-    
-    <div class="tank-sub tank-sub-controls">
-      <div class="sub-head reveal">
-        <span class="sec-kicker">HOW TO PLAY · STEEL VANGUARD</span>
-        <h3>键盘双打，也能掌上开火</h3>
-        <p>单人、同屏双人与手机触屏三套操控方式，随设备自动切换侧栏 / 顶栏布局与触控按钮。</p>
-      </div>
-      <div class="control-grid tank-control-grid">
-        
-        <article class="control-card reveal tank-ctl-card " style="--d:0">
-          <div class="cc-head">
-            <span class="cc-ico "><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span>
-            <div><small>SINGLE KEYBOARD</small><h3>键盘单人</h3></div>
-            
-          </div>
-          <p>方向键或 WASD 移动坦克，空格 / J 开火（按住可自动连发），Enter 开始，Esc / P 暂停。</p>
-          
-          <div class="keys-grid">
-            
-            <div class="key-item" style="--d:0"><kbd>方向键 / WASD</kbd><span>移动坦克</span></div>
-            
-            <div class="key-item" style="--d:1"><kbd>Space / J</kbd><span>开火（按住连发）</span></div>
-            
-            <div class="key-item" style="--d:2"><kbd>Esc / P</kbd><span>暂停与设置</span></div>
-            
-            <div class="key-item" style="--d:3"><kbd>Enter</kbd><span>开始 / 重开</span></div>
-            
-          </div>
-          <div class="cc-foot">方向键 / WASD 移动 · 空格连发 · Esc 暂停</div>
-        </article>
-        
-        <article class="control-card reveal tank-ctl-card " style="--d:1">
-          <div class="cc-head">
-            <span class="cc-ico "><img src="/images/kenney/icons/joystick.png" alt="" loading="lazy" /></span>
-            <div><small>CO-OP 2P</small><h3>双人合作</h3></div>
-            <span class="new-pill">同屏双打</span>
-          </div>
-          <p>一台键盘两个人：1P 使用方向键 + 空格 / J，2P 使用 WASD + F，各自三条命、独立分数与火力等级。</p>
-          
-          <div class="keys-grid">
-            
-            <div class="key-item" style="--d:0"><kbd>1P 方向键</kbd><span>移动</span></div>
-            
-            <div class="key-item" style="--d:1"><kbd>1P Space / J</kbd><span>开火</span></div>
-            
-            <div class="key-item" style="--d:2"><kbd>2P WASD</kbd><span>移动</span></div>
-            
-            <div class="key-item" style="--d:3"><kbd>2P F / 右 Shift</kbd><span>开火</span></div>
-            
-          </div>
-          <div class="cc-foot">同屏双打 · 各自三条命与独立分数</div>
-        </article>
-        
-        <article class="control-card reveal tank-ctl-card is-touch" style="--d:2">
-          <div class="cc-head">
-            <span class="cc-ico cyan"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span>
-            <div><small>TOUCH</small><h3>触屏操控</h3></div>
-            <span class="new-pill">小屏自动启用</span>
-          </div>
-          <p>手机与平板自动显示左侧虚拟方向区（按住滑动转向）与右侧开火键，支持双指同时移动和开火；竖屏自动切换紧凑顶栏。</p>
-          
-          <div class="tank-demo" aria-hidden="true">
-            <div class="tkm-tank"><i class="tkm-barrel"></i><i class="tkm-turret"></i><i class="tkm-hull"></i><i class="tkm-tread tl"></i><i class="tkm-tread tr"></i></div>
-            <div class="tkm-pad"><i class="up">▲</i><i class="left">◀</i><i class="right">▶</i><i class="down">▼</i><span class="tkm-knob"></span></div>
-            <div class="tkm-fire">开火</div>
-          </div>
-          
-          <div class="keys-grid">
-            
-            <div class="key-item" style="--d:0"><kbd>左下方向区</kbd><span>按住 / 滑动转向</span></div>
-            
-            <div class="key-item" style="--d:1"><kbd>右下 开火</kbd><span>按住连发</span></div>
-            
-            <div class="key-item" style="--d:2"><kbd>右上 暂停</kbd><span>暂停 / 音量</span></div>
-            
-            <div class="key-item" style="--d:3"><kbd>双指</kbd><span>边移动边开火</span></div>
-            
-          </div>
-          <div class="cc-foot">竖屏 / 横屏自动适配 · 双指同时移动与开火</div>
-        </article>
-        
-      </div>
-    </div>
-    
+          <article class="control-card reveal touch-card">
+            <div class="cc-head">
+              <span class="cc-ico"><img src="/images/kenney/icons/joystick.png" alt="" /></span>
+              <div><small>TOUCH</small><h3>触屏操控</h3></div>
+            </div>
+            <p>手机与平板自动开启油门，左下转向、右下漂移 / 氮气 / 刹车，横屏游玩体验最佳。</p>
+            <div class="touch-demo" aria-hidden="true">
+              <div class="td-pad"><i class="td-key">◀</i><i class="td-key">▶</i></div>
+              <div class="td-road"><span></span><span></span><span></span><i class="td-kart"></i></div>
+              <div class="td-actions"><i>刹车</i><i class="nitro">氮气</i><i class="drift">漂移</i></div>
+            </div>
+            <div class="cc-foot">自动油门 · 横屏游玩体验最佳</div>
+          </article>
 
-    <div class="tank-cta reveal">
-      <div>
-        <b>准备好守住雄鹰基地了吗？</b>
-        <span>六张手工战区、双人同屏与手机触屏都已就绪，点一下直接开战。</span>
-      </div>
-      <div class="cta-actions">
-        <a class="btn-cine btn-cine-primary" href="/play/steel-vanguard/unity-build/index.html" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>直接开战</span><span class="btn-arrow" aria-hidden="true">→</span></a>
-        <a class="btn-cine btn-cine-ghost" href="/games/steel-vanguard/" data-magnet><span>查看钢铁防线档案</span><span class="btn-arrow" aria-hidden="true">→</span></a>
-      </div>
+          <article class="control-card reveal gyro-card">
+            <div class="cc-head">
+              <span class="cc-ico cyan"><img src="/images/kenney/icons/star.png" alt="" /></span>
+              <div><small>GYROSCOPE</small><h3>体感转向</h3></div>
+              <span class="new-pill">NEW</span>
+            </div>
+            <p>小屏设备检测到可用陀螺仪后自动启用，倾斜手机即可控制方向，左右方向键会自动隐藏；握姿不适时点击左下角体感条即可回正。</p>
+            <div class="gyro-demo">
+              <div class="phone-mock" id="phoneMock" aria-hidden="true">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                  <div class="pm-sky"></div>
+                  <div class="pm-road"><i></i><i></i><i></i></div>
+                  <div class="pm-kart"><span></span></div>
+                  <div class="pm-badge"><i></i>体感转向已开启</div>
+                  <div class="pm-meter"><i id="pmBar"></i><b></b></div>
+                </div>
+              </div>
+              <ul class="gyro-points">
+                <li><b>01</b><span>倾斜手机即转向，自动校准回正</span></li>
+                <li><b>02</b><span>检测到陀螺仪后，左右键自动隐藏</span></li>
+                <li><b>03</b><span>漂移 / 氮气 / 刹车仍由右下按钮控制</span></li>
+                <li><b>04</b><span>无陀螺仪时自动回退到触屏左右键</span></li>
+              </ul>
+            </div>
+            <div class="cc-foot">需在 HTTPS 环境，iOS 首次使用会请求动作与方向权限</div>
+          </article>
+        </div>
+      </section>
+      
     </div>
-  </section>
-  
+
+    <!-- ========== 面板二：钢铁防线 ========== -->
+    <div class="showcase-panel" data-game="steel-vanguard" data-panel="tank">
+      
+      <!-- TANK WORLDS 02 -->
+      <section class="section tank-section tank-worlds-section" id="tank" data-part="worlds">
+        <div class="sec-head reveal">
+          <span class="sec-index">02</span>
+          <div class="sec-head-body">
+            <span class="game-tag"><i></i>钢铁防线 · 像素战场</span>
+            <span class="sec-kicker">SIX BATTLEFIELDS</span>
+            <h2>六大战区，六种战场</h2>
+            <p>从翠谷前线的红砖迷宫到极光雪岭的冰面与树林，六张手工关卡各自拥有独立的主题配色与地形组合，通关后循环加难。</p>
+          </div>
+        </div>
+        <div class="tank-zones">
+          
+          <article class="tank-zone reveal" style="--d:0;--z-main:#2f9b62;--z-accent:#ffb52e">
+            <div class="tz-grid" aria-hidden="true"></div>
+            <div class="tz-top">
+              <span class="tz-idx">01</span>
+              <span class="tz-en">VERDANT FRONT</span>
+            </div>
+            <div class="tz-body">
+              <h3>翠谷前线</h3>
+              <span class="tz-tag"><i></i>经典砖墙迷宫</span>
+              <p>绿野与红砖的第一课：熟悉砖墙四角破坏与钢柱掩体，击退 18 辆敌军。</p>
+            </div>
+          </article>
+          
+          <article class="tank-zone reveal" style="--d:1;--z-main:#c08a3e;--z-accent:#ffe46b">
+            <div class="tz-grid" aria-hidden="true"></div>
+            <div class="tz-top">
+              <span class="tz-idx">02</span>
+              <span class="tz-en">DUNE FORTRESS</span>
+            </div>
+            <div class="tz-body">
+              <h3>黄沙要塞</h3>
+              <span class="tz-tag"><i></i>沙海绿洲水道</span>
+              <p>水道把战场切成两半：子弹能越过水面，履带却不能；沙色砖墙与钢柱交错。</p>
+            </div>
+          </article>
+          
+          <article class="tank-zone reveal" style="--d:2;--z-main:#6fa6cf;--z-accent:#9ff2ff">
+            <div class="tz-grid" aria-hidden="true"></div>
+            <div class="tz-top">
+              <span class="tz-idx">03</span>
+              <span class="tz-en">FROST LINE</span>
+            </div>
+            <div class="tz-body">
+              <h3>霜原防线</h3>
+              <span class="tz-tag"><i></i>冰面与针叶林</span>
+              <p>大片冰面让坦克带惯性滑行，树林遮挡视野——学会预判刹车与伏击。</p>
+            </div>
+          </article>
+          
+          <article class="tank-zone reveal" style="--d:3;--z-main:#9a4bd6;--z-accent:#ff6bd0">
+            <div class="tz-grid" aria-hidden="true"></div>
+            <div class="tz-top">
+              <span class="tz-idx">04</span>
+              <span class="tz-en">NEON HARBOR</span>
+            </div>
+            <div class="tz-body">
+              <h3>霓虹夜港</h3>
+              <span class="tz-tag"><i></i>霓虹紫夜水网</span>
+              <p>紫夜霓虹下的水网与钢桥，视野更暗、通道更窄，考验走位与节奏。</p>
+            </div>
+          </article>
+          
+          <article class="tank-zone reveal" style="--d:4;--z-main:#c25a2e;--z-accent:#ffb52e">
+            <div class="tz-grid" aria-hidden="true"></div>
+            <div class="tz-top">
+              <span class="tz-idx">05</span>
+              <span class="tz-en">FOUNDRY WORKS</span>
+            </div>
+            <div class="tz-body">
+              <h3>熔炉工厂</h3>
+              <span class="tz-tag"><i></i>钢梁与封闭厂房</span>
+              <p>大片钢墙围出中央厂房，只有三级火力才能撕开缺口，敌军火力密集。</p>
+            </div>
+          </article>
+          
+          <article class="tank-zone reveal" style="--d:5;--z-main:#4568c8;--z-accent:#8dffcf">
+            <div class="tz-grid" aria-hidden="true"></div>
+            <div class="tz-top">
+              <span class="tz-idx">06</span>
+              <span class="tz-en">AURORA RIDGE</span>
+            </div>
+            <div class="tz-body">
+              <h3>极光雪岭</h3>
+              <span class="tz-tag"><i></i>极光下的冰雪要塞</span>
+              <p>夜色极光与冰面交错，砖墙泛着紫色寒光，是进入循环加难前的最终试炼。</p>
+            </div>
+          </article>
+          
+        </div>
+      </section>
+      
+
+      
+      <!-- TANK FEATURES 03 -->
+      <section class="section tank-section tank-arcade-section" id="tank-features" data-showcase="tank" data-part="features">
+        <div class="arcade-wrap tank-arcade-wrap">
+          <div class="arcade-left">
+            <div class="sec-head compact reveal">
+              <span class="sec-index">03</span>
+              <div class="sec-head-body">
+                <span class="game-tag"><i></i>钢铁防线 · 像素战场</span>
+                <span class="sec-kicker">SIGNATURE MECHANICS · STEEL VANGUARD</span>
+                <h2>四件事，守住整条防线</h2>
+                <p>经典攻防、六种道具、四类敌军与顺滑的键盘 / 触屏操作，每一环都围绕「守住基地」展开。</p>
+              </div>
+            </div>
+            <div class="feature-tabs" role="tablist" aria-label="钢铁防线玩法特性">
+              
+              <button type="button" class="feature-tab reveal active" data-feature="0" role="tab" aria-selected="true" style="--d:0">
+                <span class="ft-num">01</span>
+                <span class="ft-body">
+                  <small>CLASSIC DEFENSE</small>
+                  <b>经典攻防</b>
+                  <span>13×13 棋盘战场：砖墙可被四分之一逐块击碎，钢墙需三级火力洞穿，水面阻挡履带、树林掩护行踪、冰面打滑。 守住底部雄鹰基地并击退每关 16–20 辆敌军，基地失守或全员阵亡即告失败。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="1" role="tab" aria-selected="false" style="--d:1">
+                <span class="ft-num">02</span>
+                <span class="ft-body">
+                  <small>POWER-UPS</small>
+                  <b>六种道具</b>
+                  <span>击破闪烁的奖励坦克会掉落道具：火力星升级弹速与双发并在三级击穿钢墙，护盾头盔提供 10 秒无敌， 时钟冻结全场敌军，钢铲把基地砖墙换成钢墙 15 秒，手雷全屏清场，增援坦克直接 +1 生命。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="2" role="tab" aria-selected="false" style="--d:2">
+                <span class="ft-num">03</span>
+                <span class="ft-body">
+                  <small>ENEMY CORPS</small>
+                  <b>四类敌军</b>
+                  <span>轻型坦克稳扎稳打，紫色快速坦克绕后抢位，红色火力坦克射速惊人且弹速极快，重甲坦克需要命中四次并会随血量变色。 敌人会主动贴近基地、追击玩家，并在最后一批冲锋时触发警报横幅。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+              <button type="button" class="feature-tab reveal " data-feature="3" role="tab" aria-selected="false" style="--d:3">
+                <span class="ft-num">04</span>
+                <span class="ft-body">
+                  <small>SMOOTH CONTROL</small>
+                  <b>顺滑操作</b>
+                  <span>转向自动对齐通道中心，冰面带惯性滑行；按住开火自动连发并带前置冷却。桌面支持双人同屏， 手机与平板自动显示左侧虚拟方向区与右侧开火键，支持双指同时移动与开火，暂停面板可调音量。</span>
+                </span>
+                <span class="ft-progress" aria-hidden="true"><i></i></span>
+              </button>
+              
+            </div>
+          </div>
+          <div class="arcade-right reveal">
+            <div class="feature-stage">
+              <div class="fs-frame tank-frame">
+                
+                <img class="fs-img active" data-shot="0" src="/images/games/steel-vanguard/gallery-battle.jpg" alt="经典攻防" loading="lazy" />
+                
+                <img class="fs-img " data-shot="1" src="/images/games/steel-vanguard/gallery-menu.jpg" alt="六种道具" loading="lazy" />
+                
+                <img class="fs-img " data-shot="2" src="/images/games/steel-vanguard/gallery-squad.jpg" alt="四类敌军" loading="lazy" />
+                
+                <img class="fs-img " data-shot="3" src="/images/games/steel-vanguard/gallery-touch.jpg" alt="顺滑操作" loading="lazy" />
+                
+                <div class="fs-scan" aria-hidden="true"></div>
+                <div class="fs-top"><span><i></i> BATTLEFIELD FOOTAGE · STEEL VANGUARD</span><span class="fs-index">01 / 04</span></div>
+                <div class="fs-bottom">
+                  <div>
+                    <small class="fs-en">CLASSIC DEFENSE</small>
+                    <b class="fs-title">经典攻防</b>
+                  </div>
+                  <span class="fs-icon"><img src="/images/kenney/icons/target.png" alt="" /></span>
+                </div>
+              </div>
+              <div class="fs-thumbs" role="tablist" aria-label="切换钢铁防线玩法画面">
+                
+                <button type="button" class="fs-thumb active" data-feature="0" aria-label="经典攻防">
+                  <img src="/images/games/steel-vanguard/gallery-battle.jpg" alt="" loading="lazy" /><span>01</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="1" aria-label="六种道具">
+                  <img src="/images/games/steel-vanguard/gallery-menu.jpg" alt="" loading="lazy" /><span>02</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="2" aria-label="四类敌军">
+                  <img src="/images/games/steel-vanguard/gallery-squad.jpg" alt="" loading="lazy" /><span>03</span>
+                </button>
+                
+                <button type="button" class="fs-thumb " data-feature="3" aria-label="顺滑操作">
+                  <img src="/images/games/steel-vanguard/gallery-touch.jpg" alt="" loading="lazy" /><span>04</span>
+                </button>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+
+      
+      <!-- TANK CONTROLS 04 -->
+      <section class="section tank-section tank-controls-section" id="tank-controls" data-part="controls">
+        <div class="sec-head reveal">
+          <span class="sec-index">04</span>
+          <div class="sec-head-body">
+            <span class="game-tag"><i></i>钢铁防线 · 像素战场</span>
+            <span class="sec-kicker">HOW TO PLAY · STEEL VANGUARD</span>
+            <h2>键盘双打，也能掌上开火</h2>
+            <p>单人、同屏双人与手机触屏三套操控方式，随设备自动切换侧栏 / 顶栏布局与触控按钮。</p>
+          </div>
+        </div>
+        <div class="control-grid tank-control-grid">
+          
+          <article class="control-card reveal tank-ctl-card " style="--d:0">
+            <div class="cc-head">
+              <span class="cc-ico "><img src="/images/kenney/icons/gamepad.png" alt="" loading="lazy" /></span>
+              <div><small>SINGLE KEYBOARD</small><h3>键盘单人</h3></div>
+              
+            </div>
+            <p>方向键或 WASD 移动坦克，空格 / J 开火（按住可自动连发），Enter 开始，Esc / P 暂停。</p>
+            
+            <div class="keys-grid">
+              
+              <div class="key-item" style="--d:0"><kbd>方向键 / WASD</kbd><span>移动坦克</span></div>
+              
+              <div class="key-item" style="--d:1"><kbd>Space / J</kbd><span>开火（按住连发）</span></div>
+              
+              <div class="key-item" style="--d:2"><kbd>Esc / P</kbd><span>暂停与设置</span></div>
+              
+              <div class="key-item" style="--d:3"><kbd>Enter</kbd><span>开始 / 重开</span></div>
+              
+            </div>
+            <div class="cc-foot">方向键 / WASD 移动 · 空格连发 · Esc 暂停</div>
+          </article>
+          
+          <article class="control-card reveal tank-ctl-card " style="--d:1">
+            <div class="cc-head">
+              <span class="cc-ico "><img src="/images/kenney/icons/joystick.png" alt="" loading="lazy" /></span>
+              <div><small>CO-OP 2P</small><h3>双人合作</h3></div>
+              <span class="new-pill">同屏双打</span>
+            </div>
+            <p>一台键盘两个人：1P 使用方向键 + 空格 / J，2P 使用 WASD + F，各自三条命、独立分数与火力等级。</p>
+            
+            <div class="keys-grid">
+              
+              <div class="key-item" style="--d:0"><kbd>1P 方向键</kbd><span>移动</span></div>
+              
+              <div class="key-item" style="--d:1"><kbd>1P Space / J</kbd><span>开火</span></div>
+              
+              <div class="key-item" style="--d:2"><kbd>2P WASD</kbd><span>移动</span></div>
+              
+              <div class="key-item" style="--d:3"><kbd>2P F / 右 Shift</kbd><span>开火</span></div>
+              
+            </div>
+            <div class="cc-foot">同屏双打 · 各自三条命与独立分数</div>
+          </article>
+          
+          <article class="control-card reveal tank-ctl-card is-touch" style="--d:2">
+            <div class="cc-head">
+              <span class="cc-ico cyan"><img src="/images/kenney/icons/star.png" alt="" loading="lazy" /></span>
+              <div><small>TOUCH</small><h3>触屏操控</h3></div>
+              <span class="new-pill">小屏自动启用</span>
+            </div>
+            <p>手机与平板自动显示左侧虚拟方向区（按住滑动转向）与右侧开火键，支持双指同时移动和开火；竖屏自动切换紧凑顶栏。</p>
+            
+            <div class="tank-demo" aria-hidden="true">
+              <div class="tkm-tank"><i class="tkm-barrel"></i><i class="tkm-turret"></i><i class="tkm-hull"></i><i class="tkm-tread tl"></i><i class="tkm-tread tr"></i></div>
+              <div class="tkm-pad"><i class="up">▲</i><i class="left">◀</i><i class="right">▶</i><i class="down">▼</i><span class="tkm-knob"></span></div>
+              <div class="tkm-fire">开火</div>
+            </div>
+            
+            <div class="keys-grid">
+              
+              <div class="key-item" style="--d:0"><kbd>左下方向区</kbd><span>按住 / 滑动转向</span></div>
+              
+              <div class="key-item" style="--d:1"><kbd>右下 开火</kbd><span>按住连发</span></div>
+              
+              <div class="key-item" style="--d:2"><kbd>右上 暂停</kbd><span>暂停 / 音量</span></div>
+              
+              <div class="key-item" style="--d:3"><kbd>双指</kbd><span>边移动边开火</span></div>
+              
+            </div>
+            <div class="cc-foot">竖屏 / 横屏自动适配 · 双指同时移动与开火</div>
+          </article>
+          
+        </div>
+
+        <div class="tank-cta reveal">
+          <div>
+            <b>准备好守住雄鹰基地了吗？</b>
+            <span>六张手工战区、双人同屏与手机触屏都已就绪，点一下直接开战。</span>
+          </div>
+          <div class="cta-actions">
+            <a class="btn-cine btn-cine-primary" href="/play/steel-vanguard/unity-build/index.html" data-magnet><span class="btn-play" aria-hidden="true">▶</span><span>直接开战</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+            <a class="btn-cine btn-cine-ghost" href="/games/steel-vanguard/" data-magnet><span>查看钢铁防线档案</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+      
+    </div>
+  </div>
 
   <!-- ================= FINALE ================= -->
   <section class="finale" id="finale">

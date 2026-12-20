@@ -912,3 +912,81 @@ img, video { max-width: 100%; display: block; }
 }
 .hero[data-hero-game="steel-vanguard"] #heroPrimary .btn-play { background: #241407; color: #ffd257; }
 .hero[data-hero-game="steel-vanguard"] .hero-tab.active { background: linear-gradient(110deg, rgba(255, 181, 46, 0.24), rgba(99, 228, 255, 0.1)); border-color: rgba(255, 190, 80, 0.78); }
+
+/* =========================================================
+   SHOWCASE · 按所选作品切换下方介绍（作品档案切换条 + 面板）
+   ========================================================= */
+.showcase-wrap { position: relative; background: #06050f; }
+.showcase-bar {
+  position: sticky; top: 72px; z-index: 44;
+  background: linear-gradient(180deg, rgba(7, 8, 20, 0.94), rgba(7, 8, 20, 0.84));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+}
+.showcase-bar-inner { max-width: 1440px; margin: 0 auto; padding: 11px var(--pad-x); display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.sb-label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sb-label .sec-kicker { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; color: #ffcf8a; font-weight: 700; }
+.sb-label b { font-size: clamp(14px, 1.25vw, 18px); font-weight: 900; color: #fff; letter-spacing: 0.01em; white-space: nowrap; }
+.game-pick-list { display: flex; align-items: center; gap: 10px; flex: none; }
+.game-pick {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 9px; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; text-align: left;
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.26s, border-color 0.26s, box-shadow 0.26s;
+}
+.game-pick:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.3); }
+.gp-num { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 14px; color: #1c0d3f; background: linear-gradient(140deg, var(--p-accent, #ff5fa2), var(--p-accent2, #5fe8ff)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.game-pick[data-pick="steel-vanguard"] .gp-num { background: linear-gradient(180deg, #ffe07a, #ffb52e 55%, #ff8a26); color: #241407; }
+.gp-body { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.gp-body b { font-size: 15px; font-weight: 900; white-space: nowrap; }
+.gp-body small { margin-top: 3px; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.1em; color: #aeb9ce; white-space: nowrap; }
+.gp-state { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.32); transition: background 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.game-pick.active {
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(110deg, color-mix(in srgb, var(--p-accent, #ff5fa2) 28%, rgba(12, 10, 28, 0.9)), color-mix(in srgb, var(--p-accent2, #5fe8ff) 16%, rgba(12, 10, 28, 0.9)));
+  border-color: color-mix(in srgb, var(--p-accent, #ff5fa2) 72%, white);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.game-pick.active .gp-state { background: var(--p-accent, #ff5fa2); border-color: var(--p-accent, #ff5fa2); box-shadow: 0 0 12px var(--p-accent, #ff5fa2); }
+.game-pick.active::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--p-accent, #ff5fa2), var(--p-accent2, #5fe8ff)); }
+
+.showcase-panel { display: none; }
+.showcase-panel.is-active { display: block; animation: showcaseIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes showcaseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.showcase-panel > .section:first-child { padding-top: clamp(44px, 5vw, 76px); }
+#showcase { scroll-margin-top: 70px; }
+.showcase-panel section[id] { scroll-margin-top: 152px; }
+
+/* 钢铁防线面板内各章节：只保留整体首尾边线 */
+.showcase-panel > .tank-section { border-top: none; }
+.showcase-panel > .tank-section:not(:last-child) { border-bottom: none; }
+.showcase-panel > .tank-section:first-child { border-top: 1px solid rgba(255, 181, 46, 0.14); }
+.showcase-panel > .tank-section:last-child { border-bottom: 1px solid rgba(255, 181, 46, 0.16); }
+.tank-section .tank-zones { margin-top: 6px; }
+.tank-controls-section .tank-cta { margin-top: clamp(26px, 3vw, 42px); }
+
+@media (max-width: 1024px) {
+  .showcase-bar { top: 64px; }
+  .sb-label b { font-size: 14px; }
+  .game-pick { padding: 6px 11px 6px 8px; }
+  .gp-body small { display: none; }
+  .showcase-panel section[id] { scroll-margin-top: 142px; }
+}
+@media (max-width: 900px) {
+  .showcase-bar-inner { flex-wrap: wrap; gap: 8px; padding: 9px 14px; }
+  .sb-label { flex-direction: row; align-items: center; gap: 8px; flex: 1 1 100%; }
+  .sb-label .sec-kicker { display: none; }
+  .sb-label b { font-size: 13px; white-space: normal; }
+  .game-pick-list { width: 100%; gap: 8px; }
+  .game-pick { flex: 1 1 0; min-width: 0; padding: 6px 8px; }
+  .gp-num { width: 26px; height: 26px; font-size: 12px; }
+  .gp-body b { font-size: 13px; }
+  .gp-state { width: 10px; height: 10px; margin-left: auto; }
+  .showcase-panel section[id] { scroll-margin-top: 168px; }
+}
+@media (max-width: 420px) {
+  .gp-body b { font-size: 12.5px; }
+  .game-pick { padding: 6px 7px; gap: 7px; }
+  .gp-num { width: 24px; height: 24px; font-size: 11px; }
+}

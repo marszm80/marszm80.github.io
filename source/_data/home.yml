@@ -6,9 +6,9 @@ launchYear: 2026
 
 nav:
   - { label: 游戏, en: GAMES, href: "/#games" }
-  - { label: 星糖飞车, en: RACING, href: "/#worlds" }
-  - { label: 钢铁防线, en: TANK, href: "/#tank" }
-  - { label: 操控, en: CONTROL, href: "/#control" }
+  - { label: 星糖飞车, en: RACING, href: "/?game=star-sugar-rush#showcase", pick: "star-sugar-rush" }
+  - { label: 钢铁防线, en: TANK, href: "/?game=steel-vanguard#showcase", pick: "steel-vanguard" }
+  - { label: 操控, en: CONTROLS, href: "/#control", scroll: "controls" }
 
 # 首页 Hero 双作轮播舞台：每部作品一个 tab，切换标题 / 文案 / 数据 / 背景媒体 / CTA
 hero:

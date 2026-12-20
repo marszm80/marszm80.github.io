@@ -66,6 +66,9 @@
   const heroPrimaryLabel = $('#heroPrimaryLabel'), heroSecondaryLabel = $('#heroSecondaryLabel');
   const heroSideLeft = $('#heroSideLeft'), heroSideRight = $('#heroSideRight');
   const heroVideos = $$('.hero-video');
+  const pickBtns = $$('.game-pick');
+  const showcasePanels = $$('.showcase-panel');
+  const showcaseWrap = $('#showcase');
   let heroIndex = 0, heroVisible = true, heroAutoTimer = 0, heroAutoStopped = false;
 
   const animateStats = (scope) => {
@@ -104,7 +107,28 @@
     el.classList.add(cls);
   };
 
-  const setHero = (idx, user) => {
+  // 根据所选作品切换下方介绍面板（#showcase）
+  const setShowcase = (slug) => {
+    if (!slug) return;
+    pickBtns.forEach((b) => {
+      const on = b.dataset.pick === slug;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    showcasePanels.forEach((p) => {
+      const on = p.dataset.game === slug;
+      p.classList.toggle('is-active', on);
+      if (on) {
+        $$('.reveal', p).forEach((el) => el.classList.add('in'));
+        p.style.animation = 'none';
+        void p.offsetWidth;
+        p.style.animation = '';
+      }
+    });
+    if (showcaseWrap) showcaseWrap.setAttribute('data-selected', slug);
+  };
+
+  const setHero = (idx, user, fromShowcase) => {
     if (!heroTabs.length) return;
     heroIndex = ((idx % heroTabs.length) + heroTabs.length) % heroTabs.length;
     const tab = heroTabs[heroIndex];
@@ -126,7 +150,16 @@
     setTxt(heroSideLeft, d.sideLeft); setTxt(heroSideRight, d.sideRight);
     animateStats(heroStatsSets[heroIndex]);
     setHeroVideo();
+    if (!fromShowcase) setShowcase(d.slug || '');
     if (user) { heroAutoStopped = true; clearInterval(heroAutoTimer); }
+  };
+
+  const selectGame = (slug, scrollToShowcase) => {
+    if (!slug) return;
+    const hi = heroTabs.findIndex((t) => (t.dataset.slug || '') === slug);
+    if (hi >= 0) setHero(hi, true, true);
+    setShowcase(slug);
+    if (scrollToShowcase && showcaseWrap) showcaseWrap.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
   if (heroTabs.length) {
@@ -140,6 +173,40 @@
     document.addEventListener('visibilitychange', setHeroVideo);
     setTimeout(() => animateStats(heroStatsSets[0]), 900);
     setHeroVideo();
+  }
+
+  // 作品档案切换条 / 卡片中的“先看看玩法” / 导航上的作品入口
+  pickBtns.forEach((b) => b.addEventListener('click', () => {
+    selectGame(b.dataset.pick, false);
+  }));
+  // 仅在首页（存在作品面板）劫持选作品链接；游戏页上的同名导航链接按普通链接跳回首页并带上 ?game=
+  if (showcaseWrap && showcasePanels.length) {
+    $$('[data-pick-game]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectGame(a.dataset.pickGame, true);
+    }));
+  }
+  $$('[data-scroll-target]').forEach((a) => a.addEventListener('click', (e) => {
+    const part = a.dataset.scrollTarget;
+    const panel = $('.showcase-panel.is-active');
+    const el = panel ? $('[data-part="' + part + '"]', panel) : null;
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }));
+  // 初始选中：?game=slug；或 hash 指向钢铁防线面板
+  let initSlug = heroTabs[0] ? (heroTabs[0].dataset.slug || '') : '';
+  try {
+    const q = new URLSearchParams(window.location.search).get('game');
+    if (q && heroTabs.some((t) => t.dataset.slug === q)) initSlug = q;
+    else if (/^#tank/.test(window.location.hash)) initSlug = 'steel-vanguard';
+    else if (/^#(worlds|arcade|control)/.test(window.location.hash)) initSlug = 'star-sugar-rush';
+  } catch (e) {}
+  if (initSlug) {
+    const hi = heroTabs.findIndex((t) => (t.dataset.slug || '') === initSlug);
+    if (hi >= 0) setHero(hi, false, true);
+    setShowcase(initSlug);
   }
 
   // ---------- Film cards: hover video preview ----------
